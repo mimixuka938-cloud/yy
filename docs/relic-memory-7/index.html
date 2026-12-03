@@ -3,7 +3,7 @@
 <body><div id="loading">🔐 Đang mở đại sảnh 50 ô Relic Memory…<small>Vui lòng chờ trong giây lát.</small></div>
 <script>
 (async()=>{try{
-const parts=await Promise.all(Array.from({length:7},(_,i)=>fetch('payload-'+String(i+1).padStart(2,'0')+'.txt').then(r=>{if(!r.ok)throw new Error('Payload '+(i+1)+' chưa tải được');return r.text()})));
+const parts=await Promise.all(Array.from({length:5},(_,i)=>fetch('payload-v2-'+String(i+1).padStart(2,'0')+'.txt').then(r=>{if(!r.ok)throw new Error('Payload '+(i+1)+' chưa tải được');return r.text()})));
 const payload=parts.join('');
 const bytes=Uint8Array.from(atob(payload),c=>c.charCodeAt(0));
 const stream=new Blob([bytes]).stream().pipeThrough(new DecompressionStream('gzip'));
