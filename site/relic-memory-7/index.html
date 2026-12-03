@@ -51,7 +51,7 @@ body:fullscreen{overflow:auto}.app:fullscreen{height:100vh;overflow:auto;backgro
 :root{--gold:#ffd36e;--cyan:#72efff;--mint:#65f0c2;--purple:#a78bfa;--coral:#ff987e;--text:#fff9ed;--muted:#d4e0f4}
 html{min-height:100%;background:#071329}
 body{position:relative;isolation:isolate;overflow-x:hidden;background:linear-gradient(180deg,#071329 0%,#12264b 48%,#101a36 100%);font-family:"Be Vietnam Pro",Nunito,Inter,"Segoe UI",Arial,sans-serif}
-.world-scene{position:fixed;inset:0;z-index:-1;overflow:hidden;pointer-events:none;background:radial-gradient(ellipse at 50% 12%,#365b91 0,transparent 45%),linear-gradient(180deg,#071329 0%,#102b50 57%,#172746 100%)}
+.world-scene{position:fixed;inset:0;z-index:0;overflow:hidden;pointer-events:none;background:radial-gradient(ellipse at 50% 12%,#365b91 0,transparent 45%),linear-gradient(180deg,#071329 0%,#102b50 57%,#172746 100%)}
 .scene-stars{position:absolute;inset:0;opacity:.72;background-image:radial-gradient(2px 2px at 8% 18%,#fff 55%,transparent 65%),radial-gradient(2px 2px at 19% 35%,#b8f6ff 55%,transparent 65%),radial-gradient(2px 2px at 37% 12%,#fff 55%,transparent 65%),radial-gradient(2px 2px at 58% 24%,#fff 55%,transparent 65%),radial-gradient(2px 2px at 74% 15%,#b8f6ff 55%,transparent 65%),radial-gradient(2px 2px at 90% 34%,#fff 55%,transparent 65%),radial-gradient(1px 1px at 30% 60%,#fff 55%,transparent 65%),radial-gradient(1px 1px at 81% 54%,#fff 55%,transparent 65%);animation:starTwinkle 5s ease-in-out infinite alternate}
 .scene-cloud{position:absolute;width:clamp(170px,21vw,360px);height:clamp(42px,5vw,78px);border-radius:50%;background:radial-gradient(ellipse at 50% 55%,#d9f3ff55 0%,#9ac9e533 54%,transparent 74%);filter:blur(3px);opacity:.72;animation:cloudDrift 34s ease-in-out infinite alternate}.cloud-one{left:-5%;top:27%}.cloud-two{right:-8%;top:40%;animation-delay:-17s}@keyframes cloudDrift{from{transform:translateX(-12px)}to{transform:translateX(70px)}}
 .scene-moon{position:absolute;right:12%;top:7%;width:clamp(70px,8vw,150px);aspect-ratio:1;border-radius:50%;background:radial-gradient(circle at 35% 32%,#fff9d9 0,#ffe29a 32%,#e7a94e 70%,#b86a38 100%);box-shadow:0 0 45px #ffd87988,0 0 120px #70dfff33;opacity:.82}
@@ -109,6 +109,44 @@ body{position:relative;isolation:isolate;overflow-x:hidden;background:linear-gra
 @media(max-width:480px){.app{padding:7px}.brand h1{font-size:19px}.brand p{font-size:9px}.top-actions{gap:5px}.top-actions .btn{font-size:10px;padding:7px}.board{grid-template-columns:repeat(4,minmax(0,1fr));grid-auto-rows:94px}.front .art{font-size:30px}.front .card-label{font-size:11px}.quiz-topline{align-items:flex-start;flex-direction:column}.quiz-counter{white-space:normal}.quiz-modal .modal-footer{align-items:flex-start;flex-direction:column}.quiz-modal #continueBtn{width:100%}}
 @media(prefers-reduced-motion:reduce){*,*:before,*:after{animation-duration:.01ms!important;animation-iteration-count:1!important;scroll-behavior:auto!important;transition-duration:.01ms!important}}
 
+
+/* FINAL CLASSROOM VISUAL + AUDIO CONTROL PASS */
+.world-scene{z-index:0!important;opacity:1!important}
+.app{position:relative!important;z-index:1!important;width:100%;max-width:none!important;padding:14px clamp(14px,2.2vw,42px) 26px!important}
+.topbar{position:relative;z-index:3;max-width:1680px;margin:0 auto 18px!important;padding:12px 16px;border-radius:20px;background:linear-gradient(115deg,#102b4ce8,#172c50e8);border:1px solid #78c9e866;box-shadow:0 14px 38px #02081766;backdrop-filter:blur(10px)}
+.top-actions{gap:9px}.top-actions .btn{font-size:15px;padding:10px 14px}
+.sound-menu{flex:0 0 auto}.sound-menu summary{font-size:15px;padding:11px 15px;color:#fff4d5;letter-spacing:.2px}
+.sound-panel{z-index:60}
+.setup{width:min(1500px,96vw)!important;max-width:1500px!important;margin:clamp(18px,3vh,42px) auto!important;padding:clamp(24px,3vw,48px)!important;border-radius:30px!important;position:relative;overflow:hidden;background:linear-gradient(135deg,#18385beF 0%,#132847f2 52%,#211f4cf0 100%)!important;border:1px solid #8ddcf0aa!important;box-shadow:0 28px 85px #020817b8,0 0 65px #3bc9ec22,inset 0 1px #ffffff30!important;backdrop-filter:blur(12px)}
+.setup:after{content:"";position:absolute;right:-110px;top:-140px;width:430px;height:430px;border-radius:50%;pointer-events:none;background:radial-gradient(circle,#7ceaff25 0,#5b7dff12 45%,transparent 72%);filter:blur(3px)}
+.setup-hero{position:relative;z-index:1;display:flex;align-items:center;justify-content:space-between;gap:24px;margin-bottom:20px}
+.setup-hero-copy{min-width:0;max-width:1120px}
+.setup h2{font-size:clamp(36px,3.1vw,58px)!important;line-height:1.12;margin:12px 0 14px!important;color:#fff4d9;text-shadow:0 3px 0 #10213b,0 0 28px #ffd36e2e}
+.setup .eyebrow{font-size:clamp(13px,1vw,17px);letter-spacing:2.4px}
+.setup .lead{font-size:clamp(19px,1.45vw,25px)!important;line-height:1.55;color:#e4f1ff!important;max-width:1150px}
+.setup-mascot{position:relative;flex:0 0 clamp(110px,12vw,176px);width:clamp(110px,12vw,176px);height:clamp(110px,12vw,176px);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:5px;border-radius:34px;background:radial-gradient(circle at 35% 25%,#fff1bd 0,#e6ae53 22%,#32799a 23%,#17476c 66%,#102846 100%);border:3px solid #ffdf91;box-shadow:0 12px 28px #02081799,inset 0 0 0 5px #ffffff22,0 0 34px #61d9ff55;transform:rotate(3deg);animation:mascotFloat 3.2s ease-in-out infinite}
+.setup-mascot span{font-size:clamp(48px,5vw,76px);filter:drop-shadow(0 6px 5px #06182d99)}
+.setup-mascot b{font-size:clamp(9px,.75vw,12px);letter-spacing:1.3px;text-align:center;color:#fff5d8;line-height:1.25}
+.setup-mascot i{position:absolute;right:-9px;top:-13px;font-style:normal;font-size:32px;color:#fff2a9;text-shadow:0 0 18px #ffdc6c}
+@keyframes mascotFloat{0%,100%{transform:translateY(0) rotate(3deg)}50%{transform:translateY(-9px) rotate(-2deg)}}
+.setup-grid{position:relative;z-index:1;gap:20px;margin:26px 0}
+.field label{font-size:clamp(16px,1.1vw,20px)!important}
+.field input,.field select,.field textarea{font-size:clamp(18px,1.25vw,23px)!important;padding:15px 17px!important;min-height:60px;border-radius:15px!important;background:linear-gradient(145deg,#0a1930,#101f3c)!important;border:1px solid #6e9fbe!important;box-shadow:inset 0 2px 8px #0005}
+.field small{font-size:clamp(14px,.95vw,17px)!important;line-height:1.5}
+.mode-switch button{min-height:64px;font-size:clamp(18px,1.3vw,24px)!important;border-radius:17px}
+.setup-note{position:relative;z-index:1;font-size:clamp(15px,1.05vw,19px)!important;line-height:1.6!important;padding:17px 20px!important;border-radius:18px!important;background:linear-gradient(120deg,#0b2743eF,#142747eF)!important;border-color:#5e9cbd!important}
+.sound-test-btn{font-size:clamp(16px,1.2vw,21px)!important;padding:15px 20px!important;border-radius:15px!important;background:linear-gradient(180deg,#62e3ed,#168ca9)!important;border:2px solid #b4f7ff!important;color:#05233a!important;box-shadow:0 6px 0 #07516c,0 0 24px #55eaff44!important}
+.sound-test-btn:hover{filter:brightness(1.12);transform:translateY(-2px)}
+.sound-status{font-size:clamp(13px,.9vw,16px)!important;color:#d4ffe9!important;max-width:460px;line-height:1.4}
+.sound-status[data-state="error"]{color:#ffe0a6!important}
+.setup .btn.primary#startBtn{font-size:clamp(18px,1.3vw,23px)!important;padding:16px 24px!important;border-radius:16px!important;box-shadow:0 6px 0 #7b4a1c}
+.setup #previewBtn{font-size:clamp(17px,1.2vw,21px)!important;padding:15px 22px!important}
+.quiz-modal{width:min(96vw,1640px)!important;max-height:96vh!important;padding:clamp(24px,2.4vw,48px)!important}
+.question-text{font-size:clamp(34px,2.8vw,54px)!important;line-height:1.3!important}
+.option{font-size:clamp(27px,2vw,38px)!important;min-height:clamp(82px,10vh,138px)!important;line-height:1.32!important}
+@media(max-width:850px){.setup-hero{align-items:flex-start}.setup-mascot{flex-basis:100px;width:100px;height:100px}.setup-mascot span{font-size:46px}.setup{width:100%!important;padding:20px!important}.sound-status{flex-basis:100%}}
+@media(max-width:560px){.topbar{flex-wrap:wrap}.sound-menu{margin-left:auto}.setup-hero{display:block}.setup-mascot{display:none}.setup h2{font-size:34px!important}.setup .lead{font-size:18px!important}.setup-grid{grid-template-columns:1fr}.sound-test-btn{width:100%}}
+
 </style>
 </head>
 <body>
@@ -122,18 +160,18 @@ body{position:relative;isolation:isolate;overflow-x:hidden;background:linear-gra
 <header class="topbar">
   <div class="brand"><div class="brandmark">🔐</div><div><h1>CODE BREAKER <span>7</span></h1><p>RELIC MEMORY · LỊCH SỬ & ĐỊA LÍ</p></div></div>
   <div class="top-actions"><button class="btn ghost small" id="teacherBtn">📊 Bảng giáo viên</button><button class="btn ghost small" id="homeBtn">⌂ Trang chủ</button></div>
-  <details class="sound-menu" id="soundMenu"><summary>🔊 Âm thanh</summary><div class="sound-panel">
+  <details class="sound-menu" id="soundMenu"><summary>🔊 CÀI ĐẶT ÂM THANH</summary><div class="sound-panel">
     <label><input type="checkbox" id="musicEnabled" checked> Nhạc nền phiêu lưu</label>
     <label><input type="checkbox" id="sfxEnabled" checked> Hiệu ứng trò chơi</label>
     <label><input type="checkbox" id="voiceEnabled" checked> Giọng đọc / MC</label>
-    <label class="volume-label">Âm lượng <input type="range" id="volumeRange" min="0" max="100" value="72"></label>
-    <small>Âm thanh bắt đầu sau khi nhấn BẮT ĐẦU CHƠI.</small>
+    <label class="volume-label">Âm lượng tổng <input type="range" id="volumeRange" min="0" max="100" value="78"></label>
+    <small>Nhấn “BẬT &amp; THỬ ÂM THANH” để mở quyền phát tiếng. Giọng MC dùng giọng tiếng Việt có sẵn trên thiết bị.</small>
   </div></details>
 </header>
 <main id="setupScreen" class="panel setup">
-  <div class="eyebrow">Educational memory adventure · Grade 7</div>
+  <div class="setup-hero"><div class="setup-hero-copy"><div class="eyebrow">Educational memory adventure · Grade 7</div>
   <h2>Khôi phục 50 mảnh ký ức</h2>
-  <p class="lead">Cả 50 ô xuất hiện cùng lúc trên một đại sảnh ký ức. Lật hai ô để tìm biểu tượng giống nhau; mỗi cặp mở khóa hai câu hỏi ngắn. Hoàn thành 25 cặp để ôn đủ 50 câu Lịch sử – Địa lí 7.</p>
+  <p class="lead">Cả 50 ô xuất hiện cùng lúc trên một đại sảnh ký ức. Lật hai ô để tìm biểu tượng giống nhau; mỗi cặp mở khóa hai câu hỏi ngắn. Hoàn thành 25 cặp để ôn đủ 50 câu Lịch sử – Địa lí 7.</p></div><div class="setup-mascot" aria-hidden="true"><span>🧭</span><b>NHÀ THÁM HIỂM<br/>TRI THỨC</b><i>✦</i></div></div>
   <div class="setup-grid">
     <div class="field"><label>Chế độ chơi</label><div class="mode-switch"><button class="btn active" data-mode="individual">👤 Cá nhân</button><button class="btn" data-mode="team">👥 Theo tổ</button></div><small id="modeHint">Nhập tên học sinh, ngăn cách bằng dấu phẩy hoặc xuống dòng.</small></div>
     <div class="field"><label id="namesLabel">Tên học sinh</label><input id="namesInput" value="Học sinh 1, Học sinh 2, Học sinh 3" placeholder="Ví dụ: An, Bình, Chi"><small id="namesHelp">Người chơi luân phiên theo lượt.</small></div>
@@ -147,7 +185,7 @@ body{position:relative;isolation:isolate;overflow-x:hidden;background:linear-gra
     <div class="field"><label>Phân công thành viên – có thể chỉnh sửa tự do</label><textarea id="teamAssignments" rows="5" placeholder="Tổ 1: An, Bình, Chi&#10;Tổ 2: Dũng, Hà, Lan&#10;Tổ 3: Minh, Nam, Phúc&#10;Tổ 4: Trang, Tuấn"></textarea><small>Mỗi tổ một dòng theo định dạng: Tên tổ: tên học sinh, tên học sinh.</small></div>
   </section>
   <div class="setup-note">📚 <b>Nguồn nội dung:</b> Đề cương ôn tập cuối HKI Lịch sử – Địa lí 7, năm học 2026–2027. Game có 50 câu hỏi trên 25 cặp biểu tượng (50 ô hiển thị đồng thời). Mỗi cặp mở 2 câu hỏi; câu trả lời và giải thích hiện ngay. Nội dung được chuyển từ các phần trắc nghiệm, tính toán, tư liệu và tự luận trong đề cương.</div>
-  <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-top:18px"><button class="btn primary" id="startBtn">▶ BẮT ĐẦU CHƠI</button><button class="btn" id="previewBtn">Xem luật chơi</button><button class="btn" id="soundTestBtn" type="button">🔊 THỬ ÂM THANH</button><span class="sound-status" id="soundStatus" aria-live="polite">Bấm để nghe thử nhạc và hiệu ứng</span></div>
+  <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-top:18px"><button class="btn primary" id="startBtn">▶ BẮT ĐẦU CHƠI</button><button class="btn" id="previewBtn">Xem luật chơi</button><button class="btn sound-test-btn" id="soundTestBtn" type="button" aria-label="Bật và thử âm thanh">🔊 BẬT &amp; THỬ ÂM THANH</button><span class="sound-status" id="soundStatus" aria-live="polite">Nhấn để nghe nhạc thử, hiệu ứng và giọng MC</span></div>
 </main>
 <section id="gameScreen" class="game-layout hidden">
   <div class="panel main-panel">
@@ -287,18 +325,18 @@ function showReport(){if(!players.length){showInfo('Bảng giáo viên','Hãy b�
 
 /* Original synthesized game audio: no external copyrighted tracks or files. */
 let audioCtx=null,musicTimer=null,musicStep=0;
-const audioPrefs={music:true,sfx:true,voice:true,volume:.72};
+const audioPrefs={music:true,sfx:true,voice:true,volume:.78};
 function setAudioStatus(message,error=false){const el=$('soundStatus');if(el){el.textContent=message;el.dataset.state=error?'error':'ok'}}
-async function initAudio(){try{const AC=window.AudioContext||window.webkitAudioContext;if(!AC){setAudioStatus('Trình duyệt này không hỗ trợ Web Audio. Hãy mở bằng Chrome hoặc Edge mới nhất.',true);return false}if(!audioCtx){try{audioCtx=new AC({latencyHint:'interactive'})}catch(_){audioCtx=new AC()}}if(audioCtx.state!=='running')await audioCtx.resume();const ready=audioCtx.state==='running';setAudioStatus(ready?'Âm thanh đã bật. Hãy nghe tiếng thử và bắt đầu chơi!':'Trình duyệt chưa cho phép phát âm thanh. Hãy nhấn nút thử lại.',!ready);return ready}catch(e){console.warn('Audio unavailable',e);setAudioStatus('Không mở được âm thanh. Kiểm tra âm lượng trình duyệt và thiết bị.',true);return false}}
-function note(freq,duration=.16,wave='sine',gain=.1,delay=0){if(!audioCtx)return;const t=audioCtx.currentTime+delay,o=audioCtx.createOscillator(),g=audioCtx.createGain();o.type=wave;o.frequency.setValueAtTime(freq,t);g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(Math.max(.0002,gain*audioPrefs.volume),t+.018);g.gain.exponentialRampToValueAtTime(.0001,t+duration);o.connect(g);g.connect(audioCtx.destination);o.start(t);o.stop(t+duration+.03)}
-function playSound(kind){if(!audioPrefs.sfx)return;initAudio();if(!audioCtx)return;const patterns={start:[[523,.14],[659,.14],[784,.2],[1046,.3]],flip:[[520,.07],[760,.06]],mismatch:[[260,.12],[210,.18]],match:[[660,.1],[880,.12],[1175,.24]],correct:[[784,.1],[988,.1],[1175,.14],[1568,.28]],wrong:[[330,.12],[247,.22]],hint:[[880,.08],[1175,.18]],pause:[[440,.12],[330,.16]],finish:[[523,.14],[659,.14],[784,.14],[1046,.2],[1318,.3]]};(patterns[kind]||[]).forEach((n,i)=>note(n[0],n[1],'triangle',kind==='flip'?.06:.12,i*.085))}
-function startMusic(){if(!audioPrefs.music||musicTimer||!audioCtx)return;const melody=[523,659,784,659,587,698,880,698,523,659,784,1046,880,784,659,587];musicStep=0;musicTimer=setInterval(()=>{if(!audioPrefs.music||!audioCtx||paused)return;note(melody[musicStep%melody.length],.22,'sine',.03,(musicStep%4)*.012);if(musicStep%4===0)note([262,196,220,175][Math.floor(musicStep/4)%4],.42,'triangle',.022);musicStep++},260)}
+async function initAudio(){try{const AC=window.AudioContext||window.webkitAudioContext;if(!AC){setAudioStatus('Thiết bị/trình duyệt không hỗ trợ Web Audio. Hãy dùng Chrome hoặc Edge mới nhất.',true);return false}if(!audioCtx||audioCtx.state==='closed'){try{audioCtx=new AC({latencyHint:'interactive'})}catch(_){audioCtx=new AC()}}if(audioCtx.state!=='running')await audioCtx.resume();const ready=audioCtx.state==='running';setAudioStatus(ready?'Âm thanh đã sẵn sàng. Bạn có thể nghe thử hoặc bắt đầu chơi.':'Trình duyệt chưa cho phép phát âm thanh. Hãy nhấn thử lại.',!ready);return ready}catch(e){console.warn('Audio unavailable',e);setAudioStatus('Không mở được âm thanh. Kiểm tra loa, âm lượng Windows và quyền âm thanh của tab.',true);return false}}
+function note(freq,duration=.18,wave='sine',gain=.18,delay=0){if(!audioCtx||audioCtx.state!=='running')return;const t=audioCtx.currentTime+delay,o=audioCtx.createOscillator(),g=audioCtx.createGain();o.type=wave;o.frequency.setValueAtTime(freq,t);g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(Math.max(.0002,gain*audioPrefs.volume),t+.025);g.gain.exponentialRampToValueAtTime(.0001,t+duration);o.connect(g);g.connect(audioCtx.destination);o.start(t);o.stop(t+duration+.04)}
+function playSound(kind,force=false){if(!force&&!audioPrefs.sfx)return;if(!audioCtx||audioCtx.state!=='running'){initAudio().then(ok=>{if(ok)playSound(kind,force)});return}const patterns={start:[[523,.16],[659,.16],[784,.22],[1046,.32]],flip:[[587,.08],[880,.09]],mismatch:[[294,.13],[220,.2]],match:[[659,.12],[880,.14],[1175,.26]],correct:[[784,.12],[988,.12],[1175,.16],[1568,.3]],wrong:[[349,.13],[262,.24]],hint:[[880,.1],[1175,.2]],pause:[[494,.13],[370,.18]],finish:[[523,.16],[659,.16],[784,.16],[1046,.22],[1318,.34]]};(patterns[kind]||[]).forEach((n,i)=>note(n[0],n[1],kind==='wrong'?'sawtooth':'triangle',kind==='flip'?.13:.22,i*.095))}
+function startMusic(){if(!audioPrefs.music||musicTimer)return;if(!audioCtx||audioCtx.state!=='running'){initAudio().then(ok=>{if(ok)startMusic()});return}const melody=[523,659,784,659,587,698,880,698,523,659,784,1046,880,784,659,587,698,880,1046,880];musicStep=0;musicTimer=setInterval(()=>{if(!audioPrefs.music||!audioCtx||audioCtx.state!=='running'||paused)return;note(melody[musicStep%melody.length],.24,'triangle',.075,(musicStep%4)*.012);if(musicStep%4===0)note([262,196,220,175,196][Math.floor(musicStep/4)%5],.38,'sine',.045);musicStep++},300)}
 function stopMusic(){if(musicTimer){clearInterval(musicTimer);musicTimer=null}}
 function speakVietnamese(text){if(!audioPrefs.voice||!('speechSynthesis'in window))return;try{speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(String(text));u.lang='vi-VN';u.rate=.94;u.pitch=1.08;u.volume=Math.min(1,audioPrefs.volume*1.7);const voices=speechSynthesis.getVoices();const vi=voices.find(v=>/^vi(-|_)/i.test(v.lang))||voices.find(v=>/vietnam/i.test(v.name));if(vi)u.voice=vi;speechSynthesis.speak(u)}catch(e){console.warn('Vietnamese speech unavailable',e)}}
 function speakQuestion(q){speakVietnamese('Câu hỏi. '+q.q+'. '+q.o.map((x,i)=>'Đáp án '+ 'ABCD'[i]+'. '+x).join('. '))}
 function bindAudioControls(){const m=$('musicEnabled'),sfx=$('sfxEnabled'),v=$('voiceEnabled'),vol=$('volumeRange');if(!m)return;m.checked=audioPrefs.music;sfx.checked=audioPrefs.sfx;v.checked=audioPrefs.voice;vol.value=Math.round(audioPrefs.volume*100);m.addEventListener('change',()=>{audioPrefs.music=m.checked;if(m.checked){initAudio().then(ok=>{if(ok)startMusic()})}else stopMusic()});sfx.addEventListener('change',()=>audioPrefs.sfx=sfx.checked);v.addEventListener('change',()=>{audioPrefs.voice=v.checked;if(v.checked)speakVietnamese('Giọng đọc đã bật')});vol.addEventListener('input',()=>audioPrefs.volume=Number(vol.value)/100);}
 bindAudioControls();
-$('soundTestBtn').onclick=async()=>{const ok=await initAudio();if(!ok)return;playSound('start');if(audioPrefs.voice)speakVietnamese('Kiểm tra âm thanh. Chào mừng các nhà thám hiểm đến với Code Breaker!');setAudioStatus('Đã phát tiếng thử. Nếu chưa nghe, hãy kiểm tra loa, tab Chrome và âm lượng Windows.',false)};
+$('soundTestBtn').onclick=async()=>{const ok=await initAudio();if(!ok)return;playSound('start',true);if(audioPrefs.music){startMusic();window.setTimeout(()=>stopMusic(),4200)}if(audioPrefs.voice)speakVietnamese('Kiểm tra âm thanh. Chào mừng các nhà thám hiểm đến với Code Breaker! Hãy cùng khám phá kho báu tri thức!');setAudioStatus('Đã gửi âm thử tới trình duyệt: nhạc, hiệu ứng và giọng MC. Nếu vẫn im lặng, kiểm tra loa và âm lượng tab.',false)};
 
 $('startBtn').onclick=startGame;$('hintBtn').onclick=hint;$('pauseBtn').onclick=pause;$('teacherBtn').onclick=showReport;$('reportBtn').onclick=showReport;$('fullscreenBtn').onclick=()=>{playSound('flip');if(!document.fullscreenElement){document.documentElement.requestFullscreen?.()}else{document.exitFullscreen?.()}};$('restartBtn').onclick=()=>{if(confirm('Bắt đầu lại từ đầu? Kết quả hiện tại sẽ được xóa.')){stopMusic();if('speechSynthesis'in window)speechSynthesis.cancel();if(timerId)clearInterval(timerId);$('gameScreen').classList.add('hidden');$('setupScreen').classList.remove('hidden')}};$('homeBtn').onclick=()=>{if(!$('gameScreen').classList.contains('hidden')){if(confirm('Thoát lượt chơi hiện tại?')){stopMusic();if('speechSynthesis'in window)speechSynthesis.cancel();$('gameScreen').classList.add('hidden');$('setupScreen').classList.remove('hidden');if(timerId)clearInterval(timerId)}}else{$('setupScreen').classList.remove('hidden');$('resultScreen').classList.add('hidden')}};$('previewBtn').onclick=()=>showInfo('Luật chơi Relic Memory','Cả 50 ô xuất hiện cùng lúc, gồm 25 cặp giống nhau. Lật hai ô để tìm cặp. Mỗi cặp mở 2 câu hỏi (tổng 50 câu). Ghép đúng được +5 điểm; trả lời đúng được +10 điểm. Trả lời sai sẽ hiện đáp án và giải thích ngay. Hoàn thành 25 cặp để kết thúc game.',()=>{});
 </script>
