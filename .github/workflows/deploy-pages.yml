@@ -33,3 +33,32 @@ jobs:
       - name: Deploy to GitHub Pages
         id: deployment
         uses: actions/deploy-pages@v4
+      - name: Verify published Pages URLs
+        shell: bash
+        run: |
+          set -euo pipefail
+          check_url() {
+            local url="$1"
+            local expected="$2"
+            local body="$RUNNER_TEMP/pages-check.html"
+            local code=""
+            for attempt in {1..12}; do
+              code=$(curl -L -sS --max-time 20 -o "$body" -w '%{http_code}' "$url" || true)
+              echo "HTTP $code :: $url (attempt $attempt)"
+              if [ "$code" = "200" ]; then
+                if [ -n "$expected" ] && ! grep -Fq "$expected" "$body"; then
+                  echo "URL returned 200 but expected page marker was missing: $expected"
+                  head -c 500 "$body" || true
+                  return 1
+                fi
+                return 0
+              fi
+              sleep 5
+            done
+            echo "Page did not return HTTP 200: $url"
+            head -c 500 "$body" || true
+            return 1
+          }
+          check_url "https://mimixuka938-cloud.github.io/yy/" "HỌC LIỆU TƯƠNG TÁC"
+          check_url "https://mimixuka938-cloud.github.io/yy/chau-phi.html" "SỨ MỆNH CHÂU PHI"
+          check_url "https://mimixuka938-cloud.github.io/yy/mat-ma-hinh-anh-chau-phi/" "SỨ MỆNH CHÂU PHI"
