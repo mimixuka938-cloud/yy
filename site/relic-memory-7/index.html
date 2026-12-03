@@ -147,6 +147,15 @@ body{position:relative;isolation:isolate;overflow-x:hidden;background:linear-gra
 @media(max-width:850px){.setup-hero{align-items:flex-start}.setup-mascot{flex-basis:100px;width:100px;height:100px}.setup-mascot span{font-size:46px}.setup{width:100%!important;padding:20px!important}.sound-status{flex-basis:100%}}
 @media(max-width:560px){.topbar{flex-wrap:wrap}.sound-menu{margin-left:auto}.setup-hero{display:block}.setup-mascot{display:none}.setup h2{font-size:34px!important}.setup .lead{font-size:18px!important}.setup-grid{grid-template-columns:1fr}.sound-test-btn{width:100%}}
 
+
+/* Final card readability and sound controls */
+.back small{display:none!important}
+.back .sigil{font-size:clamp(28px,2.35vw,42px)!important;line-height:1!important;margin:0!important}
+.front .card-label{font-size:clamp(11px,.88vw,15px)!important;line-height:1.15!important;max-width:100%;overflow-wrap:anywhere;padding:0 5px!important}
+.sound-test-btn{display:inline-flex!important;align-items:center;justify-content:center;gap:8px;background:linear-gradient(180deg,#ffe08a,#d99532)!important;color:#241607!important;border:2px solid #ffe7a8!important;border-radius:13px!important;font-size:15px!important;font-weight:1000!important;padding:12px 16px!important;box-shadow:0 4px 0 #754a1b,0 0 18px #ffc75a44!important}
+.sound-panel .sound-test-btn{width:100%;white-space:normal}
+.sound-status{display:block;font-size:12px!important;line-height:1.45;color:#c9f5e7!important;font-weight:800}
+.sound-status[data-state="error"]{color:#ffe0a6!important}
 </style>
 </head>
 <body>
@@ -165,7 +174,7 @@ body{position:relative;isolation:isolate;overflow-x:hidden;background:linear-gra
     <label><input type="checkbox" id="sfxEnabled" checked> Hiệu ứng trò chơi</label>
     <label><input type="checkbox" id="voiceEnabled" checked> Giọng đọc / MC</label>
     <label class="volume-label">Âm lượng tổng <input type="range" id="volumeRange" min="0" max="100" value="78"></label>
-    <small>Nhấn “BẬT &amp; THỬ ÂM THANH” để mở quyền phát tiếng. Giọng MC dùng giọng tiếng Việt có sẵn trên thiết bị.</small>
+    <button class="btn sound-test-btn" id="soundTestGameBtn" type="button">🔊 BẬT &amp; THỬ ÂM THANH NGAY</button><small id="soundStatusGame" class="sound-status" aria-live="polite">Chưa kiểm tra loa. Nhấn nút để phát thử nhạc và hiệu ứng.</small><small>Nhạc và hiệu ứng là âm thanh trò chơi tích hợp; giọng MC sử dụng giọng đọc có sẵn trên thiết bị.</small>
   </div></details>
 </header>
 <main id="setupScreen" class="panel setup">
@@ -303,7 +312,7 @@ function syncTeamNames(){let n=Number($('teamCount').value||4);$('namesInput').v
 function splitTeams(){let roster=$('rosterInput').value.split(/[\n,;]+/).map(x=>x.trim()).filter(Boolean);let n=Number($('teamCount').value||4);let names=$('namesInput').value.split(',').map(x=>x.trim()).filter(Boolean);while(names.length<n)names.push('Tổ '+(names.length+1));names=names.slice(0,n);if(!roster.length){$('splitStatus').textContent='Hãy dán danh sách học sinh trước khi chia tổ.';return}let shuffled=shuffle(roster),bins=Array.from({length:n},()=>[]);shuffled.forEach((name,i)=>bins[i%n].push(name));$('teamAssignments').value=bins.map((members,i)=>names[i]+': '+members.join(', ')).join('\n');$('splitStatus').textContent='Đã chia '+roster.length+' học sinh thành '+n+' tổ. Bạn có thể chỉnh sửa trực tiếp.';}
 $('teamCount').addEventListener('change',syncTeamNames);$('splitTeamsBtn').addEventListener('click',splitTeams);
 document.querySelectorAll('[data-mode]').forEach(b=>b.addEventListener('click',()=>setMode(b.dataset.mode)));
-async function startGame(){await initAudio();let list=$('namesInput').value.split(',').map(x=>x.trim()).filter(Boolean);if(mode==='team'){let n=Number($('teamCount').value||4),lines=$('teamAssignments').value.split(/\r?\n/).map(x=>x.trim()).filter(Boolean),parsed=lines.map(line=>{let k=line.indexOf(':');if(k<1)return null;return{name:line.slice(0,k).trim(),members:line.slice(k+1).split(/[,;]+/).map(x=>x.trim()).filter(Boolean)}}).filter(Boolean);if(parsed.length===n){players=parsed.map(x=>({name:x.name, members:x.members, score:0,correct:0,answered:0,wrong:[]}))}else{if(!list.length)list=Array.from({length:n},(_,i)=>'Tổ '+(i+1));while(list.length<n)list.push('Tổ '+(list.length+1));players=list.slice(0,n).map(name=>({name,members:[],score:0,correct:0,answered:0,wrong:[]}));}}else{if(!list.length)list=['Học sinh'];players=list.map(name=>({name,members:[],score:0,correct:0,answered:0,wrong:[]}));}turn=0;answered=0;correct=0;score=0;seconds=0;wrongLog=[];answerLog=[];matched=new Set();hintCount=0;hintUsed=false;$('hintBtn').textContent='💡 Gợi ý (3 còn lại)';$('hintBtn').disabled=false;timeLimit=Number($('timeLimit').value)*60;paused=false;$('setupScreen').classList.add('hidden');$('resultScreen').classList.add('hidden');$('gameScreen').classList.remove('hidden');if(timerId)clearInterval(timerId);timerId=setInterval(tick,1000);playSound('start');if(audioPrefs.music)startMusic();speakVietnamese('Chào mừng các nhà thám hiểm đến với Code Breaker. Cùng bắt đầu thử thách nhé!');loadBoard()}
+function startGame(){initAudio();let list=$('namesInput').value.split(',').map(x=>x.trim()).filter(Boolean);if(mode==='team'){let n=Number($('teamCount').value||4),lines=$('teamAssignments').value.split(/\r?\n/).map(x=>x.trim()).filter(Boolean),parsed=lines.map(line=>{let k=line.indexOf(':');if(k<1)return null;return{name:line.slice(0,k).trim(),members:line.slice(k+1).split(/[,;]+/).map(x=>x.trim()).filter(Boolean)}}).filter(Boolean);if(parsed.length===n){players=parsed.map(x=>({name:x.name, members:x.members, score:0,correct:0,answered:0,wrong:[]}))}else{if(!list.length)list=Array.from({length:n},(_,i)=>'Tổ '+(i+1));while(list.length<n)list.push('Tổ '+(list.length+1));players=list.slice(0,n).map(name=>({name,members:[],score:0,correct:0,answered:0,wrong:[]}));}}else{if(!list.length)list=['Học sinh'];players=list.map(name=>({name,members:[],score:0,correct:0,answered:0,wrong:[]}));}turn=0;answered=0;correct=0;score=0;seconds=0;wrongLog=[];answerLog=[];matched=new Set();hintCount=0;hintUsed=false;$('hintBtn').textContent='💡 Gợi ý (3 còn lại)';$('hintBtn').disabled=false;timeLimit=Number($('timeLimit').value)*60;paused=false;$('setupScreen').classList.add('hidden');$('resultScreen').classList.add('hidden');$('gameScreen').classList.remove('hidden');if(timerId)clearInterval(timerId);timerId=setInterval(tick,1000);playSound('start');if(audioPrefs.music)startMusic();speakVietnamese('Chào mừng các nhà thám hiểm đến với Code Breaker. Cùng bắt đầu thử thách nhé!');loadBoard()}
 function tick(){if(paused)return;seconds++;if(timeLimit>0&&seconds>=timeLimit){finishGame(true);return}updateTimer()}
 function updateTimer(){let left=timeLimit?Math.max(0,timeLimit-seconds):seconds;let m=String(Math.floor(left/60)).padStart(2,'0'),s=String(left%60).padStart(2,'0');$('timerPill').textContent='⏱ '+m+':'+s}
 function loadBoard(){cards=shuffle(PAIRS.flatMap(pair=>[{pairId:pair.id},{pairId:pair.id}]));picked=[];matched=new Set();hintUsed=false;currentPairQuestions=[];currentPairStep=0;$('roundPill').textContent='50 Ô · 25 CẶP';$('roundTitle').textContent='ĐẠI SẢNH KÝ ỨC – LỊCH SỬ & ĐỊA LÍ 7';$('roundDesc').textContent='Tìm 25 cặp biểu tượng. Mỗi cặp mở 2 câu hỏi, tổng cộng 50 câu.';$('boardCaption').textContent='Quan sát 50 ô, sau đó lật hai ô để tìm cặp biểu tượng giống nhau.';renderBoard();updateStats();updateSide();updateTimer();if(Number($('previewTime').value)>0)previewCards(Number($('previewTime').value))}
@@ -317,26 +326,110 @@ function updateStats(){let pct=answered?Math.round(correct/answered*100):0;$('pr
 function updateSide(){$('activeName').textContent=players[turn]?.name||'—';$('turnSub').textContent=mode==='team'?'Chế độ thi đấu · '+players.length+' tổ':'Chế độ cá nhân';$('scoreList').innerHTML=players.map((p,i)=>`<div class="team-row ${i===turn?'active':''}" style="--team-index:${i}"><span>${i===turn?'▶ ':''}${escapeHtml(p.name)}${p.members?.length?' · '+p.members.length+' HS':''}</span><b>${p.score} đ</b></div>`).join('')}
 function escapeHtml(s){return String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
 function hint(){if(paused||questionOpen)return;if(hintCount>=3){$('boardCaption').textContent='Bạn đã sử dụng hết 3 lượt gợi ý.';$('hintBtn').disabled=true;return}let unmatched=cards.map((c,i)=>({c,i})).filter(x=>!matched.has(x.c.pairId));if(!unmatched.length)return;hintCount++;playSound('hint');$('hintBtn').textContent='💡 Gợi ý ('+(3-hintCount)+' còn lại)';let target=unmatched[0].c.pairId;let ids=unmatched.filter(x=>x.c.pairId===target).map(x=>x.i);ids.forEach(i=>document.querySelector(`.memory-card[data-index="${i}"]`)?.classList.add('flipped'));$('boardCaption').textContent='Gợi ý: đã hé lộ một cặp trong 1,5 giây.';let expire=()=>{if(paused){setTimeout(expire,300);return}ids.forEach(i=>{if(!matched.has(cards[i].pairId))document.querySelector(`.memory-card[data-index="${i}"]`)?.classList.remove('flipped')});$('boardCaption').textContent='Tiếp tục tìm hai ô có biểu tượng giống nhau.'};setTimeout(expire,1500)}
-function pause(){if(!paused){paused=true;playSound('pause');$('pauseBtn').textContent='▶ Tiếp tục';showInfo('⏸ ĐÃ TẠM DỪNG','Đồng hồ, lượt chơi và gợi ý đang tạm dừng. Nhấn tiếp tục khi cả lớp đã sẵn sàng.',()=>{paused=false;$('pauseBtn').textContent='Ⅱ Tạm dừng';playSound('start');if(audioPrefs.music)startMusic()})}else{paused=false;$('pauseBtn').textContent='Ⅱ Tạm dừng';playSound('start')}}
+function pause(){if(!paused){paused=true;stopMusic();playSound('pause');$('pauseBtn').textContent='▶ Tiếp tục';showInfo('⏸ ĐÃ TẠM DỪNG','Đồng hồ, lượt chơi và gợi ý đang tạm dừng. Nhấn tiếp tục khi cả lớp đã sẵn sàng.',()=>{paused=false;$('pauseBtn').textContent='Ⅱ Tạm dừng';playSound('start');if(audioPrefs.music)startMusic()})}else{paused=false;$('pauseBtn').textContent='Ⅱ Tạm dừng';playSound('start');if(audioPrefs.music)startMusic()}}
 function showInfo(title,msg,cb){let root=$('modalRoot');root.innerHTML=`<div class="modal-backdrop"><div class="modal" style="max-width:420px"><h2>${title}</h2><p class="lead">${msg}</p><button class="btn primary" id="infoOk">Tiếp tục</button></div></div>`;$('infoOk').onclick=()=>{root.innerHTML='';if(cb)cb()}}
 function finishGame(timeUp){playSound('finish');stopMusic();$('modalRoot').innerHTML='';speakVietnamese(timeUp?'Đã hết thời gian. Cùng xem kết quả nhé!':'Chúc mừng! Các nhà thám hiểm đã hoàn thành thử thách!');if(timerId)clearInterval(timerId);paused=true;questionOpen=false;$('gameScreen').classList.add('hidden');let pct=answered?Math.round(correct/answered*100):0;let elapsed=String(Math.floor(seconds/60)).padStart(2,'0')+':'+String(seconds%60).padStart(2,'0');let sorted=[...players].sort((a,b)=>b.score-a.score);$('resultScreen').classList.remove('hidden');$('resultScreen').innerHTML=`<div class="eyebrow">${timeUp?'HẾT THỜI GIAN':'HOÀN THÀNH HÀNH TRÌNH'}</div><h2>🏆 Kết quả Relic Memory 7</h2><p class="lead">Bạn đã trả lời ${answered}/50 câu hỏi trong ${elapsed}. Hãy xem lại những kiến thức cần củng cố.</p><div class="result-grid"><div class="result-card"><b>${answered}/50</b><span>Câu đã trả lời</span></div><div class="result-card"><b>${correct}</b><span>Câu đúng</span></div><div class="result-card"><b>${pct}%</b><span>Tỉ lệ chính xác</span></div></div><h3>📊 Bảng điểm</h3><table class="report-table"><thead><tr><th>Người chơi/Đội</th><th>Điểm</th><th>Đúng</th><th>Đã làm</th></tr></thead><tbody>${sorted.map(p=>`<tr><td>${escapeHtml(p.name)}</td><td>${p.score}</td><td>${p.correct}</td><td>${p.answered}</td></tr>`).join('')}</tbody></table><div class="missed"><b>📌 Câu cần ôn lại (${wrongLog.length})</b>${wrongLog.length?'<ol>'+wrongLog.map(x=>{let q=Q.find(z=>z.id===x.qid);return `<li><b>Câu ${q.id} – ${escapeHtml(q.label)}:</b> ${escapeHtml(q.q)}<br><span style="color:#f2d18b">Đáp án: ${escapeHtml(q.o[q.a])}</span></li>`}).join('')+'</ol>':'<p class="lead">Không có câu trả lời sai. Rất tốt!</p>'}</div><div style="display:flex;gap:10px;flex-wrap:wrap;margin-top:18px"><button class="btn primary" id="playAgain">↻ Chơi lại</button><button class="btn" id="exportBtn">⬇ Xuất báo cáo CSV</button><button class="btn" id="backSetup">Trang chủ</button></div>`;$('playAgain').onclick=()=>{ $('resultScreen').classList.add('hidden');$('setupScreen').classList.remove('hidden');paused=false};$('backSetup').onclick=()=>{$('resultScreen').classList.add('hidden');$('setupScreen').classList.remove('hidden')};$('exportBtn').onclick=exportCsv}
 function exportCsv(){let rows=[['Nguoi choi','Cau','Chu de','Noi dung','Lua chon','Dap an','Ket qua'],...answerLog.map(x=>{let q=Q.find(z=>z.id===x.qid);return[x.player,q.id,q.t,q.q,q.o[x.chosen],q.o[q.a],x.correct?'Dung':'Sai']})];let csv='\ufeff'+rows.map(r=>r.map(v=>'"'+String(v).replace(/"/g,'""')+'"').join(',')).join('\r\n');let a=document.createElement('a');a.href=URL.createObjectURL(new Blob([csv],{type:'text/csv;charset=utf-8'}));a.download='bao-cao-relic-memory-7.csv';a.click();URL.revokeObjectURL(a.href)}
 function showReport(){if(!players.length){showInfo('Bảng giáo viên','Hãy bắt đầu một lượt chơi để xem thống kê lớp.',()=>{});return}let byTopic={};answerLog.forEach(x=>{let q=Q.find(z=>z.id===x.qid);byTopic[q.t]??={n:0,c:0};byTopic[q.t].n++;if(x.correct)byTopic[q.t].c++});let root=$('modalRoot');root.innerHTML=`<div class="modal-backdrop"><div class="modal"><div class="modal-top"><h2>📊 Bảng theo dõi giáo viên</h2><button class="btn small" id="closeReport">Đóng</button></div><p class="lead">Tiến độ lớp: ${answered}/50 câu · ${correct} câu đúng · ${answered?Math.round(correct/answered*100):0}% chính xác.</p><table class="report-table"><thead><tr><th>Người chơi/Đội</th><th>Điểm</th><th>Đúng/Tổng</th><th>Câu sai</th></tr></thead><tbody>${players.map(p=>`<tr><td>${escapeHtml(p.name)}</td><td>${p.score}</td><td>${p.correct}/${p.answered}</td><td>${p.wrong.join(', ')||'—'}</td></tr>`).join('')}</tbody></table><h3 style="margin-top:18px">Kết quả theo mạch kiến thức</h3><table class="report-table"><thead><tr><th>Mạch kiến thức</th><th>Đúng/Tổng</th><th>Tỉ lệ</th></tr></thead><tbody>${Object.entries(byTopic).map(([k,v])=>`<tr><td>${escapeHtml(k)}</td><td>${v.c}/${v.n}</td><td>${Math.round(v.c/v.n*100)}%</td></tr>`).join('')||'<tr><td colspan="3">Chưa có câu trả lời</td></tr>'}</tbody></table><div style="margin-top:15px"><button class="btn primary" id="reportExport">Xuất CSV</button></div></div></div>`;$('closeReport').onclick=()=>$('modalRoot').innerHTML='';$('reportExport').onclick=exportCsv}
 
-/* Original synthesized game audio: no external copyrighted tracks or files. */
-let audioCtx=null,musicTimer=null,musicStep=0;
-const audioPrefs={music:true,sfx:true,voice:true,volume:.78};
-function setAudioStatus(message,error=false){const el=$('soundStatus');if(el){el.textContent=message;el.dataset.state=error?'error':'ok'}}
-async function initAudio(){try{const AC=window.AudioContext||window.webkitAudioContext;if(!AC){setAudioStatus('Thiết bị/trình duyệt không hỗ trợ Web Audio. Hãy dùng Chrome hoặc Edge mới nhất.',true);return false}if(!audioCtx||audioCtx.state==='closed'){try{audioCtx=new AC({latencyHint:'interactive'})}catch(_){audioCtx=new AC()}}if(audioCtx.state!=='running')await audioCtx.resume();const ready=audioCtx.state==='running';setAudioStatus(ready?'Âm thanh đã sẵn sàng. Bạn có thể nghe thử hoặc bắt đầu chơi.':'Trình duyệt chưa cho phép phát âm thanh. Hãy nhấn thử lại.',!ready);return ready}catch(e){console.warn('Audio unavailable',e);setAudioStatus('Không mở được âm thanh. Kiểm tra loa, âm lượng Windows và quyền âm thanh của tab.',true);return false}}
-function note(freq,duration=.18,wave='sine',gain=.18,delay=0){if(!audioCtx||audioCtx.state!=='running')return;const t=audioCtx.currentTime+delay,o=audioCtx.createOscillator(),g=audioCtx.createGain();o.type=wave;o.frequency.setValueAtTime(freq,t);g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(Math.max(.0002,gain*audioPrefs.volume),t+.025);g.gain.exponentialRampToValueAtTime(.0001,t+duration);o.connect(g);g.connect(audioCtx.destination);o.start(t);o.stop(t+duration+.04)}
-function playSound(kind,force=false){if(!force&&!audioPrefs.sfx)return;if(!audioCtx||audioCtx.state!=='running'){initAudio().then(ok=>{if(ok)playSound(kind,force)});return}const patterns={start:[[523,.16],[659,.16],[784,.22],[1046,.32]],flip:[[587,.08],[880,.09]],mismatch:[[294,.13],[220,.2]],match:[[659,.12],[880,.14],[1175,.26]],correct:[[784,.12],[988,.12],[1175,.16],[1568,.3]],wrong:[[349,.13],[262,.24]],hint:[[880,.1],[1175,.2]],pause:[[494,.13],[370,.18]],finish:[[523,.16],[659,.16],[784,.16],[1046,.22],[1318,.34]]};(patterns[kind]||[]).forEach((n,i)=>note(n[0],n[1],kind==='wrong'?'sawtooth':'triangle',kind==='flip'?.13:.22,i*.095))}
-function startMusic(){if(!audioPrefs.music||musicTimer)return;if(!audioCtx||audioCtx.state!=='running'){initAudio().then(ok=>{if(ok)startMusic()});return}const melody=[523,659,784,659,587,698,880,698,523,659,784,1046,880,784,659,587,698,880,1046,880];musicStep=0;musicTimer=setInterval(()=>{if(!audioPrefs.music||!audioCtx||audioCtx.state!=='running'||paused)return;note(melody[musicStep%melody.length],.24,'triangle',.075,(musicStep%4)*.012);if(musicStep%4===0)note([262,196,220,175,196][Math.floor(musicStep/4)%5],.38,'sine',.045);musicStep++},300)}
-function stopMusic(){if(musicTimer){clearInterval(musicTimer);musicTimer=null}}
-function speakVietnamese(text){if(!audioPrefs.voice||!('speechSynthesis'in window))return;try{speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(String(text));u.lang='vi-VN';u.rate=.94;u.pitch=1.08;u.volume=Math.min(1,audioPrefs.volume*1.7);const voices=speechSynthesis.getVoices();const vi=voices.find(v=>/^vi(-|_)/i.test(v.lang))||voices.find(v=>/vietnam/i.test(v.name));if(vi)u.voice=vi;speechSynthesis.speak(u)}catch(e){console.warn('Vietnamese speech unavailable',e)}}
+/* Original game audio rendered as WAV clips and played through HTMLAudioElement.
+   This avoids relying on a suspended WebAudio context in classroom browsers. */
+const audioPrefs={music:true,sfx:true,voice:true,volume:.85};
+let musicAudio=null,musicUrl=null;
+const audioUrls={},activeAudio=new Set();
+function setAudioStatus(message,error=false){
+  ['soundStatus','soundStatusGame'].forEach(id=>{const el=$(id);if(el){el.textContent=message;el.dataset.state=error?'error':'ok'}});
+}
+function makeWavUrl(events,duration){
+  const rate=22050,count=Math.ceil(rate*duration),buffer=new ArrayBuffer(44+count*2),view=new DataView(buffer);
+  view.setUint32(0,0x46464952,true);view.setUint32(4,36+count*2,true);view.setUint32(8,0x45564157,true);
+  view.setUint32(12,0x20746d66,true);view.setUint32(16,16,true);view.setUint16(20,1,true);view.setUint16(22,1,true);
+  view.setUint32(24,rate,true);view.setUint32(28,rate*2,true);view.setUint16(32,2,true);view.setUint16(34,16,true);
+  view.setUint32(36,0x61746164,true);view.setUint32(40,count*2,true);
+  const mix=new Float32Array(count);
+  for(const ev of events){
+    const f=ev[0],begin=Math.max(0,Math.floor(ev[1]*rate)),finish=Math.min(count,Math.ceil((ev[1]+ev[2])*rate)),amp=ev[3]??.22;
+    for(let i=begin;i<finish;i++){
+      const t=(i-begin)/rate,d=ev[2],attack=Math.min(1,t/.014),release=Math.min(1,Math.max(0,(d-t)/.055)),env=Math.min(attack,release);
+      const phase=2*Math.PI*f*t;
+      mix[i]+=amp*env*(Math.sin(phase)+.2*Math.sin(phase*2)+.06*Math.sin(phase*3));
+    }
+  }
+  for(let i=0;i<count;i++){const v=Math.max(-.92,Math.min(.92,Math.tanh(mix[i]*1.25)));view.setInt16(44+i*2,Math.round(v*32767),true)}
+  return URL.createObjectURL(new Blob([buffer],{type:'audio/wav'}));
+}
+function soundUrl(kind){
+  if(audioUrls[kind])return audioUrls[kind];
+  const patterns={
+    test:[[523,0,.24,.28],[659,.2,.24,.28],[784,.4,.28,.29],[1046,.62,.42,.3],[784,1.08,.22,.25],[1046,1.28,.22,.28],[1318,1.48,.28,.3],[1568,1.72,.58,.32]],
+    start:[[523,0,.2,.25],[659,.17,.2,.26],[784,.34,.24,.27],[1046,.55,.42,.3]],
+    flip:[[587,0,.09,.2],[880,.08,.13,.22]],
+    mismatch:[[294,0,.15,.24],[220,.14,.24,.22]],
+    match:[[659,0,.13,.24],[880,.12,.15,.26],[1175,.26,.28,.28]],
+    correct:[[784,0,.12,.23],[988,.11,.13,.25],[1175,.23,.16,.27],[1568,.39,.34,.3]],
+    wrong:[[349,0,.14,.22],[262,.14,.25,.22]],
+    hint:[[880,0,.12,.23],[1175,.12,.23,.25]],
+    pause:[[494,0,.15,.2],[370,.16,.2,.2]],
+    finish:[[523,0,.18,.23],[659,.17,.18,.24],[784,.34,.18,.25],[1046,.51,.24,.28],[1318,.73,.45,.3]]
+  };
+  const ev=patterns[kind]||patterns.flip,duration=Math.max(...ev.map(x=>x[1]+x[2]))+.12;
+  audioUrls[kind]=makeWavUrl(ev,duration);return audioUrls[kind];
+}
+function musicTrackUrl(){
+  if(musicUrl)return musicUrl;
+  const melody=[523,659,784,659,587,698,880,698,523,659,784,1046,880,784,659,587,698,880,1046,880,784,659,587,523];
+  const bass=[262,196,220,175,196,220];
+  const ev=[];
+  melody.forEach((f,i)=>ev.push([f,i*.25,.23,.105]));
+  bass.forEach((f,i)=>ev.push([f,i*1,.82,.075]));
+  musicUrl=makeWavUrl(ev,6.2);return musicUrl;
+}
+function playSound(kind,force=false){
+  if(!force&&!audioPrefs.sfx)return Promise.resolve(false);
+  try{
+    const a=new Audio(soundUrl(kind));a.preload='auto';a.volume=Math.max(0,Math.min(1,audioPrefs.volume*(kind==='flip'?.65:.95)));
+    activeAudio.add(a);a.addEventListener('ended',()=>activeAudio.delete(a),{once:true});
+    const p=a.play();if(p&&p.catch)p.catch(e=>{activeAudio.delete(a);setAudioStatus('Trình duyệt từ chối phát âm thanh ('+(e.name||'lỗi phát')+'). Kiểm tra loa/tab Chrome và thử lại.',true)});
+    return p||Promise.resolve(true);
+  }catch(e){setAudioStatus('Không tạo được âm thanh trên trình duyệt này: '+e.message,true);return Promise.reject(e)}
+}
+function startMusic(){
+  if(!audioPrefs.music||paused)return;
+  try{
+    if(!musicAudio){musicAudio=new Audio(musicTrackUrl());musicAudio.loop=true;musicAudio.preload='auto'}
+    musicAudio.volume=Math.max(0,Math.min(1,audioPrefs.volume*.42));
+    if(musicAudio.paused){const p=musicAudio.play();if(p&&p.catch)p.catch(e=>setAudioStatus('Không phát được nhạc nền ('+(e.name||'lỗi phát')+'). Nhấn BẬT & THỬ ÂM THANH.',true))}
+  }catch(e){setAudioStatus('Không phát được nhạc nền: '+e.message,true)}
+}
+function stopMusic(){if(musicAudio){musicAudio.pause();musicAudio.currentTime=0}}
+function initAudio(){if(typeof Audio==='undefined'){setAudioStatus('Trình duyệt không hỗ trợ phát âm thanh HTML5. Hãy dùng Chrome hoặc Edge.',true);return false}setAudioStatus('Trình phát âm thanh đã sẵn sàng. Nhấn nút thử để nghe nhạc và hiệu ứng.',false);return true}
+function speakVietnamese(text){
+  if(!audioPrefs.voice||!('speechSynthesis'in window))return;
+  try{
+    speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(String(text));u.lang='vi-VN';u.rate=.92;u.pitch=1.08;u.volume=Math.min(1,audioPrefs.volume);
+    const voices=speechSynthesis.getVoices(),vi=voices.find(v=>/^vi(-|_)/i.test(v.lang))||voices.find(v=>/vietnam/i.test(v.name));
+    if(vi)u.voice=vi;speechSynthesis.speak(u);
+  }catch(e){console.warn('Vietnamese speech unavailable',e);setAudioStatus('Giọng đọc không khả dụng trên thiết bị. Nhạc và hiệu ứng vẫn có thể phát.',true)}
+}
 function speakQuestion(q){speakVietnamese('Câu hỏi. '+q.q+'. '+q.o.map((x,i)=>'Đáp án '+ 'ABCD'[i]+'. '+x).join('. '))}
-function bindAudioControls(){const m=$('musicEnabled'),sfx=$('sfxEnabled'),v=$('voiceEnabled'),vol=$('volumeRange');if(!m)return;m.checked=audioPrefs.music;sfx.checked=audioPrefs.sfx;v.checked=audioPrefs.voice;vol.value=Math.round(audioPrefs.volume*100);m.addEventListener('change',()=>{audioPrefs.music=m.checked;if(m.checked){initAudio().then(ok=>{if(ok)startMusic()})}else stopMusic()});sfx.addEventListener('change',()=>audioPrefs.sfx=sfx.checked);v.addEventListener('change',()=>{audioPrefs.voice=v.checked;if(v.checked)speakVietnamese('Giọng đọc đã bật')});vol.addEventListener('input',()=>audioPrefs.volume=Number(vol.value)/100);}
+function bindAudioControls(){
+  const m=$('musicEnabled'),sfx=$('sfxEnabled'),v=$('voiceEnabled'),vol=$('volumeRange');if(!m)return;
+  m.checked=audioPrefs.music;sfx.checked=audioPrefs.sfx;v.checked=audioPrefs.voice;vol.value=Math.round(audioPrefs.volume*100);
+  m.addEventListener('change',()=>{audioPrefs.music=m.checked;if(m.checked)startMusic();else stopMusic()});
+  sfx.addEventListener('change',()=>audioPrefs.sfx=sfx.checked);
+  v.addEventListener('change',()=>{audioPrefs.voice=v.checked;if(v.checked)speakVietnamese('Giọng đọc đã bật')});
+  vol.addEventListener('input',()=>{audioPrefs.volume=Number(vol.value)/100;if(musicAudio)musicAudio.volume=audioPrefs.volume*.42;activeAudio.forEach(a=>a.volume=audioPrefs.volume*.9)});
+}
+function runAudioTest(){
+  initAudio();stopMusic();
+  const p=playSound('test',true);
+  if(audioPrefs.music)window.setTimeout(()=>startMusic(),2100);
+  if(audioPrefs.voice)window.setTimeout(()=>speakVietnamese('Chào mừng các nhà thám hiểm đến với Code Breaker. Chúc các đội chơi thật vui!'),2100);
+  if(p&&typeof p.then==='function')p.then(()=>setAudioStatus('ĐANG PHÁT TIẾNG THỬ. Nếu chưa nghe, hãy kiểm tra âm lượng Windows, loa TV và biểu tượng loa trên tab Chrome.',false)).catch(()=>{});
+}
 bindAudioControls();
-$('soundTestBtn').onclick=async()=>{const ok=await initAudio();if(!ok)return;playSound('start',true);if(audioPrefs.music){startMusic();window.setTimeout(()=>stopMusic(),4200)}if(audioPrefs.voice)speakVietnamese('Kiểm tra âm thanh. Chào mừng các nhà thám hiểm đến với Code Breaker! Hãy cùng khám phá kho báu tri thức!');setAudioStatus('Đã gửi âm thử tới trình duyệt: nhạc, hiệu ứng và giọng MC. Nếu vẫn im lặng, kiểm tra loa và âm lượng tab.',false)};
+$('soundTestBtn').onclick=runAudioTest;
+$('soundTestGameBtn').onclick=runAudioTest;
 
 $('startBtn').onclick=startGame;$('hintBtn').onclick=hint;$('pauseBtn').onclick=pause;$('teacherBtn').onclick=showReport;$('reportBtn').onclick=showReport;$('fullscreenBtn').onclick=()=>{playSound('flip');if(!document.fullscreenElement){document.documentElement.requestFullscreen?.()}else{document.exitFullscreen?.()}};$('restartBtn').onclick=()=>{if(confirm('Bắt đầu lại từ đầu? Kết quả hiện tại sẽ được xóa.')){stopMusic();if('speechSynthesis'in window)speechSynthesis.cancel();if(timerId)clearInterval(timerId);$('gameScreen').classList.add('hidden');$('setupScreen').classList.remove('hidden')}};$('homeBtn').onclick=()=>{if(!$('gameScreen').classList.contains('hidden')){if(confirm('Thoát lượt chơi hiện tại?')){stopMusic();if('speechSynthesis'in window)speechSynthesis.cancel();$('gameScreen').classList.add('hidden');$('setupScreen').classList.remove('hidden');if(timerId)clearInterval(timerId)}}else{$('setupScreen').classList.remove('hidden');$('resultScreen').classList.add('hidden')}};$('previewBtn').onclick=()=>showInfo('Luật chơi Relic Memory','Cả 50 ô xuất hiện cùng lúc, gồm 25 cặp giống nhau. Lật hai ô để tìm cặp. Mỗi cặp mở 2 câu hỏi (tổng 50 câu). Ghép đúng được +5 điểm; trả lời đúng được +10 điểm. Trả lời sai sẽ hiện đáp án và giải thích ngay. Hoàn thành 25 cặp để kết thúc game.',()=>{});
 </script>
