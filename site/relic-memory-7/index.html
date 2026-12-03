@@ -156,6 +156,69 @@ body{position:relative;isolation:isolate;overflow-x:hidden;background:linear-gra
 .sound-panel .sound-test-btn{width:100%;white-space:normal}
 .sound-status{display:block;font-size:12px!important;line-height:1.45;color:#c9f5e7!important;font-weight:800}
 .sound-status[data-state="error"]{color:#ffe0a6!important}
+
+/* ===== GEOGRAPHY MATH QUEST : BRIGHT CLASSROOM MODE ===== */
+.mode-hub{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin:0 0 24px}
+.mode-card{display:flex;align-items:center;gap:14px;text-align:left;padding:16px 18px;border-radius:18px;border:2px solid #70c7d2;background:linear-gradient(135deg,#e9fbff,#d9f6ee);color:#17374b;box-shadow:0 7px 0 #91c6ca,0 12px 24px #06182a33;min-height:92px}
+.mode-card .mode-icon{font-size:38px;flex:0 0 auto}.mode-card b{display:block;font-size:clamp(17px,1.5vw,23px)}.mode-card small{display:block;color:#456577;margin-top:4px;font-size:13px;line-height:1.35}
+.mode-card.selected,.mode-card:hover{border-color:#e6ae39;box-shadow:0 7px 0 #b47b28,0 0 0 3px #ffe3a766,0 14px 28px #06182a33;transform:translateY(-2px)}
+.math-setup,.math-game,.math-result{position:relative;z-index:1;max-width:1320px;margin:16px auto 22px;padding:clamp(18px,2.5vw,34px);border:2px solid #75cbd0;border-radius:26px;background:linear-gradient(145deg,#f3fdff 0%,#e0f8f1 52%,#fff4d8 100%);color:#18364a;box-shadow:0 18px 45px #06182a55,inset 0 1px #fff}
+.math-hero{display:flex;align-items:center;justify-content:space-between;gap:20px;padding:clamp(16px,2vw,28px);border-radius:22px;background:linear-gradient(110deg,#0f7892,#26a9a8 54%,#75cfa9);color:#fff;box-shadow:inset 0 1px #ffffff55,0 9px 20px #08708a33}
+.math-hero h2{font-size:clamp(27px,3vw,43px);line-height:1.1;margin:6px 0 8px;color:#fff8d9;text-shadow:0 3px 0 #176276}
+.math-hero p{margin:0;max-width:850px;color:#efffff;font-size:clamp(15px,1.2vw,19px);line-height:1.5}
+.math-hero .math-mascot{font-size:clamp(60px,7vw,100px);filter:drop-shadow(0 8px 5px #174d5866);flex:0 0 auto}
+.math-back{margin-bottom:14px;color:#17445a!important;background:linear-gradient(#fff,#dff4f4)!important;border-color:#73bfc9!important;box-shadow:0 4px 0 #9ac9c8!important}
+.math-setup .math-setup-grid{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin:20px 0}
+.math-setup .field label{color:#17445a!important;font-size:16px!important}
+.math-setup .field input,.math-setup .field select,.math-setup .field textarea{background:#fff!important;color:#18364a!important;border:2px solid #a5d4d7!important;box-shadow:inset 0 1px 4px #1b687411!important}
+.math-setup .field small{color:#557282!important}
+.math-mode-switch{display:flex;gap:9px}.math-mode-switch .btn{flex:1;color:#17445a;background:linear-gradient(#fff,#d9eff2);border-color:#8bcbd0;box-shadow:0 4px 0 #a6d4d4}
+.math-mode-switch .btn.active{background:linear-gradient(#ffe59b,#f5b84d);border-color:#d99a32;color:#56380c;box-shadow:0 4px 0 #bc802b}
+.math-formula-strip{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin:18px 0}
+.math-formula{padding:14px;border-radius:15px;background:#fff;border:1px solid #b7dcda;box-shadow:0 4px 12px #17485a12}
+.math-formula b{display:block;color:#087e91;margin-bottom:5px}.math-formula span{font-size:13px;color:#456577;line-height:1.45}
+.math-note{padding:13px 16px;border-radius:14px;background:#fff8e4;border:1px solid #f0d18c;color:#684c1c;line-height:1.5}
+.math-primary{background:linear-gradient(180deg,#ffdf79,#f2a938)!important;color:#56370c!important;border:2px solid #fff0b6!important;box-shadow:0 5px 0 #b87924,0 9px 18px #bd802c33!important}
+.math-game{max-width:1450px}
+.math-game-head{display:flex;align-items:center;justify-content:space-between;gap:15px;margin-bottom:14px}
+.math-game-head h2{margin:3px 0;color:#14566b;font-size:clamp(22px,2.3vw,32px)}
+.math-game-head p{margin:0;color:#547283}
+.math-game-tools{display:flex;gap:8px;flex-wrap:wrap}
+.math-game-tools .btn{color:#17445a;background:linear-gradient(#fff,#dff4f4);border-color:#87c7cc;box-shadow:0 4px 0 #acd1d0}
+.math-stats{display:grid;grid-template-columns:repeat(5,1fr);gap:9px;margin:14px 0}
+.math-stat{padding:12px 14px;border-radius:15px;background:#fff;border:1px solid #b4dcd9;box-shadow:0 4px 12px #17485a12}
+.math-stat b{display:block;color:#07869a;font-size:clamp(21px,2vw,30px)}.math-stat span{color:#587483;font-size:13px}
+.math-progress{height:12px;border-radius:99px;background:#cce7e5;overflow:hidden;margin:8px 0 16px}.math-progress i{display:block;height:100%;width:0;background:linear-gradient(90deg,#36c6b3,#ffbd4a);border-radius:99px;transition:width .25s}
+.math-turn-strip{display:flex;align-items:center;gap:10px;flex-wrap:wrap;padding:10px 12px;border-radius:15px;background:#d9f2ef;border:1px solid #a4d8d2;margin-bottom:16px}
+.math-turn-strip strong{color:#087b8c;font-size:20px}.math-team-list{display:flex;gap:7px;flex:1;flex-wrap:wrap}
+.math-team-chip{padding:7px 11px;border-radius:11px;background:#fff;border:1px solid #b4d9d7;color:#36596b;font-weight:700;font-size:13px}
+.math-team-chip.active{background:#fff0c7;border:2px solid #e7ae3c;color:#714b0b}
+.math-question-card{max-width:1050px;margin:0 auto;padding:clamp(18px,2.8vw,38px);border-radius:24px;background:linear-gradient(145deg,#fff 0%,#f1fcff 58%,#fff8e8 100%);border:2px solid #9ed6d7;box-shadow:0 12px 30px #14566b20}
+.math-qmeta{display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap;margin-bottom:14px}
+.math-tag{display:inline-flex;align-items:center;padding:7px 12px;border-radius:99px;background:#dff6f3;color:#087c8d;font-weight:900;font-size:13px}
+.math-tag.level{background:#fff0c9;color:#8b5a10}
+.math-question-card h3{margin:0 0 12px;color:#14566b;font-size:clamp(24px,2.5vw,36px)}
+.math-question-text{font-size:clamp(20px,1.9vw,29px);line-height:1.55;color:#1d3e50;margin:12px 0 20px}
+.math-formula-hint{padding:12px 15px;border-radius:13px;background:#e6f6fa;border-left:5px solid #39a9b7;color:#24576a;font-size:15px;line-height:1.5;margin:12px 0}
+.math-answer-row{display:flex;align-items:stretch;gap:10px;margin-top:18px}
+.math-answer-row input{min-width:0;flex:1;padding:15px 18px;border:2px solid #78c4c9;border-radius:14px;background:#fff;color:#17394b;font-size:clamp(22px,2vw,30px);font-weight:800}
+.math-answer-unit{display:flex;align-items:center;padding:0 15px;border-radius:13px;background:#e6f5e8;border:1px solid #a9d7b6;color:#236b47;font-weight:900;white-space:nowrap}
+.math-answer-row .btn{min-width:150px}
+.math-feedback{display:none;margin-top:17px;padding:16px 18px;border-radius:16px;line-height:1.55}
+.math-feedback.good{display:block;background:#e2f8e9;border:2px solid #84cda0;color:#205d3d}
+.math-feedback.bad{display:block;background:#fff1df;border:2px solid #edbd76;color:#754916}
+.math-feedback strong{display:block;font-size:20px;margin-bottom:6px}
+.math-steps{margin:9px 0 0;padding-left:22px}.math-steps li{margin:5px 0}
+.math-bottom{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin-top:18px}
+.math-bottom .btn{color:#17445a;background:linear-gradient(#fff,#dff4f4);border-color:#87c7cc;box-shadow:0 4px 0 #acd1d0}
+.math-bottom .btn:disabled{opacity:.4}
+.math-pause-banner{padding:16px;text-align:center;border-radius:14px;background:#fff0c7;border:2px dashed #e2ad3d;color:#76500e;font-weight:900;font-size:21px;margin-bottom:14px}
+.math-result h2{color:#14566b;font-size:clamp(26px,3vw,40px)}
+.math-result .result-card{background:#fff;color:#18364a;border-color:#b4dcd9}.math-result .result-card b{color:#07869a}.math-result .report-table{color:#21465a}.math-result .report-table th{color:#087b8c}.math-result .missed{background:#fff8e8;border-color:#efd39b;color:#684c1c}
+.math-report{background:linear-gradient(145deg,#f4fdff,#e1f6ef)!important;color:#18364a!important;border-color:#84cbd0!important}.math-report .report-table{color:#18364a}.math-report .report-table th{color:#087b8c}
+@media(max-width:850px){.mode-hub{grid-template-columns:1fr}.math-setup .math-setup-grid{grid-template-columns:1fr}.math-stats{grid-template-columns:repeat(3,1fr)}.math-formula-strip{grid-template-columns:1fr}.math-hero .math-mascot{display:none}}
+@media(max-width:560px){.math-game-head{align-items:flex-start;flex-direction:column}.math-stats{grid-template-columns:repeat(2,1fr)}.math-answer-row{flex-wrap:wrap}.math-answer-row input{flex-basis:100%}.math-answer-row .btn{flex:1}.math-answer-unit{min-height:48px}.math-qmeta{align-items:flex-start}.math-setup,.math-game,.math-result{padding:14px;border-radius:18px}}
+
 </style>
 </head>
 <body>
@@ -178,6 +241,12 @@ body{position:relative;isolation:isolate;overflow-x:hidden;background:linear-gra
   </div></details>
 </header>
 <main id="setupScreen" class="panel setup">
+
+  <div class="mode-hub" aria-label="Chọn chế độ học tập">
+    <button class="mode-card selected" id="chooseMemoryMode" type="button"><span class="mode-icon">🗝️</span><span><b>RELIC MEMORY</b><small>Ghép 25 cặp – ôn 50 câu Lịch sử &amp; Địa lí</small></span></button>
+    <button class="mode-card" id="chooseMathMode" type="button"><span class="mode-icon">🧮</span><span><b>GEOGRAPHY MATH QUEST</b><small>Đấu trường tính toán – số liệu thay đổi liên tục</small></span></button>
+  </div>
+
   <div class="setup-hero"><div class="setup-hero-copy"><div class="eyebrow">Educational memory adventure · Grade 7</div>
   <h2>Khôi phục 50 mảnh ký ức</h2>
   <p class="lead">Cả 50 ô xuất hiện cùng lúc trên một đại sảnh ký ức. Lật hai ô để tìm biểu tượng giống nhau; mỗi cặp mở khóa hai câu hỏi ngắn. Hoàn thành 25 cặp để ôn đủ 50 câu Lịch sử – Địa lí 7.</p></div><div class="setup-mascot" aria-hidden="true"><span>🧭</span><b>NHÀ THÁM HIỂM<br/>TRI THỨC</b><i>✦</i></div></div>
@@ -196,6 +265,56 @@ body{position:relative;isolation:isolate;overflow-x:hidden;background:linear-gra
   <div class="setup-note">📚 <b>Nguồn nội dung:</b> Đề cương ôn tập cuối HKI Lịch sử – Địa lí 7, năm học 2026–2027. Game có 50 câu hỏi trên 25 cặp biểu tượng (50 ô hiển thị đồng thời). Mỗi cặp mở 2 câu hỏi; câu trả lời và giải thích hiện ngay. Nội dung được chuyển từ các phần trắc nghiệm, tính toán, tư liệu và tự luận trong đề cương.</div>
   <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-top:18px"><button class="btn primary" id="startBtn">▶ BẮT ĐẦU CHƠI</button><button class="btn" id="previewBtn">Xem luật chơi</button><button class="btn sound-test-btn" id="soundTestBtn" type="button" aria-label="Bật và thử âm thanh">🔊 BẬT &amp; THỬ ÂM THANH</button><span class="sound-status" id="soundStatus" aria-live="polite">Nhấn để nghe nhạc thử, hiệu ứng và giọng MC</span></div>
 </main>
+
+<section id="mathSetupScreen" class="math-setup hidden">
+  <button class="btn math-back" id="mathBackMemoryBtn" type="button">← Quay lại Relic Memory</button>
+  <div class="math-hero"><div><div class="eyebrow" style="color:#d9ffff">GEOGRAPHY MATH QUEST · LỊCH SỬ &amp; ĐỊA LÍ 7</div><h2>Đấu trường tính toán Địa lí</h2><p>Luyện ba dạng bài trả lời ngắn trong đề cương: tính tổng dân số, mật độ dân số và tỉ lệ dân số. Mỗi lượt sinh số liệu mới để học sinh luyện đến khi nhớ công thức và cách đổi đơn vị.</p></div><div class="math-mascot" aria-hidden="true">🌍🧮</div></div>
+  <div class="math-setup-grid">
+    <div class="field"><label>Hình thức chơi</label><div class="math-mode-switch"><button class="btn active" data-math-mode="individual" type="button">👤 Cá nhân</button><button class="btn" data-math-mode="team" type="button">👥 Chia tổ</button></div><small id="mathModeHint">Có thể nhập nhiều tên học sinh để luân phiên theo lượt.</small></div>
+    <div class="field"><label id="mathNamesLabel">Tên học sinh</label><input id="mathNamesInput" value="Học sinh 1, Học sinh 2, Học sinh 3" placeholder="An, Bình, Chi"><small id="mathNamesHelp">Mỗi câu hỏi chuyển sang người chơi tiếp theo.</small></div>
+    <div class="field"><label>Số câu mỗi lượt</label><select id="mathQuestionCount"><option value="20">20 câu – luyện nhanh</option><option value="50" selected>50 câu – một tiết học</option><option value="100">100 câu – luyện chuyên sâu</option><option value="0">Không giới hạn</option></select><small>50 câu được phân bổ đều giữa ba dạng tính toán.</small></div>
+    <div class="field"><label>Độ khó</label><select id="mathDifficulty"><option value="easy">Cơ bản – số dễ tính</option><option value="mixed" selected>Tăng dần – cơ bản đến thử thách</option><option value="challenge">Thử thách – số thập phân và đổi đơn vị</option></select><small>Ở chế độ tăng dần, số liệu khó hơn theo tiến độ.</small></div>
+  </div>
+  <div id="mathTeamFields" class="hidden">
+    <div class="math-setup-grid">
+      <div class="field"><label>Số lượng tổ</label><select id="mathTeamCount"><option value="2">2 tổ</option><option value="3">3 tổ</option><option value="4" selected>4 tổ</option><option value="5">5 tổ</option><option value="6">6 tổ</option></select><small>Hỗ trợ từ 2 đến 6 tổ.</small></div>
+      <div class="field"><label>Danh sách học sinh để chia tổ</label><textarea id="mathRosterInput" rows="3" placeholder="Dán danh sách tên, cách nhau bằng dấu phẩy hoặc xuống dòng"></textarea><button class="btn" id="mathSplitTeamsBtn" type="button">🎲 Chia tổ ngẫu nhiên</button><small id="mathSplitStatus">Có thể chỉnh sửa thành viên sau khi chia.</small></div>
+      <div class="field" style="grid-column:1/-1"><label>Danh sách tổ – được phép chỉnh sửa tự do</label><textarea id="mathTeamAssignments" rows="4" placeholder="Tổ 1: An, Bình&#10;Tổ 2: Chi, Dũng&#10;Tổ 3: Hà, Lan&#10;Tổ 4: Minh, Nam"></textarea><small>Mỗi tổ một dòng: Tên tổ: tên học sinh, tên học sinh.</small></div>
+    </div>
+  </div>
+  <div class="math-formula-strip">
+    <div class="math-formula"><b>🪙 Tổng dân số</b><span>Cộng dân số của các quốc gia trong nhóm. Đơn vị: người hoặc triệu người.</span></div>
+    <div class="math-formula"><b>🌐 Mật độ dân số</b><span>Dân số (người) : Diện tích (km²). Đơn vị: người/km².</span></div>
+    <div class="math-formula"><b>📊 Tỉ lệ dân số</b><span>(Dân số bộ phận : Dân số toàn bộ) × 100. Đơn vị: %.</span></div>
+  </div>
+  <div class="math-note">📚 <b>Bám sát đề cương:</b> chỉ luyện ba dạng tính toán trong phần Câu trắc nghiệm yêu cầu trả lời ngắn. Khi tính mật độ phải đổi triệu người sang người; khi tính tỉ lệ, các số liệu dân số phải cùng đơn vị. Chỉ làm tròn ở kết quả cuối cùng. Số liệu phát sinh trong game là số liệu giả định dùng để luyện tập, không phải số liệu thống kê thực tế.</div>
+  <div style="display:flex;gap:12px;flex-wrap:wrap;margin-top:20px"><button class="btn math-primary" id="mathStartBtn" type="button">🚀 BẮT ĐẦU THỬ THÁCH</button><button class="btn" id="mathBackMemoryBtn2" type="button">← Về trò chơi ghép thẻ</button></div>
+</section>
+<section id="mathGameScreen" class="math-game hidden">
+  <div class="math-game-head"><div><div class="eyebrow" style="color:#07869a">GEOGRAPHY MATH QUEST · GRADE 7</div><h2>🧮 Đấu trường tính toán Địa lí</h2><p id="mathGameSub">50 câu · 3 dạng tính toán · số liệu thay đổi liên tục</p></div><div class="math-game-tools"><button class="btn" id="mathReportBtn" type="button">📊 Báo cáo GV</button><button class="btn" id="mathPauseBtn" type="button">Ⅱ Tạm dừng</button><button class="btn" id="mathExitBtn" type="button">⌂ Thoát</button></div></div>
+  <div class="math-stats">
+    <div class="math-stat"><b id="mathProgressStat">0/50</b><span>Câu đã làm</span></div>
+    <div class="math-stat"><b id="mathCorrectStat">0</b><span>Trả lời đúng</span></div>
+    <div class="math-stat"><b id="mathScoreStat">0</b><span>Điểm kiến thức</span></div>
+    <div class="math-stat"><b id="mathAccuracyStat">0%</b><span>Tỉ lệ đúng</span></div>
+    <div class="math-stat"><b id="mathTimeStat">00:00</b><span>Thời gian</span></div>
+  </div>
+  <div class="math-progress"><i id="mathProgressBar"></i></div>
+  <div class="math-turn-strip"><span>Đến lượt:</span><strong id="mathActiveName">Học sinh 1</strong><div class="math-team-list" id="mathScoreList"></div><span class="math-tag" id="mathStreakTag">🔥 Chuỗi đúng: 0</span></div>
+  <div id="mathPauseBanner" class="math-pause-banner hidden">⏸ ĐANG TẠM DỪNG – Nhấn Tiếp tục để chơi tiếp</div>
+  <article class="math-question-card">
+    <div class="math-qmeta"><span class="math-tag" id="mathTypeTag">TỔNG DÂN SỐ</span><span class="math-tag level" id="mathLevelTag">CƠ BẢN</span><span class="math-tag" id="mathNumberTag">CÂU 1/50</span></div>
+    <h3 id="mathQuestionTitle">Kho báu dân số</h3>
+    <div class="math-question-text" id="mathQuestionText">Đọc số liệu và tính kết quả.</div>
+    <div class="math-formula-hint" id="mathFormulaHint">Công thức cần nhớ sẽ hiển thị tại đây.</div>
+    <div class="math-answer-row"><input id="mathAnswerInput" type="text" inputmode="decimal" autocomplete="off" placeholder="Nhập kết quả, ví dụ: 125,5" aria-label="Nhập kết quả tính toán"><span class="math-answer-unit" id="mathAnswerUnit">triệu người</span><button class="btn math-primary" id="mathSubmitBtn" type="button">✓ XÁC NHẬN</button></div>
+    <small style="display:block;color:#587483;margin-top:8px">Chỉ nhập số, không cần gõ đơn vị. Có thể dùng dấu phẩy hoặc dấu chấm thập phân.</small>
+    <div id="mathFeedback" class="math-feedback" aria-live="polite"></div>
+    <div class="math-bottom"><span id="mathTurnHint" style="color:#557282;font-weight:700">Tính cẩn thận và nhớ đổi đơn vị.</span><button class="btn" id="mathNextBtn" type="button" disabled>Câu tiếp theo →</button></div>
+  </article>
+</section>
+<section id="mathResultScreen" class="math-result hidden"></section>
+
 <section id="gameScreen" class="game-layout hidden">
   <div class="panel main-panel">
     <div class="game-head">
@@ -428,6 +547,66 @@ function runAudioTest(){
   if(audioPrefs.voice)window.setTimeout(()=>speakVietnamese('Chào mừng các nhà thám hiểm đến với Code Breaker. Chúc các đội chơi thật vui!'),2100);
   if(p&&typeof p.then==='function')p.then(()=>setAudioStatus('ĐANG PHÁT TIẾNG THỬ. Nếu chưa nghe, hãy kiểm tra âm lượng Windows, loa TV và biểu tượng loa trên tab Chrome.',false)).catch(()=>{});
 }
+
+/* ===== GEOGRAPHY MATH QUEST : independent calculation practice mode ===== */
+const mathState={mode:'individual',players:[],turn:0,index:0,limit:50,difficulty:'mixed',seconds:0,timer:null,paused:false,streak:0,score:0,correct:0,answered:0,wrongLog:[],answerLog:[],current:null,reviewTypes:null,reviewMode:false,used:new Set()};
+function mathFmt(n,d){return Number(n).toLocaleString('vi-VN',{minimumFractionDigits:d,maximumFractionDigits:d})}
+function mathRand(min,max){return Math.floor(Math.random()*(max-min+1))+min}
+function mathEscape(s){return escapeHtml(String(s))}
+function setMathMode(m){mathState.mode=m;document.querySelectorAll('[data-math-mode]').forEach(b=>b.classList.toggle('active',b.dataset.mathMode===m));$('mathNamesLabel').textContent=m==='team'?'Tên các tổ':'Tên học sinh';$('mathNamesHelp').textContent=m==='team'?'Có thể đổi tên tổ; thành viên được phân công ở bên dưới.':'Người chơi luân phiên sau mỗi câu.';$('mathModeHint').textContent=m==='team'?'Chọn từ 2 đến 6 tổ, chia ngẫu nhiên hoặc nhập danh sách thủ công.':'Có thể nhập nhiều tên học sinh, ngăn cách bằng dấu phẩy.';$('mathTeamFields').classList.toggle('hidden',m!=='team');if(m==='team')syncMathTeamNames()}
+function syncMathTeamNames(){const n=Number($('mathTeamCount').value||4);$('mathNamesInput').value=Array.from({length:n},(_,i)=>'Tổ '+(i+1)).join(', ');$('mathTeamAssignments').value='';$('mathSplitStatus').textContent='Có thể chia ngẫu nhiên hoặc tự nhập thành viên.'}
+function splitMathTeams(){const roster=$('mathRosterInput').value.split(/[\n,;]+/).map(x=>x.trim()).filter(Boolean),n=Number($('mathTeamCount').value||4);if(!roster.length){$('mathSplitStatus').textContent='Hãy nhập danh sách học sinh trước.';return}const names=$('mathNamesInput').value.split(',').map(x=>x.trim()).filter(Boolean);while(names.length<n)names.push('Tổ '+(names.length+1));const bins=Array.from({length:n},()=>[]);shuffle(roster).forEach((x,i)=>bins[i%n].push(x));$('mathTeamAssignments').value=bins.map((x,i)=>names[i]+': '+x.join(', ')).join('\n');$('mathSplitStatus').textContent='Đã chia '+roster.length+' học sinh thành '+n+' tổ. Có thể chỉnh sửa.'}
+function buildMathPlayers(){let list=$('mathNamesInput').value.split(',').map(x=>x.trim()).filter(Boolean);if(mathState.mode==='team'){const n=Number($('mathTeamCount').value||4),lines=$('mathTeamAssignments').value.split(/\r?\n/).map(x=>x.trim()).filter(Boolean),parsed=lines.map(line=>{const k=line.indexOf(':');if(k<1)return null;return{name:line.slice(0,k).trim(),members:line.slice(k+1).split(/[,;]+/).map(x=>x.trim()).filter(Boolean)}}).filter(Boolean);if(parsed.length===n)return parsed.map(x=>({name:x.name,members:x.members,score:0,correct:0,answered:0,wrong:[]}));if(!list.length)list=Array.from({length:n},(_,i)=>'Tổ '+(i+1));while(list.length<n)list.push('Tổ '+(list.length+1));return list.slice(0,n).map(name=>({name:name,members:[],score:0,correct:0,answered:0,wrong:[]}))}if(!list.length)list=['Học sinh'];return list.map(name=>({name:name,members:[],score:0,correct:0,answered:0,wrong:[]}))}
+function mathLevel(i){if(mathState.difficulty==='easy')return'cơ bản';if(mathState.difficulty==='challenge')return'thử thách';if(mathState.limit===0){const p=i%45;return p<15?'cơ bản':p<30?'thông hiểu':'thử thách'}const third=mathState.limit/3;return i<third?'cơ bản':i<2*third?'thông hiểu':'thử thách'}
+function mathMakeQuestion(i){const level=mathLevel(i),hard=level==='thử thách',mid=level==='thông hiểu';let type;if(mathState.reviewMode&&mathState.reviewTypes?.length)type=mathState.reviewTypes[i%mathState.reviewTypes.length];else type=shuffle(['total','density','ratio'])[i%3];let q={type:type,level:level,unit:'',steps:[],decimals:0};
+ if(type==='total'){
+  q.title='Kho báu dân số';q.tag='TỔNG DÂN SỐ';q.unit='triệu người';q.decimals=hard?2:1;
+  const min=hard?1200:mid?350:150,max=hard?6500:mid?1800:850,scale=hard?100:10;
+  q.values=[mathRand(min,max)/scale,mathRand(min,max)/scale,mathRand(min,max)/scale];
+  const names=shuffle(['Quốc gia A','Quốc gia B','Quốc gia C']);
+  q.answer=Number(q.values.reduce((a,b)=>a+b,0).toFixed(q.decimals));
+  q.question='Dân số của '+names[0]+', '+names[1]+' và '+names[2]+' lần lượt là '+q.values.map(v=>mathFmt(v,q.decimals)).join('; ')+' triệu người. Tính tổng dân số của ba quốc gia.';
+  q.formula='Tổng dân số nhóm = Dân số quốc gia 1 + Dân số quốc gia 2 + Dân số quốc gia 3.';
+  q.steps=['Cộng ba số liệu dân số: '+q.values.map(v=>mathFmt(v,q.decimals)).join(' + ')+'.','Tổng dân số = '+mathFmt(q.answer,q.decimals)+' triệu người.'];
+ }else if(type==='density'){
+  q.title='Mật độ bí ẩn';q.tag='MẬT ĐỘ DÂN SỐ';q.unit='người/km²';q.decimals=0;
+  const area=hard?mathRand(150,1500)*1000:mathRand(20,150)*10000;
+  const density=hard?mathRand(65,520):mid?mathRand(70,450):mathRand(8,35)*10;
+  const pop=area*density/1000000,dp=hard?3:2;
+  q.population=pop;q.area=area;q.answer=density;
+  q.question='Một quốc gia có dân số '+mathFmt(pop,dp)+' triệu người và diện tích '+mathFmt(area,0)+' km². Hãy tính mật độ dân số (làm tròn đến hàng đơn vị).';
+  q.formula='Mật độ dân số = Dân số (người) : Diện tích (km²). Nhớ đổi triệu người thành người.';
+  q.steps=['Đổi dân số: '+mathFmt(pop,dp)+' × 1 000 000 = '+mathFmt(pop*1000000,0)+' người.','Mật độ = '+mathFmt(pop*1000000,0)+' : '+mathFmt(area,0)+' = '+mathFmt(density,0)+' người/km².'];
+ }else{
+  q.title='Giải mã tỉ lệ';q.tag='TỈ LỆ DÂN SỐ';q.unit='%';q.decimals=2;
+  const total=hard?mathRand(780000,920000)/100:mathRand(6500,8500),target=mathRand(hard?800:1000,hard?2999:2500)/100;
+  const part=Number((total*target/100).toFixed(hard?3:2));
+  q.part=part;q.total=total;q.answer=Number((part/total*100).toFixed(2));
+  const dp=hard?3:2,td=hard?2:0;
+  q.question='Dân số một khu vực là '+mathFmt(part,dp)+' triệu người, trong khi tổng dân số toàn bộ là '+mathFmt(total,td)+' triệu người. Tính tỉ lệ dân số của khu vực đó so với toàn bộ (làm tròn đến hai chữ số thập phân).';
+  q.formula='Tỉ lệ dân số (%) = (Dân số bộ phận : Dân số toàn bộ) × 100.';
+  q.steps=['Hai số liệu đều cùng đơn vị triệu người nên có thể tính trực tiếp.','Tỉ lệ = ('+mathFmt(part,dp)+' : '+mathFmt(total,td)+') × 100.','Kết quả ≈ '+mathFmt(q.answer,2)+'%.'];
+ }
+ q.signature=q.type+'|'+q.question;return q
+}
+function mathNewQuestion(){let q,tries=0;do{q=mathMakeQuestion(mathState.index);tries++}while(mathState.used.has(q.signature)&&tries<30);mathState.used.add(q.signature);mathState.current=q;$('mathTypeTag').textContent=q.tag;$('mathLevelTag').textContent=q.level.toLocaleUpperCase('vi-VN');$('mathNumberTag').textContent='CÂU '+(mathState.index+1)+'/'+(mathState.limit===0?'∞':mathState.limit);$('mathQuestionTitle').textContent=q.title;$('mathQuestionText').textContent=q.question;$('mathFormulaHint').textContent='📌 '+q.formula;$('mathAnswerUnit').textContent=q.unit;$('mathAnswerInput').value='';$('mathAnswerInput').disabled=false;$('mathSubmitBtn').disabled=false;$('mathNextBtn').disabled=true;$('mathNextBtn').textContent='Câu tiếp theo →';$('mathFeedback').className='math-feedback';$('mathFeedback').innerHTML='';$('mathTurnHint').textContent='Lượt của '+mathState.players[mathState.turn].name+'. Tính cẩn thận trước khi xác nhận.';$('mathAnswerInput').focus();mathUpdate()}
+function mathUpdate(){const pct=mathState.answered?Math.round(mathState.correct/mathState.answered*100):0;$('mathProgressStat').textContent=mathState.limit===0?mathState.answered+' câu':mathState.answered+'/'+mathState.limit;$('mathCorrectStat').textContent=mathState.correct;$('mathScoreStat').textContent=mathState.score;$('mathAccuracyStat').textContent=pct+'%';$('mathProgressBar').style.width=mathState.limit===0?(mathState.answered%50)/50*100+'%':Math.min(100,mathState.answered/mathState.limit*100)+'%';$('mathActiveName').textContent=mathState.players[mathState.turn]?.name||'—';$('mathStreakTag').textContent='🔥 Chuỗi đúng: '+mathState.streak;$('mathScoreList').innerHTML=mathState.players.map((p,i)=>'<span class="math-team-chip '+(i===mathState.turn?'active':'')+'">'+mathEscape(p.name)+' · '+p.score+' đ</span>').join('')}
+function mathSubmit(){if(mathState.paused||!mathState.current||$('mathSubmitBtn').disabled)return;const raw=$('mathAnswerInput').value.trim().replace(/\s/g,'').replace(',','.');if(!raw||!Number.isFinite(Number(raw))){$('mathTurnHint').textContent='Bạn hãy nhập một kết quả bằng số trước nhé.';$('mathAnswerInput').focus();return}const entered=Number(raw),q=mathState.current,good=Math.abs(entered-q.answer)<(q.type==='density'?0.5:0.005),player=mathState.players[mathState.turn];mathState.answered++;player.answered++;if(good){mathState.correct++;mathState.score+=10;player.score+=10;player.correct++;mathState.streak++;if(mathState.streak>0&&mathState.streak%5===0){mathState.score+=5;player.score+=5}}else{mathState.streak=0;mathState.wrongLog.push({player:player.name,q:q,entered:entered});player.wrong.push(q.tag)}mathState.answerLog.push({player:player.name,q:q,entered:entered,correct:good});playSound(good?'correct':'wrong');speakVietnamese(good?'Chính xác! '+q.title:'Chưa chính xác. Cùng xem cách tính nhé.');$('mathAnswerInput').disabled=true;$('mathSubmitBtn').disabled=true;const fb=$('mathFeedback');fb.className='math-feedback '+(good?'good':'bad');let steps='<ol class="math-steps">'+q.steps.map(s=>'<li>'+mathEscape(s)+'</li>').join('')+'</ol>';fb.innerHTML='<strong>'+(good?'🎉 Chính xác! +10 điểm'+(mathState.streak%5===0?' · Thưởng chuỗi +5 điểm!':''):'💡 Chưa chính xác – đáp án: '+mathFmt(q.answer,q.decimals)+' '+mathEscape(q.unit))+'</strong>'+(good?'Bạn đã vận dụng đúng công thức.':'Đọc lời giải từng bước để ghi nhớ cách làm.')+steps;$('mathNextBtn').disabled=false;$('mathNextBtn').textContent=mathState.limit>0&&mathState.answered>=mathState.limit?'🏆 Xem kết quả':'Câu tiếp theo →';$('mathTurnHint').textContent=good?'Tốt lắm! Hãy duy trì chuỗi trả lời đúng.':'Câu này đã được lưu vào danh sách cần luyện lại.';mathUpdate()}
+function mathNext(){if($('mathNextBtn').disabled||mathState.paused)return;if(mathState.limit>0&&mathState.answered>=mathState.limit){finishMathGame();return}mathState.index++;mathState.turn=(mathState.turn+1)%mathState.players.length;mathNewQuestion()}
+function mathTick(){if(mathState.paused)return;mathState.seconds++;$('mathTimeStat').textContent=String(Math.floor(mathState.seconds/60)).padStart(2,'0')+':'+String(mathState.seconds%60).padStart(2,'0')}
+function startMathGame(review){mathState.reviewMode=!!review;if(review){mathState.reviewTypes=[...new Set(mathState.wrongLog.map(x=>x.q.type))];mathState.limit=Math.max(10,mathState.wrongLog.length);mathState.wrongLog=[]}else{mathState.limit=Number($('mathQuestionCount').value);mathState.difficulty=$('mathDifficulty').value;mathState.players=buildMathPlayers()}if(!mathState.players.length)mathState.players=buildMathPlayers();mathState.players=mathState.players.map(p=>({name:p.name,members:p.members||[],score:0,correct:0,answered:0,wrong:[]}));mathState.turn=0;mathState.index=0;mathState.seconds=0;mathState.streak=0;mathState.score=0;mathState.correct=0;mathState.answered=0;mathState.answerLog=[];mathState.used=new Set();mathState.paused=false;$('mathPauseBtn').textContent='Ⅱ Tạm dừng';$('mathPauseBanner').classList.add('hidden');$('mathGameSub').textContent=(mathState.reviewMode?'Luyện lại các dạng từng làm sai':(mathState.limit===0?'Không giới hạn câu':mathState.limit+' câu'))+' · 3 dạng tính toán · số liệu thay đổi liên tục';$('mathSetupScreen').classList.add('hidden');$('mathResultScreen').classList.add('hidden');$('mathGameScreen').classList.remove('hidden');if(mathState.timer)clearInterval(mathState.timer);mathState.timer=setInterval(mathTick,1000);playSound('start');if(audioPrefs.music)startMusic();mathNewQuestion();speakVietnamese('Chào mừng đến với đấu trường tính toán Địa lí. Chúc bạn tính thật chính xác!')}
+function finishMathGame(){if(mathState.timer)clearInterval(mathState.timer);mathState.timer=null;stopMusic();$('mathGameScreen').classList.add('hidden');const pct=mathState.answered?Math.round(mathState.correct/mathState.answered*100):0,sorted=[...mathState.players].sort((a,b)=>b.score-a.score),wrong=mathState.wrongLog;let by={};mathState.answerLog.forEach(x=>{by[x.q.tag]??={n:0,c:0};by[x.q.tag].n++;if(x.correct)by[x.q.tag].c++});$('mathResultScreen').classList.remove('hidden');$('mathResultScreen').innerHTML='<div class="eyebrow" style="color:#07869a">KẾT QUẢ GEOGRAPHY MATH QUEST</div><h2>🏆 Hoàn thành thử thách tính toán!</h2><p class="lead" style="color:#456577">Đã hoàn thành '+mathState.answered+' câu trong '+String(Math.floor(mathState.seconds/60)).padStart(2,'0')+':'+String(mathState.seconds%60).padStart(2,'0')+'. Hãy xem dạng bài cần củng cố.</p><div class="result-grid"><div class="result-card"><b>'+mathState.answered+'</b><span>Câu đã làm</span></div><div class="result-card"><b>'+mathState.correct+'</b><span>Câu đúng</span></div><div class="result-card"><b>'+pct+'%</b><span>Tỉ lệ chính xác</span></div></div><h3>📊 Bảng điểm cá nhân / tổ</h3><table class="report-table"><thead><tr><th>Người chơi / Tổ</th><th>Điểm</th><th>Đúng</th><th>Đã làm</th></tr></thead><tbody>'+sorted.map(p=>'<tr><td>'+mathEscape(p.name)+'</td><td>'+p.score+'</td><td>'+p.correct+'</td><td>'+p.answered+'</td></tr>').join('')+'</tbody></table><h3>📚 Kết quả theo dạng toán</h3><table class="report-table"><thead><tr><th>Dạng bài</th><th>Đúng / Tổng</th><th>Tỉ lệ</th></tr></thead><tbody>'+Object.entries(by).map(([k,v])=>'<tr><td>'+k+'</td><td>'+v.c+'/'+v.n+'</td><td>'+Math.round(v.c/v.n*100)+'%</td></tr>').join('')+'</tbody></table><div class="missed"><b>🧠 Câu cần luyện lại ('+wrong.length+')</b>'+(wrong.length?'<ol>'+wrong.map(x=>'<li><b>'+mathEscape(x.player)+' · '+mathEscape(x.q.tag)+'</b>: '+mathEscape(x.q.question)+'<br>Đáp án: '+mathFmt(x.q.answer,x.q.decimals)+' '+mathEscape(x.q.unit)+'</li>').join('')+'</ol>':'<p>Xuất sắc! Không có câu sai.</p>')+'</div><div style="display:flex;gap:10px;flex-wrap:wrap;margin-top:18px"><button class="btn math-primary" id="mathPlayAgainBtn">↻ Chơi lượt mới</button>'+(wrong.length?'<button class="btn" id="mathReviewBtn">🎯 Luyện lại dạng sai</button>':'')+'<button class="btn" id="mathExportBtn">⬇ Xuất báo cáo CSV</button><button class="btn" id="mathBackHomeBtn">⌂ Về chọn chế độ</button></div>';$('mathPlayAgainBtn').onclick=()=>startMathGame(false);if(wrong.length)$('mathReviewBtn').onclick=()=>startMathGame(true);$('mathExportBtn').onclick=exportMathCsv;$('mathBackHomeBtn').onclick=()=>{$('mathResultScreen').classList.add('hidden');$('mathSetupScreen').classList.remove('hidden')};playSound('finish')}
+function exportMathCsv(){const rows=[['Nguoi choi','Dang bai','De bai','Dap an dung','Hoc sinh nhap','Ket qua'],...mathState.answerLog.map(x=>[x.player,x.q.tag,x.q.question,x.q.answer,x.entered,x.correct?'Dung':'Sai'])],csv='\ufeff'+rows.map(r=>r.map(v=>'"'+String(v).replace(/"/g,'""')+'"').join(',')).join('\r\n'),a=document.createElement('a');a.href=URL.createObjectURL(new Blob([csv],{type:'text/csv;charset=utf-8'}));a.download='bao-cao-geography-math-quest.csv';a.click();URL.revokeObjectURL(a.href)}
+function showMathReport(){const by={};mathState.answerLog.forEach(x=>{by[x.q.tag]??={n:0,c:0};by[x.q.tag].n++;if(x.correct)by[x.q.tag].c++});const root=$('modalRoot');root.innerHTML='<div class="modal-backdrop"><div class="modal math-report" style="max-width:900px"><div class="modal-top"><h2>📊 Báo cáo giáo viên – Math Quest</h2><button class="btn small" id="closeMathReport">Đóng</button></div><p>Tiến độ: '+mathState.answered+'/'+(mathState.limit||'∞')+' · Đúng: '+mathState.correct+' · Điểm: '+mathState.score+'</p><table class="report-table"><thead><tr><th>Học sinh / Tổ</th><th>Điểm</th><th>Đúng / Tổng</th><th>Dạng sai</th></tr></thead><tbody>'+mathState.players.map(p=>'<tr><td>'+mathEscape(p.name)+'</td><td>'+p.score+'</td><td>'+p.correct+'/'+p.answered+'</td><td>'+mathEscape(p.wrong.join(', ')||'—')+'</td></tr>').join('')+'</tbody></table><h3>Thống kê theo dạng</h3><table class="report-table"><thead><tr><th>Dạng bài</th><th>Đúng / Tổng</th><th>Tỉ lệ</th></tr></thead><tbody>'+Object.entries(by).map(([k,v])=>'<tr><td>'+k+'</td><td>'+v.c+'/'+v.n+'</td><td>'+Math.round(v.c/v.n*100)+'%</td></tr>').join('')+'</tbody></table><button class="btn math-primary" id="mathReportExport" style="margin-top:14px">Xuất báo cáo CSV</button></div></div>';$('closeMathReport').onclick=()=>$('modalRoot').innerHTML='';$('mathReportExport').onclick=exportMathCsv}
+function toggleMathPause(){mathState.paused=!mathState.paused;$('mathPauseBanner').classList.toggle('hidden',!mathState.paused);$('mathPauseBtn').textContent=mathState.paused?'▶ Tiếp tục':'Ⅱ Tạm dừng';$('mathAnswerInput').disabled=mathState.paused||$('mathSubmitBtn').disabled;$('mathSubmitBtn').disabled=mathState.paused||!!$('mathFeedback').classList.contains('good')||!!$('mathFeedback').classList.contains('bad');$('mathNextBtn').disabled=mathState.paused||!mathState.current||!$('mathAnswerInput').disabled;if(mathState.paused)stopMusic();else if(audioPrefs.music)startMusic()}
+function exitMathGame(){if(confirm('Thoát lượt tính toán hiện tại? Kết quả chưa hoàn thành sẽ không được lưu.')){if(mathState.timer)clearInterval(mathState.timer);mathState.timer=null;stopMusic();$('mathGameScreen').classList.add('hidden');$('mathSetupScreen').classList.remove('hidden')}}
+document.querySelectorAll('[data-math-mode]').forEach(b=>b.addEventListener('click',()=>setMathMode(b.dataset.mathMode)));
+$('mathTeamCount').addEventListener('change',syncMathTeamNames);$('mathSplitTeamsBtn').onclick=splitMathTeams;
+$('chooseMathMode').onclick=()=>{$('setupScreen').classList.add('hidden');$('mathSetupScreen').classList.remove('hidden');$('chooseMathMode').classList.add('selected');$('chooseMemoryMode').classList.remove('selected')};
+$('chooseMemoryMode').onclick=()=>{$('mathSetupScreen').classList.add('hidden');$('setupScreen').classList.remove('hidden');$('chooseMemoryMode').classList.add('selected');$('chooseMathMode').classList.remove('selected')};
+$('mathBackMemoryBtn').onclick=$('mathBackMemoryBtn2').onclick=()=>{$('mathSetupScreen').classList.add('hidden');$('setupScreen').classList.remove('hidden');$('chooseMemoryMode').classList.add('selected');$('chooseMathMode').classList.remove('selected')};
+$('mathStartBtn').onclick=()=>startMathGame(false);$('mathSubmitBtn').onclick=mathSubmit;$('mathAnswerInput').addEventListener('keydown',e=>{if(e.key==='Enter')mathSubmit()});$('mathNextBtn').onclick=mathNext;$('mathPauseBtn').onclick=toggleMathPause;$('mathReportBtn').onclick=showMathReport;$('mathExitBtn').onclick=exitMathGame;
+
 bindAudioControls();
 $('soundTestBtn').onclick=runAudioTest;
 $('soundTestGameBtn').onclick=runAudioTest;
