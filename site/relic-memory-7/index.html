@@ -229,7 +229,7 @@ body{position:relative;isolation:isolate;overflow-x:hidden;background:linear-gra
 html,body{min-height:100%;background:#edf5f6!important;color:#1c394b!important}
 body{background:radial-gradient(ellipse at 8% 0%,#e1f4f2 0,transparent 34%),radial-gradient(ellipse at 94% 6%,#fff2d8 0,transparent 30%),linear-gradient(180deg,#edf6f7 0%,#f7f8f2 100%)!important;font-family:"Be Vietnam Pro",Nunito,Inter,"Segoe UI",Arial,sans-serif!important;overflow-x:hidden}
 .world-scene{display:none!important}
-.app{position:relative;z-index:1;width:min(100% - 28px,1540px)!important;max-width:1540px!important;margin:0 auto!important;padding:16px 0 30px!important}
+.app{position:relative;z-index:1;width:min(100% - 28px,1760px)!important;max-width:1760px!important;margin:0 auto!important;padding:16px 0 30px!important}
 .topbar{display:flex!important;align-items:center;justify-content:space-between;gap:14px;flex-wrap:wrap;margin:0 0 18px!important;padding:13px 18px!important;border-radius:18px!important;background:#ffffff!important;border:1px solid #d4e5e8!important;box-shadow:0 8px 24px #2a596b12!important;backdrop-filter:none!important}
 .brand{gap:12px}.brandmark{width:50px!important;height:50px!important;border-radius:15px!important;background:linear-gradient(145deg,#d9f5ef,#fff0cf)!important;border:1px solid #9bcfc9!important;box-shadow:inset 0 1px #fff,0 4px 12px #3c8e8318!important;font-size:27px!important}
 .brand h1{color:#194b5d!important;text-shadow:none!important;letter-spacing:1px}.brand h1 span{color:#16899b!important}.brand p{color:#5b7888!important;font-size:11px!important;letter-spacing:1.5px}
@@ -640,7 +640,7 @@ function startMusic(){
   try{
     if(!musicAudio){musicAudio=new Audio(musicTrackUrl());musicAudio.loop=true;musicAudio.preload='auto'}
     musicAudio.volume=Math.max(0,Math.min(1,audioPrefs.volume*.22));
-    if(musicAudio.paused){const p=musicAudio.play();if(p&&p.catch)p.catch(e=>setAudioStatus('Không phát được nhạc nền ('+(e.name||'lỗi phát')+'). Nhấn BẬT & THỬ ÂM THANH.',true))}
+    if(musicAudio.paused){const p=musicAudio.play();if(p&&p.then)p.then(()=>setAudioStatus('🎵 Nhạc nền phiêu lưu nhẹ đang phát.',false)).catch(e=>setAudioStatus('Không phát được nhạc nền ('+(e.name||'lỗi phát')+'). Nhấn THỬ NHẠC NỀN và kiểm tra loa.',true))}
   }catch(e){setAudioStatus('Không phát được nhạc nền: '+e.message,true)}
 }
 function stopMusic(){if(musicAudio){musicAudio.pause();musicAudio.currentTime=0}}
@@ -664,13 +664,10 @@ function bindAudioControls(){
 }
 function runAudioTest(){
   initAudio();stopMusic();
+  if(audioPrefs.music)startMusic();
   const p=playSound('test',true);
-  if(p&&typeof p.then==='function'){
-    p.then(()=>{
-      setAudioStatus('Đã phát âm báo thử. Nhạc nền phiêu lưu nhẹ sẽ chạy khi bắt đầu trò chơi.',false);
-      if(audioPrefs.music)startMusic();
-    }).catch(()=>setAudioStatus('Không phát được âm thử. Hãy kiểm tra loa, âm lượng Windows và quyền âm thanh của Chrome.',true));
-  }
+  setAudioStatus('Đang thử âm báo và nhạc nền phiêu lưu nhẹ. Nếu chưa nghe, kiểm tra âm lượng loa và tab Chrome.',false);
+  if(p&&typeof p.catch==='function')p.catch(()=>setAudioStatus('Không phát được âm báo thử. Hãy kiểm tra loa và quyền âm thanh của Chrome.',true));
   if(audioPrefs.voice)window.setTimeout(()=>speakVietnamese('Âm thanh trò chơi đã sẵn sàng.'),2600);
 }
 
