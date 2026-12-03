@@ -219,6 +219,118 @@ body{position:relative;isolation:isolate;overflow-x:hidden;background:linear-gra
 @media(max-width:850px){.mode-hub{grid-template-columns:1fr}.math-setup .math-setup-grid{grid-template-columns:1fr}.math-stats{grid-template-columns:repeat(3,1fr)}.math-formula-strip{grid-template-columns:1fr}.math-hero .math-mascot{display:none}}
 @media(max-width:560px){.math-game-head{align-items:flex-start;flex-direction:column}.math-stats{grid-template-columns:repeat(2,1fr)}.math-answer-row{flex-wrap:wrap}.math-answer-row input{flex-basis:100%}.math-answer-row .btn{flex:1}.math-answer-unit{min-height:48px}.math-qmeta{align-items:flex-start}.math-setup,.math-game,.math-result{padding:14px;border-radius:18px}}
 
+
+/* ===== CODE BREAKER 7 : UNIFIED BRIGHT CLASSROOM THEME ===== */
+:root{
+  --bg:#edf5f6;--panel:#ffffff;--panel2:#f5fbfc;--gold:#e9a93b;--gold2:#c98624;
+  --cyan:#16899b;--mint:#319b83;--text:#1c394b;--muted:#587487;--line:#d3e4e8;
+  --good:#247a50;--bad:#b65b47
+}
+html,body{min-height:100%;background:#edf5f6!important;color:#1c394b!important}
+body{background:radial-gradient(ellipse at 8% 0%,#e1f4f2 0,transparent 34%),radial-gradient(ellipse at 94% 6%,#fff2d8 0,transparent 30%),linear-gradient(180deg,#edf6f7 0%,#f7f8f2 100%)!important;font-family:"Be Vietnam Pro",Nunito,Inter,"Segoe UI",Arial,sans-serif!important;overflow-x:hidden}
+.world-scene{display:none!important}
+.app{position:relative;z-index:1;width:min(100% - 28px,1540px)!important;max-width:1540px!important;margin:0 auto!important;padding:16px 0 30px!important}
+.topbar{display:flex!important;align-items:center;justify-content:space-between;gap:14px;flex-wrap:wrap;margin:0 0 18px!important;padding:13px 18px!important;border-radius:18px!important;background:#ffffff!important;border:1px solid #d4e5e8!important;box-shadow:0 8px 24px #2a596b12!important;backdrop-filter:none!important}
+.brand{gap:12px}.brandmark{width:50px!important;height:50px!important;border-radius:15px!important;background:linear-gradient(145deg,#d9f5ef,#fff0cf)!important;border:1px solid #9bcfc9!important;box-shadow:inset 0 1px #fff,0 4px 12px #3c8e8318!important;font-size:27px!important}
+.brand h1{color:#194b5d!important;text-shadow:none!important;letter-spacing:1px}.brand h1 span{color:#16899b!important}.brand p{color:#5b7888!important;font-size:11px!important;letter-spacing:1.5px}
+.top-actions{display:flex;gap:8px;flex-wrap:wrap}.top-actions .btn{font-size:13px}
+.btn{border:1px solid #a9cbd2!important;color:#19495b!important;background:linear-gradient(180deg,#ffffff,#eaf5f6)!important;box-shadow:0 3px 0 #c8dfe1,0 6px 14px #315b6b0d!important;transition:transform .15s,filter .15s,box-shadow .15s}
+.btn:hover{filter:brightness(1.025);box-shadow:0 4px 0 #b8d7d9,0 8px 16px #315b6b15!important}
+.btn:active{transform:translateY(2px);box-shadow:0 1px 0 #b8d7d9!important}
+.btn.primary,.btn.math-primary{background:linear-gradient(180deg,#ffe49a,#f2b94e)!important;border:1px solid #edc66e!important;color:#54390f!important;box-shadow:0 4px 0 #d49b3c,0 8px 16px #bd852322!important}
+.btn.ghost{background:#f5fafb!important}
+.sound-menu{position:relative}.sound-menu summary{list-style:none;cursor:pointer;padding:10px 13px;border:1px solid #b5d7dc;border-radius:12px;background:#e9f7f6;color:#17677a;font-weight:900;font-size:12px}.sound-menu summary::-webkit-details-marker{display:none}
+.sound-panel{position:absolute;right:0;top:calc(100% + 8px);z-index:30;width:min(330px,90vw);padding:15px;border-radius:15px;background:#fff!important;border:1px solid #cfe2e5!important;box-shadow:0 16px 40px #244b5b24!important;color:#23465a!important}
+.sound-panel label{display:flex;align-items:center;gap:8px;color:#34576a!important;font-size:13px;margin:7px 0}.sound-panel input[type=checkbox]{accent-color:#198e91}.sound-panel .volume-label{display:block}.sound-panel input[type=range]{width:100%;accent-color:#16899b}
+.sound-panel small{display:block;color:#617c8b!important;line-height:1.45;margin-top:8px}
+.sound-status{color:#267a64!important;font-size:12px;font-weight:700}.sound-status[data-state=error]{color:#b65b47!important}
+.panel,.setup,.main-panel,.result,.math-setup,.math-game,.math-result{background:#ffffff!important;color:#1c394b!important;border:1px solid #d4e5e8!important;box-shadow:0 14px 36px #315b6b12!important;backdrop-filter:none!important}
+.setup{max-width:1320px!important;margin:12px auto 20px!important;padding:clamp(18px,2.4vw,32px)!important;border-radius:23px!important}
+.setup:before,.main-panel:before{color:#d9a64a55!important;text-shadow:none!important}
+.setup-hero{background:linear-gradient(115deg,#e3f6f2 0%,#eaf5ff 58%,#fff4d9 100%)!important;border:1px solid #c4e2df!important;border-radius:20px!important;color:#21485a!important}
+.setup-hero h2{color:#194f61!important;text-shadow:none!important}.setup-hero .lead,.setup .lead{color:#526f80!important}
+.setup-mascot{filter:none}
+.eyebrow{color:#16899b!important}
+.mode-hub{margin-bottom:18px!important}
+.mode-card{border:1px solid #a9d5d5!important;background:linear-gradient(135deg,#f1fbfa,#e9f3ff)!important;color:#19485b!important;box-shadow:0 4px 0 #c7e2df,0 8px 18px #315b6b0d!important}
+.mode-card.selected,.mode-card:hover{border-color:#d5a13d!important;background:linear-gradient(135deg,#fff8e5,#e8f7f3)!important;box-shadow:0 4px 0 #e3c17b,0 0 0 2px #f6dfaa55!important}
+.mode-card small{color:#5b7786!important}
+.setup-grid{gap:15px!important}
+.field label{color:#24495c!important;font-size:15px!important}
+.field input,.field select,.field textarea,.math-setup .field input,.math-setup .field select,.math-setup .field textarea{background:#fff!important;color:#1c394b!important;border:1px solid #bdd7dc!important;box-shadow:inset 0 1px 3px #1a596a0a!important}
+.field input::placeholder,.field textarea::placeholder{color:#92a5ad!important}
+.field small{color:#607b89!important}
+.mode-switch .btn.active{background:linear-gradient(#e1f6f1,#c6eae2)!important;border-color:#73b9ae!important;color:#175c58!important}
+.setup-note,.math-note{background:#fff8e8!important;border:1px solid #edd7a5!important;color:#76551c!important}
+.team-setup{background:#f6fbfb!important;border:1px solid #d5e7e8!important;border-radius:16px!important}
+.game-layout{display:block!important;width:100%!important;background:transparent!important}
+.main-panel{padding:clamp(14px,1.7vw,24px)!important;border-radius:22px!important}
+.game-head h2{color:#194e61!important}.game-head p{color:#607b89!important}
+.pill{background:#e6f5f3!important;border:1px solid #b7dcd6!important;color:#176c70!important}
+.stats{gap:10px!important}.stat{background:linear-gradient(145deg,#fff,#f3fafb)!important;border:1px solid #d1e4e7!important;box-shadow:0 4px 12px #315b6b0b!important}
+.stat b{color:#16899b!important}.stat span{color:#607b89!important}
+.progress{background:#e5eff0!important;border:1px solid #d1e2e4!important}.progress>i{background:linear-gradient(90deg,#38b6a1,#eeb94f)!important}
+.score-strip{background:#f3faf9!important;border:1px solid #d2e7e4!important}
+.turn-box{background:#e8f5f5!important;border:1px solid #b8d9d8!important;color:#24556a!important}.turn-box strong{color:#167c83!important}.turn-box small{color:#5c7786!important}
+.team-row{background:#fff!important;border:1px solid #d4e5e7!important;color:#31566a!important}.team-row.active{background:#fff5dc!important;border-color:#e3bd68!important}.team-row b{color:#a76c16!important}
+.teacher-metrics div{background:#fff!important;border:1px solid #d3e5e7!important}.teacher-metrics b{color:#16899b!important}.teacher-metrics span{color:#607b89!important}
+.board{gap:clamp(5px,.55vw,10px)!important}
+.memory-card{filter:drop-shadow(0 3px 4px #28576b12)}
+.face{border-radius:13px!important}
+.back{background:radial-gradient(circle at 50% 28%,#ffffff 0%,#e3f7f7 48%,#c5e7e8 100%)!important;border:2px solid #76bdc2!important;box-shadow:inset 0 0 0 4px #ffffffaa,0 3px 8px #2b65721a!important}
+.back:before{border:1px solid #d7a94d!important;opacity:.9!important}
+.back .sigil{color:#19899a!important;text-shadow:0 2px 0 #fff,0 0 12px #ffffff!important}
+.back small{color:#507889!important}
+.front{background:linear-gradient(145deg,#fff7df,#f7e5b7)!important;border:2px solid #e5c174!important;color:#4d3b1c!important;box-shadow:0 5px 14px #6c57201a!important}
+.front:before{border:1px solid #d1a44b!important}
+.front .art{filter:none!important}.front .card-label{color:#493a20!important}
+.memory-card.matched .front{background:linear-gradient(145deg,#e6f8e9,#c3e8ce)!important;border-color:#87cda0!important}
+.tile-number{color:#a36b18!important}
+.memory-card:not(:disabled):hover .back{filter:brightness(1.02)!important}
+.board-caption{color:#617b89!important}
+.side-panel{background:#fff!important}
+.side-title{color:#176c70!important}
+.board-actions{gap:9px!important}.board-actions .btn{font-size:13px!important}
+.modal-backdrop{background:#19384c66!important;backdrop-filter:blur(5px)!important}
+.modal{background:linear-gradient(145deg,#fff,#f3fafb)!important;border:1px solid #bcd8dc!important;color:#1c394b!important;box-shadow:0 24px 70px #14384c44!important}
+.question-card{background:#f1f9fa!important;border:1px solid #cfe3e5!important}
+.question-card b,.question-topic{color:#16899b!important}
+.question-text{color:#1e4054!important}
+.options .option{background:#fff!important;border:1px solid #bdd7dc!important;color:#25495c!important}
+.options .option:hover:not(:disabled){background:#e9f7f6!important;border-color:#56aeb0!important}
+.options .option.correct{background:#e1f5e8!important;border-color:#76c395!important;color:#1e6845!important}
+.options .option.wrong{background:#fff0e9!important;border-color:#df987f!important;color:#974d38!important}
+.feedback.good{background:#e8f7ed!important;border-color:#91cda4!important;color:#245f3e!important}
+.feedback.bad{background:#fff4e9!important;border-color:#e7bd83!important;color:#79531e!important}
+.modal-footer small{color:#587487!important}
+.result{max-width:1000px!important;padding:clamp(18px,2.4vw,32px)!important}
+.result h2,.math-result h2{color:#174f62!important}
+.result-card{background:#f5fbfb!important;border:1px solid #d1e5e6!important;color:#1c394b!important}
+.result-card b{color:#16899b!important}.result-card span{color:#607b89!important}
+.report-table{color:#294c60!important}.report-table th{color:#147c87!important}
+.report-table td,.report-table th{border-bottom:1px solid #d9e8e9!important}
+.missed{background:#fff8e9!important;border:1px solid #ead5a6!important;color:#664d23!important}
+.missed li{color:#4c5f69!important}
+.footer-note{color:#6b8792!important}
+.math-setup,.math-game,.math-result{max-width:1320px!important;margin:12px auto 20px!important;border-radius:22px!important}
+.math-game{max-width:1450px!important}
+.math-hero{box-shadow:0 8px 18px #167f7b1c!important}
+.math-stat{box-shadow:0 4px 12px #315b6b0b!important}
+.math-question-card{box-shadow:0 10px 24px #315b6b10!important}
+.math-tag{background:#e2f5f2!important;color:#176f70!important}
+.math-tag.level{background:#fff1ce!important;color:#845d1b!important}
+.math-formula-hint{background:#eaf6f8!important;border-left-color:#36a8b1!important;color:#28576a!important}
+.math-answer-row input{color:#17394b!important}
+.math-turn-strip{background:#eef8f6!important;border-color:#cde5df!important}
+.math-team-chip{background:#fff!important;border-color:#cfe2e4!important;color:#36596b!important}
+.math-team-chip.active{background:#fff2cf!important;border-color:#e5b64e!important;color:#704d13!important}
+.math-feedback.good{background:#e7f7ec!important;border-color:#91cda4!important;color:#245f3e!important}
+.math-feedback.bad{background:#fff4e9!important;border-color:#e7bd83!important;color:#79531e!important}
+.math-report{background:#fff!important;color:#1c394b!important}
+.hidden{display:none!important}
+@media(max-width:900px){.app{width:calc(100% - 20px)!important}.topbar{align-items:flex-start}.top-actions{width:100%}.sound-menu{margin-left:auto}}
+@media(max-width:600px){.app{width:calc(100% - 14px)!important;padding-top:8px!important}.topbar{padding:11px!important}.brand h1{font-size:19px}.top-actions .btn{font-size:11px}.setup{padding:14px!important}.board{grid-template-columns:repeat(4,minmax(0,1fr))!important;grid-auto-rows:108px!important}.front .art{font-size:29px!important}.front .card-label{font-size:12px!important}.stats{grid-template-columns:repeat(2,minmax(0,1fr))!important}.score-strip{align-items:flex-start}.team-list{min-width:100%}.board-actions .btn{flex:1}.math-stats{grid-template-columns:repeat(2,1fr)!important}}
+
 </style>
 </head>
 <body>
@@ -231,9 +343,9 @@ body{position:relative;isolation:isolate;overflow-x:hidden;background:linear-gra
 <div class="app">
 <header class="topbar">
   <div class="brand"><div class="brandmark">🔐</div><div><h1>CODE BREAKER <span>7</span></h1><p>RELIC MEMORY · LỊCH SỬ & ĐỊA LÍ</p></div></div>
-  <div class="top-actions"><button class="btn ghost small" id="teacherBtn">📊 Bảng giáo viên</button><button class="btn ghost small" id="homeBtn">⌂ Trang chủ</button></div>
+  <div class="top-actions"><button class="btn ghost small" id="soundTestHeaderBtn" type="button">🎵 Thử nhạc nền</button><button class="btn ghost small" id="teacherBtn">📊 Bảng giáo viên</button><button class="btn ghost small" id="homeBtn">⌂ Trang chủ</button></div>
   <details class="sound-menu" id="soundMenu"><summary>🔊 CÀI ĐẶT ÂM THANH</summary><div class="sound-panel">
-    <label><input type="checkbox" id="musicEnabled" checked> Nhạc nền phiêu lưu</label>
+    <label><input type="checkbox" id="musicEnabled" checked> Nhạc nền phiêu lưu nhẹ</label>
     <label><input type="checkbox" id="sfxEnabled" checked> Hiệu ứng trò chơi</label>
     <label><input type="checkbox" id="voiceEnabled" checked> Giọng đọc / MC</label>
     <label class="volume-label">Âm lượng tổng <input type="range" id="volumeRange" min="0" max="100" value="78"></label>
@@ -426,13 +538,15 @@ const PAIRS = [
 ];
 let mode='individual',players=[],turn=0,cards=[],picked=[],matched=new Set(),answered=0,correct=0,score=0,seconds=0,timerId=null,timeLimit=50*60,paused=false,questionOpen=false,wrongLog=[],answerLog=[],hintUsed=false,hintCount=0,currentPairQuestions=[],currentPairStep=0;
 const $=id=>document.getElementById(id);
+const APP_SCREEN_IDS=['setupScreen','mathSetupScreen','gameScreen','resultScreen','mathGameScreen','mathResultScreen'];
+function showAppScreen(activeId){APP_SCREEN_IDS.forEach(id=>{const node=$(id);if(node)node.classList.toggle('hidden',id!==activeId)});if(typeof window!=='undefined'&&window.scrollTo)window.scrollTo({top:0,behavior:'auto'});}
 function shuffle(a){let b=[...a];for(let i=b.length-1;i>0;i--){let j=Math.floor(Math.random()*(i+1));[b[i],b[j]]=[b[j],b[i]]}return b}
 function setMode(m){mode=m;document.querySelectorAll('[data-mode]').forEach(b=>b.classList.toggle('active',b.dataset.mode===m));$('namesLabel').textContent=m==='team'?'Tên các tổ':'Tên học sinh';$('namesInput').value=m==='team'?'Tổ 1, Tổ 2, Tổ 3, Tổ 4':'Học sinh 1, Học sinh 2, Học sinh 3';$('namesHelp').textContent=m==='team'?'Có thể đổi tên tổ, ngăn cách bằng dấu phẩy.':'Người chơi luân phiên theo lượt.';$('modeHint').textContent=m==='team'?'Chọn từ 2 đến 6 tổ; có thể chia thành viên tự động hoặc chỉnh tay.':'Nhập tên học sinh, ngăn cách bằng dấu phẩy hoặc xuống dòng.';$('teamCountField').classList.toggle('hidden',m!=='team');$('teamSetup').classList.toggle('hidden',m!=='team');if(m==='team')syncTeamNames();}
 function syncTeamNames(){let n=Number($('teamCount').value||4);$('namesInput').value=Array.from({length:n},(_,i)=>'Tổ '+(i+1)).join(', ');$('teamAssignments').value='';$('splitStatus').textContent='Bạn có thể chia tự động hoặc nhập thành viên từng tổ.'}
 function splitTeams(){let roster=$('rosterInput').value.split(/[\n,;]+/).map(x=>x.trim()).filter(Boolean);let n=Number($('teamCount').value||4);let names=$('namesInput').value.split(',').map(x=>x.trim()).filter(Boolean);while(names.length<n)names.push('Tổ '+(names.length+1));names=names.slice(0,n);if(!roster.length){$('splitStatus').textContent='Hãy dán danh sách học sinh trước khi chia tổ.';return}let shuffled=shuffle(roster),bins=Array.from({length:n},()=>[]);shuffled.forEach((name,i)=>bins[i%n].push(name));$('teamAssignments').value=bins.map((members,i)=>names[i]+': '+members.join(', ')).join('\n');$('splitStatus').textContent='Đã chia '+roster.length+' học sinh thành '+n+' tổ. Bạn có thể chỉnh sửa trực tiếp.';}
 $('teamCount').addEventListener('change',syncTeamNames);$('splitTeamsBtn').addEventListener('click',splitTeams);
 document.querySelectorAll('[data-mode]').forEach(b=>b.addEventListener('click',()=>setMode(b.dataset.mode)));
-function startGame(){initAudio();let list=$('namesInput').value.split(',').map(x=>x.trim()).filter(Boolean);if(mode==='team'){let n=Number($('teamCount').value||4),lines=$('teamAssignments').value.split(/\r?\n/).map(x=>x.trim()).filter(Boolean),parsed=lines.map(line=>{let k=line.indexOf(':');if(k<1)return null;return{name:line.slice(0,k).trim(),members:line.slice(k+1).split(/[,;]+/).map(x=>x.trim()).filter(Boolean)}}).filter(Boolean);if(parsed.length===n){players=parsed.map(x=>({name:x.name, members:x.members, score:0,correct:0,answered:0,wrong:[]}))}else{if(!list.length)list=Array.from({length:n},(_,i)=>'Tổ '+(i+1));while(list.length<n)list.push('Tổ '+(list.length+1));players=list.slice(0,n).map(name=>({name,members:[],score:0,correct:0,answered:0,wrong:[]}));}}else{if(!list.length)list=['Học sinh'];players=list.map(name=>({name,members:[],score:0,correct:0,answered:0,wrong:[]}));}turn=0;answered=0;correct=0;score=0;seconds=0;wrongLog=[];answerLog=[];matched=new Set();hintCount=0;hintUsed=false;$('hintBtn').textContent='💡 Gợi ý (3 còn lại)';$('hintBtn').disabled=false;timeLimit=Number($('timeLimit').value)*60;paused=false;$('setupScreen').classList.add('hidden');$('resultScreen').classList.add('hidden');$('gameScreen').classList.remove('hidden');if(timerId)clearInterval(timerId);timerId=setInterval(tick,1000);playSound('start');if(audioPrefs.music)startMusic();speakVietnamese('Chào mừng các nhà thám hiểm đến với Code Breaker. Cùng bắt đầu thử thách nhé!');loadBoard()}
+function startGame(){initAudio();let list=$('namesInput').value.split(',').map(x=>x.trim()).filter(Boolean);if(mode==='team'){let n=Number($('teamCount').value||4),lines=$('teamAssignments').value.split(/\r?\n/).map(x=>x.trim()).filter(Boolean),parsed=lines.map(line=>{let k=line.indexOf(':');if(k<1)return null;return{name:line.slice(0,k).trim(),members:line.slice(k+1).split(/[,;]+/).map(x=>x.trim()).filter(Boolean)}}).filter(Boolean);if(parsed.length===n){players=parsed.map(x=>({name:x.name, members:x.members, score:0,correct:0,answered:0,wrong:[]}))}else{if(!list.length)list=Array.from({length:n},(_,i)=>'Tổ '+(i+1));while(list.length<n)list.push('Tổ '+(list.length+1));players=list.slice(0,n).map(name=>({name,members:[],score:0,correct:0,answered:0,wrong:[]}));}}else{if(!list.length)list=['Học sinh'];players=list.map(name=>({name,members:[],score:0,correct:0,answered:0,wrong:[]}));}turn=0;answered=0;correct=0;score=0;seconds=0;wrongLog=[];answerLog=[];matched=new Set();hintCount=0;hintUsed=false;$('hintBtn').textContent='💡 Gợi ý (3 còn lại)';$('hintBtn').disabled=false;timeLimit=Number($('timeLimit').value)*60;paused=false;if(mathState.timer)clearInterval(mathState.timer);mathState.timer=null;mathState.paused=false;showAppScreen('gameScreen');if(timerId)clearInterval(timerId);timerId=setInterval(tick,1000);playSound('start');if(audioPrefs.music)startMusic();speakVietnamese('Chào mừng các nhà thám hiểm đến với Code Breaker. Cùng bắt đầu thử thách nhé!');loadBoard()}
 function tick(){if(paused)return;seconds++;if(timeLimit>0&&seconds>=timeLimit){finishGame(true);return}updateTimer()}
 function updateTimer(){let left=timeLimit?Math.max(0,timeLimit-seconds):seconds;let m=String(Math.floor(left/60)).padStart(2,'0'),s=String(left%60).padStart(2,'0');$('timerPill').textContent='⏱ '+m+':'+s}
 function loadBoard(){cards=shuffle(PAIRS.flatMap(pair=>[{pairId:pair.id},{pairId:pair.id}]));picked=[];matched=new Set();hintUsed=false;currentPairQuestions=[];currentPairStep=0;$('roundPill').textContent='50 Ô · 25 CẶP';$('roundTitle').textContent='ĐẠI SẢNH KÝ ỨC – LỊCH SỬ & ĐỊA LÍ 7';$('roundDesc').textContent='Tìm 25 cặp biểu tượng. Mỗi cặp mở 2 câu hỏi, tổng cộng 50 câu.';$('boardCaption').textContent='Quan sát 50 ô, sau đó lật hai ô để tìm cặp biểu tượng giống nhau.';renderBoard();updateStats();updateSide();updateTimer();if(Number($('previewTime').value)>0)previewCards(Number($('previewTime').value))}
@@ -448,7 +562,7 @@ function escapeHtml(s){return String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':
 function hint(){if(paused||questionOpen)return;if(hintCount>=3){$('boardCaption').textContent='Bạn đã sử dụng hết 3 lượt gợi ý.';$('hintBtn').disabled=true;return}let unmatched=cards.map((c,i)=>({c,i})).filter(x=>!matched.has(x.c.pairId));if(!unmatched.length)return;hintCount++;playSound('hint');$('hintBtn').textContent='💡 Gợi ý ('+(3-hintCount)+' còn lại)';let target=unmatched[0].c.pairId;let ids=unmatched.filter(x=>x.c.pairId===target).map(x=>x.i);ids.forEach(i=>document.querySelector(`.memory-card[data-index="${i}"]`)?.classList.add('flipped'));$('boardCaption').textContent='Gợi ý: đã hé lộ một cặp trong 1,5 giây.';let expire=()=>{if(paused){setTimeout(expire,300);return}ids.forEach(i=>{if(!matched.has(cards[i].pairId))document.querySelector(`.memory-card[data-index="${i}"]`)?.classList.remove('flipped')});$('boardCaption').textContent='Tiếp tục tìm hai ô có biểu tượng giống nhau.'};setTimeout(expire,1500)}
 function pause(){if(!paused){paused=true;stopMusic();playSound('pause');$('pauseBtn').textContent='▶ Tiếp tục';showInfo('⏸ ĐÃ TẠM DỪNG','Đồng hồ, lượt chơi và gợi ý đang tạm dừng. Nhấn tiếp tục khi cả lớp đã sẵn sàng.',()=>{paused=false;$('pauseBtn').textContent='Ⅱ Tạm dừng';playSound('start');if(audioPrefs.music)startMusic()})}else{paused=false;$('pauseBtn').textContent='Ⅱ Tạm dừng';playSound('start');if(audioPrefs.music)startMusic()}}
 function showInfo(title,msg,cb){let root=$('modalRoot');root.innerHTML=`<div class="modal-backdrop"><div class="modal" style="max-width:420px"><h2>${title}</h2><p class="lead">${msg}</p><button class="btn primary" id="infoOk">Tiếp tục</button></div></div>`;$('infoOk').onclick=()=>{root.innerHTML='';if(cb)cb()}}
-function finishGame(timeUp){playSound('finish');stopMusic();$('modalRoot').innerHTML='';speakVietnamese(timeUp?'Đã hết thời gian. Cùng xem kết quả nhé!':'Chúc mừng! Các nhà thám hiểm đã hoàn thành thử thách!');if(timerId)clearInterval(timerId);paused=true;questionOpen=false;$('gameScreen').classList.add('hidden');let pct=answered?Math.round(correct/answered*100):0;let elapsed=String(Math.floor(seconds/60)).padStart(2,'0')+':'+String(seconds%60).padStart(2,'0');let sorted=[...players].sort((a,b)=>b.score-a.score);$('resultScreen').classList.remove('hidden');$('resultScreen').innerHTML=`<div class="eyebrow">${timeUp?'HẾT THỜI GIAN':'HOÀN THÀNH HÀNH TRÌNH'}</div><h2>🏆 Kết quả Relic Memory 7</h2><p class="lead">Bạn đã trả lời ${answered}/50 câu hỏi trong ${elapsed}. Hãy xem lại những kiến thức cần củng cố.</p><div class="result-grid"><div class="result-card"><b>${answered}/50</b><span>Câu đã trả lời</span></div><div class="result-card"><b>${correct}</b><span>Câu đúng</span></div><div class="result-card"><b>${pct}%</b><span>Tỉ lệ chính xác</span></div></div><h3>📊 Bảng điểm</h3><table class="report-table"><thead><tr><th>Người chơi/Đội</th><th>Điểm</th><th>Đúng</th><th>Đã làm</th></tr></thead><tbody>${sorted.map(p=>`<tr><td>${escapeHtml(p.name)}</td><td>${p.score}</td><td>${p.correct}</td><td>${p.answered}</td></tr>`).join('')}</tbody></table><div class="missed"><b>📌 Câu cần ôn lại (${wrongLog.length})</b>${wrongLog.length?'<ol>'+wrongLog.map(x=>{let q=Q.find(z=>z.id===x.qid);return `<li><b>Câu ${q.id} – ${escapeHtml(q.label)}:</b> ${escapeHtml(q.q)}<br><span style="color:#f2d18b">Đáp án: ${escapeHtml(q.o[q.a])}</span></li>`}).join('')+'</ol>':'<p class="lead">Không có câu trả lời sai. Rất tốt!</p>'}</div><div style="display:flex;gap:10px;flex-wrap:wrap;margin-top:18px"><button class="btn primary" id="playAgain">↻ Chơi lại</button><button class="btn" id="exportBtn">⬇ Xuất báo cáo CSV</button><button class="btn" id="backSetup">Trang chủ</button></div>`;$('playAgain').onclick=()=>{ $('resultScreen').classList.add('hidden');$('setupScreen').classList.remove('hidden');paused=false};$('backSetup').onclick=()=>{$('resultScreen').classList.add('hidden');$('setupScreen').classList.remove('hidden')};$('exportBtn').onclick=exportCsv}
+function finishGame(timeUp){playSound('finish');stopMusic();$('modalRoot').innerHTML='';speakVietnamese(timeUp?'Đã hết thời gian. Cùng xem kết quả nhé!':'Chúc mừng! Các nhà thám hiểm đã hoàn thành thử thách!');if(timerId)clearInterval(timerId);paused=true;questionOpen=false;$('gameScreen').classList.add('hidden');let pct=answered?Math.round(correct/answered*100):0;let elapsed=String(Math.floor(seconds/60)).padStart(2,'0')+':'+String(seconds%60).padStart(2,'0');let sorted=[...players].sort((a,b)=>b.score-a.score);$('resultScreen').classList.remove('hidden');$('resultScreen').innerHTML=`<div class="eyebrow">${timeUp?'HẾT THỜI GIAN':'HOÀN THÀNH HÀNH TRÌNH'}</div><h2>🏆 Kết quả Relic Memory 7</h2><p class="lead">Bạn đã trả lời ${answered}/50 câu hỏi trong ${elapsed}. Hãy xem lại những kiến thức cần củng cố.</p><div class="result-grid"><div class="result-card"><b>${answered}/50</b><span>Câu đã trả lời</span></div><div class="result-card"><b>${correct}</b><span>Câu đúng</span></div><div class="result-card"><b>${pct}%</b><span>Tỉ lệ chính xác</span></div></div><h3>📊 Bảng điểm</h3><table class="report-table"><thead><tr><th>Người chơi/Đội</th><th>Điểm</th><th>Đúng</th><th>Đã làm</th></tr></thead><tbody>${sorted.map(p=>`<tr><td>${escapeHtml(p.name)}</td><td>${p.score}</td><td>${p.correct}</td><td>${p.answered}</td></tr>`).join('')}</tbody></table><div class="missed"><b>📌 Câu cần ôn lại (${wrongLog.length})</b>${wrongLog.length?'<ol>'+wrongLog.map(x=>{let q=Q.find(z=>z.id===x.qid);return `<li><b>Câu ${q.id} – ${escapeHtml(q.label)}:</b> ${escapeHtml(q.q)}<br><span style="color:#f2d18b">Đáp án: ${escapeHtml(q.o[q.a])}</span></li>`}).join('')+'</ol>':'<p class="lead">Không có câu trả lời sai. Rất tốt!</p>'}</div><div style="display:flex;gap:10px;flex-wrap:wrap;margin-top:18px"><button class="btn primary" id="playAgain">↻ Chơi lại</button><button class="btn" id="exportBtn">⬇ Xuất báo cáo CSV</button><button class="btn" id="backSetup">Trang chủ</button></div>`;showAppScreen('resultScreen');$('playAgain').onclick=()=>{paused=false;showAppScreen('setupScreen')};$('backSetup').onclick=()=>{paused=false;showAppScreen('setupScreen')};$('exportBtn').onclick=exportCsv}
 function exportCsv(){let rows=[['Nguoi choi','Cau','Chu de','Noi dung','Lua chon','Dap an','Ket qua'],...answerLog.map(x=>{let q=Q.find(z=>z.id===x.qid);return[x.player,q.id,q.t,q.q,q.o[x.chosen],q.o[q.a],x.correct?'Dung':'Sai']})];let csv='\ufeff'+rows.map(r=>r.map(v=>'"'+String(v).replace(/"/g,'""')+'"').join(',')).join('\r\n');let a=document.createElement('a');a.href=URL.createObjectURL(new Blob([csv],{type:'text/csv;charset=utf-8'}));a.download='bao-cao-relic-memory-7.csv';a.click();URL.revokeObjectURL(a.href)}
 function showReport(){if(!players.length){showInfo('Bảng giáo viên','Hãy bắt đầu một lượt chơi để xem thống kê lớp.',()=>{});return}let byTopic={};answerLog.forEach(x=>{let q=Q.find(z=>z.id===x.qid);byTopic[q.t]??={n:0,c:0};byTopic[q.t].n++;if(x.correct)byTopic[q.t].c++});let root=$('modalRoot');root.innerHTML=`<div class="modal-backdrop"><div class="modal"><div class="modal-top"><h2>📊 Bảng theo dõi giáo viên</h2><button class="btn small" id="closeReport">Đóng</button></div><p class="lead">Tiến độ lớp: ${answered}/50 câu · ${correct} câu đúng · ${answered?Math.round(correct/answered*100):0}% chính xác.</p><table class="report-table"><thead><tr><th>Người chơi/Đội</th><th>Điểm</th><th>Đúng/Tổng</th><th>Câu sai</th></tr></thead><tbody>${players.map(p=>`<tr><td>${escapeHtml(p.name)}</td><td>${p.score}</td><td>${p.correct}/${p.answered}</td><td>${p.wrong.join(', ')||'—'}</td></tr>`).join('')}</tbody></table><h3 style="margin-top:18px">Kết quả theo mạch kiến thức</h3><table class="report-table"><thead><tr><th>Mạch kiến thức</th><th>Đúng/Tổng</th><th>Tỉ lệ</th></tr></thead><tbody>${Object.entries(byTopic).map(([k,v])=>`<tr><td>${escapeHtml(k)}</td><td>${v.c}/${v.n}</td><td>${Math.round(v.c/v.n*100)}%</td></tr>`).join('')||'<tr><td colspan="3">Chưa có câu trả lời</td></tr>'}</tbody></table><div style="margin-top:15px"><button class="btn primary" id="reportExport">Xuất CSV</button></div></div></div>`;$('closeReport').onclick=()=>$('modalRoot').innerHTML='';$('reportExport').onclick=exportCsv}
 
@@ -468,41 +582,49 @@ function makeWavUrl(events,duration){
   view.setUint32(36,0x61746164,true);view.setUint32(40,count*2,true);
   const mix=new Float32Array(count);
   for(const ev of events){
-    const f=ev[0],begin=Math.max(0,Math.floor(ev[1]*rate)),finish=Math.min(count,Math.ceil((ev[1]+ev[2])*rate)),amp=ev[3]??.22;
+    const f=ev[0],begin=Math.max(0,Math.floor(ev[1]*rate)),finish=Math.min(count,Math.ceil((ev[1]+ev[2])*rate)),amp=ev[3]??.12;
+    const attackTime=ev[4]??.014,releaseTime=ev[5]??.055,harmonic=ev[6]??.2;
     for(let i=begin;i<finish;i++){
-      const t=(i-begin)/rate,d=ev[2],attack=Math.min(1,t/.014),release=Math.min(1,Math.max(0,(d-t)/.055)),env=Math.min(attack,release);
+      const t=(i-begin)/rate,d=ev[2],attack=Math.min(1,t/attackTime),release=Math.min(1,Math.max(0,(d-t)/releaseTime)),env=Math.min(attack,release);
       const phase=2*Math.PI*f*t;
-      mix[i]+=amp*env*(Math.sin(phase)+.2*Math.sin(phase*2)+.06*Math.sin(phase*3));
+      mix[i]+=amp*env*(Math.sin(phase)+harmonic*Math.sin(phase*2)+.025*Math.sin(phase*3));
     }
   }
-  for(let i=0;i<count;i++){const v=Math.max(-.92,Math.min(.92,Math.tanh(mix[i]*1.25)));view.setInt16(44+i*2,Math.round(v*32767),true)}
+  for(let i=0;i<count;i++){const v=Math.max(-.88,Math.min(.88,Math.tanh(mix[i]*1.1)));view.setInt16(44+i*2,Math.round(v*32767),true)}
   return URL.createObjectURL(new Blob([buffer],{type:'audio/wav'}));
 }
 function soundUrl(kind){
   if(audioUrls[kind])return audioUrls[kind];
   const patterns={
-    test:[[523,0,.24,.28],[659,.2,.24,.28],[784,.4,.28,.29],[1046,.62,.42,.3],[784,1.08,.22,.25],[1046,1.28,.22,.28],[1318,1.48,.28,.3],[1568,1.72,.58,.32]],
-    start:[[523,0,.2,.25],[659,.17,.2,.26],[784,.34,.24,.27],[1046,.55,.42,.3]],
-    flip:[[587,0,.09,.2],[880,.08,.13,.22]],
-    mismatch:[[294,0,.15,.24],[220,.14,.24,.22]],
-    match:[[659,0,.13,.24],[880,.12,.15,.26],[1175,.26,.28,.28]],
-    correct:[[784,0,.12,.23],[988,.11,.13,.25],[1175,.23,.16,.27],[1568,.39,.34,.3]],
-    wrong:[[349,0,.14,.22],[262,.14,.25,.22]],
-    hint:[[880,0,.12,.23],[1175,.12,.23,.25]],
-    pause:[[494,0,.15,.2],[370,.16,.2,.2]],
-    finish:[[523,0,.18,.23],[659,.17,.18,.24],[784,.34,.18,.25],[1046,.51,.24,.28],[1318,.73,.45,.3]]
+    test:[[261.63,0,.42,.12,.05,.16,.08],[329.63,.38,.48,.12,.05,.18,.08],[392,.82,.58,.12,.06,.2,.06],[523,1.42,.82,.10,.08,.3,.04]],
+    start:[[261.63,0,.32,.11,.04,.14,.08],[329.63,.28,.36,.11,.04,.16,.08],[392,.6,.52,.10,.05,.22,.06]],
+    flip:[[392,0,.1,.11,.01,.06,.1],[523,.09,.13,.10,.02,.08,.08]],
+    mismatch:[[220,0,.18,.12,.02,.09,.08],[196,.16,.24,.11,.03,.1,.08]],
+    match:[[392,0,.18,.12,.02,.1,.08],[523,.16,.2,.12,.03,.12,.08],[659,.34,.3,.10,.04,.18,.06]],
+    correct:[[392,0,.16,.12,.02,.09,.08],[494,.14,.18,.11,.02,.1,.08],[587,.3,.2,.11,.03,.12,.06],[659,.5,.34,.10,.04,.2,.05]],
+    wrong:[[262,0,.18,.11,.02,.1,.08],[220,.17,.28,.10,.03,.14,.08]],
+    hint:[[440,0,.16,.10,.02,.1,.08],[523,.15,.26,.10,.03,.15,.06]],
+    pause:[[330,0,.18,.10,.02,.1,.08],[262,.17,.24,.10,.03,.13,.08]],
+    finish:[[392,0,.22,.10,.03,.12,.06],[494,.2,.22,.10,.03,.12,.06],[587,.4,.26,.10,.04,.16,.06],[659,.65,.42,.09,.05,.24,.05]]
   };
-  const ev=patterns[kind]||patterns.flip,duration=Math.max(...ev.map(x=>x[1]+x[2]))+.12;
+  const ev=patterns[kind]||patterns.flip,duration=Math.max(...ev.map(x=>x[1]+x[2]))+.16;
   audioUrls[kind]=makeWavUrl(ev,duration);return audioUrls[kind];
 }
 function musicTrackUrl(){
   if(musicUrl)return musicUrl;
-  const melody=[523,659,784,659,587,698,880,698,523,659,784,1046,880,784,659,587,698,880,1046,880,784,659,587,523];
-  const bass=[262,196,220,175,196,220];
+  // A quiet, warm adventure bed: slow C–Am–F–G harmony, soft sine pads,
+  // no piercing high notes, and a restrained melody below 440 Hz.
+  const chords=[
+    {at:0,notes:[130.81,196,261.63,329.63]},
+    {at:4,notes:[110,164.81,220,261.63]},
+    {at:8,notes:[87.31,130.81,174.61,220]},
+    {at:12,notes:[98,146.83,196,246.94]}
+  ];
   const ev=[];
-  melody.forEach((f,i)=>ev.push([f,i*.25,.23,.105]));
-  bass.forEach((f,i)=>ev.push([f,i*1,.82,.075]));
-  musicUrl=makeWavUrl(ev,6.2);return musicUrl;
+  chords.forEach(ch=>ch.notes.forEach((f,j)=>ev.push([f,ch.at,4.12,j===0?.035:.024,.55,.85,.025])));
+  const melody=[261.63,329.63,392,329.63,293.66,349.23,392,349.23,261.63,293.66,329.63,392,349.23,329.63,293.66,261.63];
+  melody.forEach((f,i)=>ev.push([f,i*.95,1.28,.022,.18,.52,.025]));
+  musicUrl=makeWavUrl(ev,16.25);return musicUrl;
 }
 function playSound(kind,force=false){
   if(!force&&!audioPrefs.sfx)return Promise.resolve(false);
@@ -517,7 +639,7 @@ function startMusic(){
   if(!audioPrefs.music||paused)return;
   try{
     if(!musicAudio){musicAudio=new Audio(musicTrackUrl());musicAudio.loop=true;musicAudio.preload='auto'}
-    musicAudio.volume=Math.max(0,Math.min(1,audioPrefs.volume*.42));
+    musicAudio.volume=Math.max(0,Math.min(1,audioPrefs.volume*.22));
     if(musicAudio.paused){const p=musicAudio.play();if(p&&p.catch)p.catch(e=>setAudioStatus('Không phát được nhạc nền ('+(e.name||'lỗi phát')+'). Nhấn BẬT & THỬ ÂM THANH.',true))}
   }catch(e){setAudioStatus('Không phát được nhạc nền: '+e.message,true)}
 }
@@ -538,14 +660,18 @@ function bindAudioControls(){
   m.addEventListener('change',()=>{audioPrefs.music=m.checked;if(m.checked)startMusic();else stopMusic()});
   sfx.addEventListener('change',()=>audioPrefs.sfx=sfx.checked);
   v.addEventListener('change',()=>{audioPrefs.voice=v.checked;if(v.checked)speakVietnamese('Giọng đọc đã bật')});
-  vol.addEventListener('input',()=>{audioPrefs.volume=Number(vol.value)/100;if(musicAudio)musicAudio.volume=audioPrefs.volume*.42;activeAudio.forEach(a=>a.volume=audioPrefs.volume*.9)});
+  vol.addEventListener('input',()=>{audioPrefs.volume=Number(vol.value)/100;if(musicAudio)musicAudio.volume=audioPrefs.volume*.22;activeAudio.forEach(a=>a.volume=audioPrefs.volume*.9)});
 }
 function runAudioTest(){
   initAudio();stopMusic();
   const p=playSound('test',true);
-  if(audioPrefs.music)startMusic();
-  if(audioPrefs.voice)window.setTimeout(()=>speakVietnamese('Chào mừng các nhà thám hiểm đến với Code Breaker. Chúc các đội chơi thật vui!'),2100);
-  if(p&&typeof p.then==='function')p.then(()=>setAudioStatus('ĐANG PHÁT TIẾNG THỬ. Nếu chưa nghe, hãy kiểm tra âm lượng Windows, loa TV và biểu tượng loa trên tab Chrome.',false)).catch(()=>{});
+  if(p&&typeof p.then==='function'){
+    p.then(()=>{
+      setAudioStatus('Đã phát âm báo thử. Nhạc nền phiêu lưu nhẹ sẽ chạy khi bắt đầu trò chơi.',false);
+      if(audioPrefs.music)startMusic();
+    }).catch(()=>setAudioStatus('Không phát được âm thử. Hãy kiểm tra loa, âm lượng Windows và quyền âm thanh của Chrome.',true));
+  }
+  if(audioPrefs.voice)window.setTimeout(()=>speakVietnamese('Âm thanh trò chơi đã sẵn sàng.'),2600);
 }
 
 /* ===== GEOGRAPHY MATH QUEST : independent calculation practice mode ===== */
@@ -594,24 +720,25 @@ function mathUpdate(){const pct=mathState.answered?Math.round(mathState.correct/
 function mathSubmit(){if(mathState.paused||!mathState.current||$('mathSubmitBtn').disabled)return;const raw=$('mathAnswerInput').value.trim().replace(/\s/g,'').replace(',','.');if(!raw||!Number.isFinite(Number(raw))){$('mathTurnHint').textContent='Bạn hãy nhập một kết quả bằng số trước nhé.';$('mathAnswerInput').focus();return}const entered=Number(raw),q=mathState.current,good=Math.abs(entered-q.answer)<(q.type==='density'?0.5:0.005),player=mathState.players[mathState.turn];mathState.answered++;player.answered++;if(good){mathState.correct++;mathState.score+=10;player.score+=10;player.correct++;mathState.streak++;if(mathState.streak>0&&mathState.streak%5===0){mathState.score+=5;player.score+=5}}else{mathState.streak=0;mathState.wrongLog.push({player:player.name,q:q,entered:entered});player.wrong.push(q.tag)}mathState.answerLog.push({player:player.name,q:q,entered:entered,correct:good});playSound(good?'correct':'wrong');speakVietnamese(good?'Chính xác! '+q.title:'Chưa chính xác. Cùng xem cách tính nhé.');$('mathAnswerInput').disabled=true;$('mathSubmitBtn').disabled=true;const fb=$('mathFeedback');fb.className='math-feedback '+(good?'good':'bad');let steps='<ol class="math-steps">'+q.steps.map(s=>'<li>'+mathEscape(s)+'</li>').join('')+'</ol>';fb.innerHTML='<strong>'+(good?'🎉 Chính xác! +10 điểm'+(mathState.streak%5===0?' · Thưởng chuỗi +5 điểm!':''):'💡 Chưa chính xác – đáp án: '+mathFmt(q.answer,q.decimals)+' '+mathEscape(q.unit))+'</strong>'+(good?'Bạn đã vận dụng đúng công thức.':'Đọc lời giải từng bước để ghi nhớ cách làm.')+steps;$('mathNextBtn').disabled=false;$('mathNextBtn').textContent=mathState.limit>0&&mathState.answered>=mathState.limit?'🏆 Xem kết quả':'Câu tiếp theo →';$('mathTurnHint').textContent=good?'Tốt lắm! Hãy duy trì chuỗi trả lời đúng.':'Câu này đã được lưu vào danh sách cần luyện lại.';mathUpdate()}
 function mathNext(){if($('mathNextBtn').disabled||mathState.paused)return;if(mathState.limit>0&&mathState.answered>=mathState.limit){finishMathGame();return}mathState.index++;mathState.turn=(mathState.turn+1)%mathState.players.length;mathNewQuestion()}
 function mathTick(){if(mathState.paused)return;mathState.seconds++;$('mathTimeStat').textContent=String(Math.floor(mathState.seconds/60)).padStart(2,'0')+':'+String(mathState.seconds%60).padStart(2,'0')}
-function startMathGame(review){mathState.reviewMode=!!review;if(review){mathState.reviewTypes=[...new Set(mathState.wrongLog.map(x=>x.q.type))];mathState.limit=Math.max(10,mathState.wrongLog.length);mathState.wrongLog=[]}else{mathState.limit=Number($('mathQuestionCount').value);mathState.difficulty=$('mathDifficulty').value;mathState.players=buildMathPlayers()}if(!mathState.players.length)mathState.players=buildMathPlayers();mathState.players=mathState.players.map(p=>({name:p.name,members:p.members||[],score:0,correct:0,answered:0,wrong:[]}));mathState.turn=0;mathState.index=0;mathState.seconds=0;mathState.streak=0;mathState.score=0;mathState.correct=0;mathState.answered=0;mathState.answerLog=[];mathState.used=new Set();mathState.typeOrder=[];mathState.paused=false;$('mathPauseBtn').textContent='Ⅱ Tạm dừng';$('mathPauseBanner').classList.add('hidden');$('mathGameSub').textContent=(mathState.reviewMode?'Luyện lại các dạng từng làm sai':(mathState.limit===0?'Không giới hạn câu':mathState.limit+' câu'))+' · 3 dạng tính toán · số liệu thay đổi liên tục';$('mathSetupScreen').classList.add('hidden');$('mathResultScreen').classList.add('hidden');$('mathGameScreen').classList.remove('hidden');if(mathState.timer)clearInterval(mathState.timer);mathState.timer=setInterval(mathTick,1000);playSound('start');if(audioPrefs.music)startMusic();mathNewQuestion();speakVietnamese('Chào mừng đến với đấu trường tính toán Địa lí. Chúc bạn tính thật chính xác!')}
-function finishMathGame(){if(mathState.timer)clearInterval(mathState.timer);mathState.timer=null;stopMusic();$('mathGameScreen').classList.add('hidden');const pct=mathState.answered?Math.round(mathState.correct/mathState.answered*100):0,sorted=[...mathState.players].sort((a,b)=>b.score-a.score),wrong=mathState.wrongLog;let by={};mathState.answerLog.forEach(x=>{by[x.q.tag]??={n:0,c:0};by[x.q.tag].n++;if(x.correct)by[x.q.tag].c++});$('mathResultScreen').classList.remove('hidden');$('mathResultScreen').innerHTML='<div class="eyebrow" style="color:#07869a">KẾT QUẢ GEOGRAPHY MATH QUEST</div><h2>🏆 Hoàn thành thử thách tính toán!</h2><p class="lead" style="color:#456577">Đã hoàn thành '+mathState.answered+' câu trong '+String(Math.floor(mathState.seconds/60)).padStart(2,'0')+':'+String(mathState.seconds%60).padStart(2,'0')+'. Hãy xem dạng bài cần củng cố.</p><div class="result-grid"><div class="result-card"><b>'+mathState.answered+'</b><span>Câu đã làm</span></div><div class="result-card"><b>'+mathState.correct+'</b><span>Câu đúng</span></div><div class="result-card"><b>'+pct+'%</b><span>Tỉ lệ chính xác</span></div></div><h3>📊 Bảng điểm cá nhân / tổ</h3><table class="report-table"><thead><tr><th>Người chơi / Tổ</th><th>Điểm</th><th>Đúng</th><th>Đã làm</th></tr></thead><tbody>'+sorted.map(p=>'<tr><td>'+mathEscape(p.name)+'</td><td>'+p.score+'</td><td>'+p.correct+'</td><td>'+p.answered+'</td></tr>').join('')+'</tbody></table><h3>📚 Kết quả theo dạng toán</h3><table class="report-table"><thead><tr><th>Dạng bài</th><th>Đúng / Tổng</th><th>Tỉ lệ</th></tr></thead><tbody>'+Object.entries(by).map(([k,v])=>'<tr><td>'+k+'</td><td>'+v.c+'/'+v.n+'</td><td>'+Math.round(v.c/v.n*100)+'%</td></tr>').join('')+'</tbody></table><div class="missed"><b>🧠 Câu cần luyện lại ('+wrong.length+')</b>'+(wrong.length?'<ol>'+wrong.map(x=>'<li><b>'+mathEscape(x.player)+' · '+mathEscape(x.q.tag)+'</b>: '+mathEscape(x.q.question)+'<br>Đáp án: '+mathFmt(x.q.answer,x.q.decimals)+' '+mathEscape(x.q.unit)+'</li>').join('')+'</ol>':'<p>Xuất sắc! Không có câu sai.</p>')+'</div><div style="display:flex;gap:10px;flex-wrap:wrap;margin-top:18px"><button class="btn math-primary" id="mathPlayAgainBtn">↻ Chơi lượt mới</button>'+(wrong.length?'<button class="btn" id="mathReviewBtn">🎯 Luyện lại dạng sai</button>':'')+'<button class="btn" id="mathExportBtn">⬇ Xuất báo cáo CSV</button><button class="btn" id="mathBackHomeBtn">⌂ Về chọn chế độ</button></div>';$('mathPlayAgainBtn').onclick=()=>startMathGame(false);if(wrong.length)$('mathReviewBtn').onclick=()=>startMathGame(true);$('mathExportBtn').onclick=exportMathCsv;$('mathBackHomeBtn').onclick=()=>{$('mathResultScreen').classList.add('hidden');$('mathSetupScreen').classList.remove('hidden')};playSound('finish')}
+function startMathGame(review){mathState.reviewMode=!!review;if(review){mathState.reviewTypes=[...new Set(mathState.wrongLog.map(x=>x.q.type))];mathState.limit=Math.max(10,mathState.wrongLog.length);mathState.wrongLog=[]}else{mathState.limit=Number($('mathQuestionCount').value);mathState.difficulty=$('mathDifficulty').value;mathState.players=buildMathPlayers()}if(!mathState.players.length)mathState.players=buildMathPlayers();mathState.players=mathState.players.map(p=>({name:p.name,members:p.members||[],score:0,correct:0,answered:0,wrong:[]}));mathState.turn=0;mathState.index=0;mathState.seconds=0;mathState.streak=0;mathState.score=0;mathState.correct=0;mathState.answered=0;mathState.answerLog=[];mathState.used=new Set();mathState.typeOrder=[];mathState.paused=false;$('mathPauseBtn').textContent='Ⅱ Tạm dừng';$('mathPauseBanner').classList.add('hidden');$('mathGameSub').textContent=(mathState.reviewMode?'Luyện lại các dạng từng làm sai':(mathState.limit===0?'Không giới hạn câu':mathState.limit+' câu'))+' · 3 dạng tính toán · số liệu thay đổi liên tục';if(timerId)clearInterval(timerId);timerId=null;paused=false;showAppScreen('mathGameScreen');if(mathState.timer)clearInterval(mathState.timer);mathState.timer=setInterval(mathTick,1000);playSound('start');if(audioPrefs.music)startMusic();mathNewQuestion();speakVietnamese('Chào mừng đến với đấu trường tính toán Địa lí. Chúc bạn tính thật chính xác!')}
+function finishMathGame(){if(mathState.timer)clearInterval(mathState.timer);mathState.timer=null;stopMusic();const pct=mathState.answered?Math.round(mathState.correct/mathState.answered*100):0,sorted=[...mathState.players].sort((a,b)=>b.score-a.score),wrong=mathState.wrongLog;let by={};mathState.answerLog.forEach(x=>{by[x.q.tag]??={n:0,c:0};by[x.q.tag].n++;if(x.correct)by[x.q.tag].c++});$('mathResultScreen').innerHTML='<div class="eyebrow" style="color:#07869a">KẾT QUẢ GEOGRAPHY MATH QUEST</div><h2>🏆 Hoàn thành thử thách tính toán!</h2><p class="lead" style="color:#456577">Đã hoàn thành '+mathState.answered+' câu trong '+String(Math.floor(mathState.seconds/60)).padStart(2,'0')+':'+String(mathState.seconds%60).padStart(2,'0')+'. Hãy xem dạng bài cần củng cố.</p><div class="result-grid"><div class="result-card"><b>'+mathState.answered+'</b><span>Câu đã làm</span></div><div class="result-card"><b>'+mathState.correct+'</b><span>Câu đúng</span></div><div class="result-card"><b>'+pct+'%</b><span>Tỉ lệ chính xác</span></div></div><h3>📊 Bảng điểm cá nhân / tổ</h3><table class="report-table"><thead><tr><th>Người chơi / Tổ</th><th>Điểm</th><th>Đúng</th><th>Đã làm</th></tr></thead><tbody>'+sorted.map(p=>'<tr><td>'+mathEscape(p.name)+'</td><td>'+p.score+'</td><td>'+p.correct+'</td><td>'+p.answered+'</td></tr>').join('')+'</tbody></table><h3>📚 Kết quả theo dạng toán</h3><table class="report-table"><thead><tr><th>Dạng bài</th><th>Đúng / Tổng</th><th>Tỉ lệ</th></tr></thead><tbody>'+Object.entries(by).map(([k,v])=>'<tr><td>'+k+'</td><td>'+v.c+'/'+v.n+'</td><td>'+Math.round(v.c/v.n*100)+'%</td></tr>').join('')+'</tbody></table><div class="missed"><b>🧠 Câu cần luyện lại ('+wrong.length+')</b>'+(wrong.length?'<ol>'+wrong.map(x=>'<li><b>'+mathEscape(x.player)+' · '+mathEscape(x.q.tag)+'</b>: '+mathEscape(x.q.question)+'<br>Đáp án: '+mathFmt(x.q.answer,x.q.decimals)+' '+mathEscape(x.q.unit)+'</li>').join('')+'</ol>':'<p>Xuất sắc! Không có câu sai.</p>')+'</div><div style="display:flex;gap:10px;flex-wrap:wrap;margin-top:18px"><button class="btn math-primary" id="mathPlayAgainBtn">↻ Chơi lượt mới</button>'+(wrong.length?'<button class="btn" id="mathReviewBtn">🎯 Luyện lại dạng sai</button>':'')+'<button class="btn" id="mathExportBtn">⬇ Xuất báo cáo CSV</button><button class="btn" id="mathBackHomeBtn">⌂ Về chọn chế độ</button></div>';showAppScreen('mathResultScreen');$('mathPlayAgainBtn').onclick=()=>startMathGame(false);if(wrong.length)$('mathReviewBtn').onclick=()=>startMathGame(true);$('mathExportBtn').onclick=exportMathCsv;$('mathBackHomeBtn').onclick=()=>showAppScreen('mathSetupScreen');playSound('finish')}
 function exportMathCsv(){const rows=[['Nguoi choi','Dang bai','De bai','Dap an dung','Hoc sinh nhap','Ket qua'],...mathState.answerLog.map(x=>[x.player,x.q.tag,x.q.question,x.q.answer,x.entered,x.correct?'Dung':'Sai'])],csv='\ufeff'+rows.map(r=>r.map(v=>'"'+String(v).replace(/"/g,'""')+'"').join(',')).join('\r\n'),a=document.createElement('a');a.href=URL.createObjectURL(new Blob([csv],{type:'text/csv;charset=utf-8'}));a.download='bao-cao-geography-math-quest.csv';a.click();URL.revokeObjectURL(a.href)}
 function showMathReport(){const by={};mathState.answerLog.forEach(x=>{by[x.q.tag]??={n:0,c:0};by[x.q.tag].n++;if(x.correct)by[x.q.tag].c++});const root=$('modalRoot');root.innerHTML='<div class="modal-backdrop"><div class="modal math-report" style="max-width:900px"><div class="modal-top"><h2>📊 Báo cáo giáo viên – Math Quest</h2><button class="btn small" id="closeMathReport">Đóng</button></div><p>Tiến độ: '+mathState.answered+'/'+(mathState.limit||'∞')+' · Đúng: '+mathState.correct+' · Điểm: '+mathState.score+'</p><table class="report-table"><thead><tr><th>Học sinh / Tổ</th><th>Điểm</th><th>Đúng / Tổng</th><th>Dạng sai</th></tr></thead><tbody>'+mathState.players.map(p=>'<tr><td>'+mathEscape(p.name)+'</td><td>'+p.score+'</td><td>'+p.correct+'/'+p.answered+'</td><td>'+mathEscape(p.wrong.join(', ')||'—')+'</td></tr>').join('')+'</tbody></table><h3>Thống kê theo dạng</h3><table class="report-table"><thead><tr><th>Dạng bài</th><th>Đúng / Tổng</th><th>Tỉ lệ</th></tr></thead><tbody>'+Object.entries(by).map(([k,v])=>'<tr><td>'+k+'</td><td>'+v.c+'/'+v.n+'</td><td>'+Math.round(v.c/v.n*100)+'%</td></tr>').join('')+'</tbody></table><button class="btn math-primary" id="mathReportExport" style="margin-top:14px">Xuất báo cáo CSV</button></div></div>';$('closeMathReport').onclick=()=>$('modalRoot').innerHTML='';$('mathReportExport').onclick=exportMathCsv}
 function toggleMathPause(){mathState.paused=!mathState.paused;$('mathPauseBanner').classList.toggle('hidden',!mathState.paused);$('mathPauseBtn').textContent=mathState.paused?'▶ Tiếp tục':'Ⅱ Tạm dừng';const submitted=$('mathFeedback').classList.contains('good')||$('mathFeedback').classList.contains('bad');$('mathAnswerInput').disabled=mathState.paused||submitted;$('mathSubmitBtn').disabled=mathState.paused||submitted;$('mathNextBtn').disabled=mathState.paused||!submitted;if(mathState.paused)stopMusic();else if(audioPrefs.music)startMusic()}
-function exitMathGame(){if(confirm('Thoát lượt tính toán hiện tại? Kết quả chưa hoàn thành sẽ không được lưu.')){if(mathState.timer)clearInterval(mathState.timer);mathState.timer=null;stopMusic();$('mathGameScreen').classList.add('hidden');$('mathSetupScreen').classList.remove('hidden')}}
+function exitMathGame(){if(confirm('Thoát lượt tính toán hiện tại? Kết quả chưa hoàn thành sẽ không được lưu.')){if(mathState.timer)clearInterval(mathState.timer);mathState.timer=null;mathState.paused=false;stopMusic();showAppScreen('mathSetupScreen')}}
 document.querySelectorAll('[data-math-mode]').forEach(b=>b.addEventListener('click',()=>setMathMode(b.dataset.mathMode)));
 $('mathTeamCount').addEventListener('change',syncMathTeamNames);$('mathSplitTeamsBtn').onclick=splitMathTeams;
-$('chooseMathMode').onclick=()=>{$('setupScreen').classList.add('hidden');$('mathSetupScreen').classList.remove('hidden');$('chooseMathMode').classList.add('selected');$('chooseMemoryMode').classList.remove('selected')};
-$('chooseMemoryMode').onclick=()=>{$('mathSetupScreen').classList.add('hidden');$('setupScreen').classList.remove('hidden');$('chooseMemoryMode').classList.add('selected');$('chooseMathMode').classList.remove('selected')};
-$('mathBackMemoryBtn').onclick=$('mathBackMemoryBtn2').onclick=()=>{$('mathSetupScreen').classList.add('hidden');$('setupScreen').classList.remove('hidden');$('chooseMemoryMode').classList.add('selected');$('chooseMathMode').classList.remove('selected')};
+$('chooseMathMode').onclick=()=>{showAppScreen('mathSetupScreen');$('chooseMathMode').classList.add('selected');$('chooseMemoryMode').classList.remove('selected')};
+$('chooseMemoryMode').onclick=()=>{showAppScreen('setupScreen');$('chooseMemoryMode').classList.add('selected');$('chooseMathMode').classList.remove('selected')};
+$('mathBackMemoryBtn').onclick=$('mathBackMemoryBtn2').onclick=()=>{showAppScreen('setupScreen');$('chooseMemoryMode').classList.add('selected');$('chooseMathMode').classList.remove('selected')};
 $('mathStartBtn').onclick=()=>startMathGame(false);$('mathSubmitBtn').onclick=mathSubmit;$('mathAnswerInput').addEventListener('keydown',e=>{if(e.key==='Enter')mathSubmit()});$('mathNextBtn').onclick=mathNext;$('mathPauseBtn').onclick=toggleMathPause;$('mathReportBtn').onclick=showMathReport;$('mathFinishBtn').onclick=finishMathGame;$('mathExitBtn').onclick=exitMathGame;
 
 bindAudioControls();
+$('soundTestHeaderBtn').onclick=runAudioTest;
 $('soundTestBtn').onclick=runAudioTest;
 $('soundTestGameBtn').onclick=runAudioTest;
 $('soundTestBoardBtn').onclick=runAudioTest;
 
-$('startBtn').onclick=startGame;$('hintBtn').onclick=hint;$('pauseBtn').onclick=pause;$('teacherBtn').onclick=showReport;$('reportBtn').onclick=showReport;$('fullscreenBtn').onclick=()=>{playSound('flip');if(!document.fullscreenElement){document.documentElement.requestFullscreen?.()}else{document.exitFullscreen?.()}};$('restartBtn').onclick=()=>{if(confirm('Bắt đầu lại từ đầu? Kết quả hiện tại sẽ được xóa.')){stopMusic();if('speechSynthesis'in window)speechSynthesis.cancel();if(timerId)clearInterval(timerId);$('gameScreen').classList.add('hidden');$('setupScreen').classList.remove('hidden')}};$('homeBtn').onclick=()=>{if(!$('gameScreen').classList.contains('hidden')){if(confirm('Thoát lượt chơi hiện tại?')){stopMusic();if('speechSynthesis'in window)speechSynthesis.cancel();$('gameScreen').classList.add('hidden');$('setupScreen').classList.remove('hidden');if(timerId)clearInterval(timerId)}}else{$('setupScreen').classList.remove('hidden');$('resultScreen').classList.add('hidden')}};$('previewBtn').onclick=()=>showInfo('Luật chơi Relic Memory','Cả 50 ô xuất hiện cùng lúc, gồm 25 cặp giống nhau. Lật hai ô để tìm cặp. Mỗi cặp mở 2 câu hỏi (tổng 50 câu). Ghép đúng được +5 điểm; trả lời đúng được +10 điểm. Trả lời sai sẽ hiện đáp án và giải thích ngay. Hoàn thành 25 cặp để kết thúc game.',()=>{});
+$('startBtn').onclick=startGame;$('hintBtn').onclick=hint;$('pauseBtn').onclick=pause;$('teacherBtn').onclick=showReport;$('reportBtn').onclick=showReport;$('fullscreenBtn').onclick=()=>{playSound('flip');if(!document.fullscreenElement){document.documentElement.requestFullscreen?.()}else{document.exitFullscreen?.()}};$('restartBtn').onclick=()=>{if(confirm('Bắt đầu lại từ đầu? Kết quả hiện tại sẽ bị xóa.')){stopMusic();if('speechSynthesis'in window)speechSynthesis.cancel();if(timerId)clearInterval(timerId);timerId=null;paused=false;showAppScreen('setupScreen')}};$('homeBtn').onclick=()=>{const memoryActive=!$('gameScreen').classList.contains('hidden'),mathActive=!$('mathGameScreen').classList.contains('hidden');if((memoryActive||mathActive)&&!confirm('Thoát lượt chơi hiện tại và quay về trang chọn chế độ?'))return;stopMusic();if('speechSynthesis'in window)speechSynthesis.cancel();if(timerId)clearInterval(timerId);timerId=null;if(mathState.timer)clearInterval(mathState.timer);mathState.timer=null;paused=false;mathState.paused=false;showAppScreen('setupScreen')};$('previewBtn').onclick=()=>showInfo('Luật chơi Relic Memory','Cả 50 ô xuất hiện cùng lúc, gồm 25 cặp giống nhau. Lật hai ô để tìm cặp. Mỗi cặp mở 2 câu hỏi (tổng 50 câu). Ghép đúng được +5 điểm; trả lời đúng được +10 điểm. Trả lời sai sẽ hiện đáp án và giải thích ngay. Hoàn thành 25 cặp để kết thúc game.',()=>{});
 </script>
 </body></html>
