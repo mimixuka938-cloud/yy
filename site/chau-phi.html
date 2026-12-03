@@ -1,0 +1,689 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#f5ead7">
+<title>Sứ mệnh Châu Phi – Giải mã lục địa</title>
+<style>
+:root{
+  --ink:#24332e; --muted:#63736b; --cream:#f7f1e6; --paper:#fffdf8;
+  --orange:#d96d32; --orange-dark:#a94c1e; --gold:#e8b84e;
+  --green:#2f7658; --green-soft:#e5f1e8; --blue:#2d6486; --blue-soft:#e7f0f7;
+  --line:#e5dccd; --red:#b94b42; --shadow:0 14px 38px rgba(66,48,24,.10);
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{
+  margin:0; color:var(--ink); background:
+  radial-gradient(circle at 8% 5%,rgba(232,184,78,.18),transparent 24rem),
+  radial-gradient(circle at 94% 14%,rgba(47,118,88,.10),transparent 26rem),
+  var(--cream);
+  font-family:Arial,Helvetica,sans-serif; font-size:18px; line-height:1.5;
+}
+button,input,textarea{font:inherit}
+button{cursor:pointer}
+button:focus-visible,input:focus-visible,textarea:focus-visible{outline:4px solid rgba(45,100,134,.35);outline-offset:2px}
+.hidden{display:none!important}
+.wrap{width:min(1440px,calc(100% - 36px));margin:0 auto}
+.topbar{display:flex;align-items:center;justify-content:space-between;gap:16px;padding:18px 0}
+.brand{display:flex;align-items:center;gap:12px;font-weight:900;letter-spacing:.02em}
+.brand-mark{width:46px;height:46px;border-radius:15px;display:grid;place-items:center;background:var(--green);color:#fff;font-size:25px;box-shadow:0 6px 14px rgba(47,118,88,.2)}
+.brand small{display:block;color:var(--muted);font-weight:700;font-size:12px;letter-spacing:.12em;text-transform:uppercase}
+.top-chip{background:#fff9ed;border:1px solid #ead8b9;border-radius:999px;padding:8px 14px;font-size:14px;font-weight:800;color:#79511f}
+.hero{padding:28px 0 46px}
+.hero-grid{display:grid;grid-template-columns:1.1fr .9fr;gap:28px;align-items:center}
+.hero-copy{padding:24px 8px}
+.eyebrow{display:inline-flex;align-items:center;gap:8px;border-radius:999px;padding:7px 13px;background:var(--green-soft);color:var(--green);font-weight:900;font-size:14px}
+h1{font-size:clamp(42px,5vw,72px);line-height:1.02;letter-spacing:-.045em;margin:18px 0 14px}
+h1 span{color:var(--orange)}
+.hero-copy p{font-size:clamp(19px,2vw,23px);max-width:720px;color:#4d6056;margin:0 0 22px}
+.hero-art{position:relative;min-height:360px;border-radius:30px;overflow:hidden;background:linear-gradient(135deg,#e9c47d,#d88b50 52%,#447b61);box-shadow:var(--shadow);display:flex;align-items:center;justify-content:center}
+.hero-art:before,.hero-art:after{content:"";position:absolute;border-radius:50%;border:2px solid rgba(255,255,255,.35)}
+.hero-art:before{width:360px;height:360px;right:-80px;top:-100px}
+.hero-art:after{width:250px;height:250px;left:-70px;bottom:-90px}
+.africa-shape{font-size:clamp(150px,22vw,280px);filter:drop-shadow(0 18px 10px rgba(61,43,19,.2));transform:rotate(-5deg);z-index:1}
+.art-label{position:absolute;bottom:22px;left:22px;right:22px;background:rgba(255,253,248,.92);border-radius:16px;padding:14px 18px;font-weight:800;z-index:2}
+.hero-actions{display:flex;flex-wrap:wrap;gap:12px;align-items:center;margin-top:22px}
+.primary,.secondary,.ghost,.teacher-btn{
+  border:0;border-radius:14px;padding:14px 22px;font-weight:900;transition:transform .15s,filter .15s,box-shadow .15s
+}
+.primary{background:var(--orange);color:white;box-shadow:0 7px 0 #a94c1e}
+.primary:hover{filter:brightness(1.05);transform:translateY(-2px)}
+.secondary{background:var(--green);color:white;box-shadow:0 6px 0 #20563e}
+.secondary:hover{filter:brightness(1.05);transform:translateY(-2px)}
+.ghost{background:#fff;border:1px solid var(--line);color:var(--ink)}
+.small-note{font-size:14px;color:var(--muted)}
+.intro-cards{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;margin-top:22px}
+.info-card{background:rgba(255,253,248,.9);border:1px solid var(--line);border-radius:18px;padding:17px}
+.info-card strong{display:block;font-size:19px;margin-bottom:4px}
+.info-card span{font-size:15px;color:var(--muted)}
+.mission-preview{background:var(--paper);border:1px solid var(--line);border-radius:24px;padding:22px;box-shadow:var(--shadow);margin-top:26px}
+.section-heading{display:flex;align-items:end;justify-content:space-between;gap:16px;margin-bottom:16px}
+.section-heading h2{font-size:26px;margin:0}
+.station-list{display:grid;grid-template-columns:repeat(5,1fr);gap:12px}
+.station-mini{border:1px solid var(--line);border-radius:16px;padding:14px;background:#fffaf1;min-height:120px}
+.station-mini b{display:block;font-size:16px;margin:6px 0 3px}
+.station-mini small{font-size:13px;color:var(--muted)}
+.station-icon{font-size:26px}
+.game-shell{padding:8px 0 44px}
+.game-head{display:flex;align-items:center;justify-content:space-between;gap:16px;flex-wrap:wrap;margin:8px 0 16px}
+.game-head h2{margin:0;font-size:24px}
+.team-score{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.score-pill{background:#fff;border:1px solid var(--line);border-radius:999px;padding:8px 15px;font-weight:900}
+.progress-wrap{background:#e7dece;border-radius:999px;height:12px;overflow:hidden;margin-bottom:16px}
+.progress-bar{height:100%;width:0;background:linear-gradient(90deg,var(--orange),var(--gold),var(--green));transition:width .35s}
+.route{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:18px}
+.route-item{padding:8px 12px;border-radius:999px;background:#eee7db;color:#647269;font-weight:800;font-size:14px;border:1px solid transparent}
+.route-item.active{background:#fff1d8;color:#96501d;border-color:#e9c98d}
+.route-item.done{background:var(--green-soft);color:var(--green)}
+.game-card{display:grid;grid-template-columns:minmax(320px,.88fr) minmax(480px,1.12fr);gap:0;background:var(--paper);border:1px solid var(--line);border-radius:26px;overflow:hidden;box-shadow:var(--shadow);min-height:620px}
+.photo-panel{background:#e6d6bb;padding:18px;display:flex;flex-direction:column;gap:12px}
+.photo-frame{position:relative;flex:1;min-height:390px;border-radius:18px;overflow:hidden;background:#d5c5a9}
+.photo-frame img{width:100%;height:100%;min-height:390px;object-fit:cover;display:block}
+.photo-frame.locked img{display:none}
+.mystery-cover{position:absolute;inset:0;display:grid;place-items:center;text-align:center;padding:24px;background:radial-gradient(circle at 50% 35%,#f9df9b 0,#e9b968 38%,#b96b3d 100%);color:#56361f}
+.mystery-cover.hidden{display:none!important}
+.mystery-lock{font-size:78px;line-height:1;filter:drop-shadow(0 8px 5px rgba(70,39,17,.18))}
+.mystery-cover strong{display:block;font-size:clamp(21px,2.6vw,30px);line-height:1.1;margin:14px 0 8px;letter-spacing:.02em}
+.mystery-cover span{display:block;font-size:16px;font-weight:700;max-width:310px;margin:auto}
+.mystery-tiles{position:absolute;inset:0;display:grid;grid-template-columns:repeat(3,1fr);grid-template-rows:repeat(3,1fr);opacity:.22;pointer-events:none}
+.mystery-tiles i{border:1px solid rgba(255,255,255,.75);background:rgba(255,255,255,.12)}
+.photo-frame.reveal img{animation:photoReveal .8s ease both}
+@keyframes photoReveal{from{opacity:.1;transform:scale(1.06);filter:blur(8px)}to{opacity:1;transform:scale(1);filter:blur(0)}}
+.clue-board{background:#f7f3e9;border:1px solid #e7dcc9;border-radius:16px;padding:14px;margin-bottom:14px}
+.clue-top{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;margin-bottom:10px}
+.clue-top strong{font-size:16px}
+.clue-score{font-size:13px;font-weight:900;color:#96501d;background:#fff0d6;border-radius:999px;padding:6px 10px}
+.clue-cards{display:grid;gap:8px}
+.clue-card{padding:11px 13px;border-radius:12px;background:#fff;border:1px dashed #d8c8ac;color:#7b7b70;font-size:15px;font-weight:800}
+.clue-card.open{border-style:solid;border-color:#9fc5a9;background:#edf7ef;color:#285c3c;animation:cluePop .25s ease}
+@keyframes cluePop{from{transform:translateY(5px);opacity:.4}to{transform:translateY(0);opacity:1}}
+.clue-actions{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-top:10px}
+.clue-open-btn{border:0;border-radius:11px;background:#2d6486;color:#fff;padding:10px 14px;font-weight:900;font-size:14px}
+.clue-open-btn:disabled{opacity:.55;cursor:default}
+.clue-count{font-size:13px;color:#63736b;font-weight:800}
+.photo-fallback{display:none;position:absolute;inset:0;place-items:center;text-align:center;padding:30px;color:#53635a;font-weight:800;background:linear-gradient(135deg,#e8d6b5,#c7d7c5)}
+.photo-frame.img-error img{display:none}
+.photo-frame.img-error .photo-fallback{display:grid}
+.photo-tag{position:absolute;top:14px;left:14px;background:rgba(35,49,43,.88);color:#fff;padding:8px 12px;border-radius:999px;font-size:13px;font-weight:900}
+.photo-caption{font-size:14px;color:#46564d;background:rgba(255,253,248,.82);padding:10px 12px;border-radius:12px}
+.photo-credit{font-size:12px;color:#53635a}
+.photo-credit a{color:#315e7c;font-weight:700}
+.task-panel{padding:26px 28px;display:flex;flex-direction:column}
+.station-kicker{display:flex;align-items:center;gap:8px;color:var(--orange-dark);font-weight:900;font-size:14px;letter-spacing:.06em;text-transform:uppercase}
+.task-panel h2{font-size:clamp(27px,3vw,38px);line-height:1.1;margin:8px 0 8px}
+.station-desc{color:var(--muted);margin:0 0 18px;font-size:16px}
+.step-label{display:flex;align-items:center;gap:10px;margin:0 0 12px}
+.step-number{width:38px;height:38px;display:grid;place-items:center;border-radius:12px;background:var(--blue-soft);color:var(--blue);font-weight:900}
+.step-label h3{font-size:22px;margin:0}
+.question{font-size:20px;font-weight:800;margin:4px 0 14px}
+.options{display:grid;gap:10px}
+.option{
+  display:flex;align-items:flex-start;gap:12px;padding:13px 15px;border:2px solid #e8e0d3;border-radius:14px;background:#fff;cursor:pointer;transition:border .12s,background .12s
+}
+.option:hover{border-color:#d8ad69;background:#fffaf0}
+.option input{width:21px;height:21px;flex:0 0 21px;margin:2px 0 0;accent-color:var(--green)}
+.option span{font-size:18px;font-weight:700;line-height:1.35}
+.option.correct{border-color:#62a77d;background:#eaf6ee}
+.option.wrong{border-color:#d98b82;background:#fff0ee}
+.option.locked{cursor:default}
+.hint{background:#fff6df;border:1px solid #ecd69f;border-radius:12px;padding:12px 14px;margin-top:12px;color:#76551f;font-size:15px}
+.feedback{border-radius:14px;padding:14px 16px;margin-top:14px;font-size:16px}
+.feedback.good{background:#e8f5eb;border:1px solid #b8ddc2;color:#245b3b}
+.feedback.mixed{background:#fff4df;border:1px solid #ead29c;color:#73501e}
+.feedback.bad{background:#fff0ee;border:1px solid #e7b8b1;color:#8b332b}
+.feedback strong{display:block;margin-bottom:4px}
+.explain{margin-top:8px}
+.proposal-box{margin-top:14px;padding:14px;background:#f5f8f3;border:1px solid #d8e4d8;border-radius:14px}
+.proposal-box label{font-weight:900;display:block;margin-bottom:8px}
+.proposal-box textarea{width:100%;min-height:90px;resize:vertical;border:1.5px solid #cbd8cb;border-radius:10px;padding:12px;background:white;color:var(--ink)}
+.proposal-box small{display:block;color:var(--muted);margin-top:6px}
+.teacher-panel{margin-top:12px;padding:12px;border:1px dashed #c6a56a;border-radius:12px;background:#fff9ed}
+.teacher-panel b{display:block;margin-bottom:5px}
+.teacher-panel p{font-size:14px;color:#70572f;margin:0 0 10px}
+.teacher-btn{padding:9px 12px;font-size:14px;background:#f2dba9;color:#66420f;margin-right:6px}
+.teacher-btn:disabled{opacity:.5;cursor:not-allowed}
+.controls{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;margin-top:auto;padding-top:20px}
+.control-left{display:flex;gap:8px;flex-wrap:wrap}
+.controls button{font-size:16px}
+.hint-btn{background:#fff6df;border:1px solid #ecd69f;color:#76551f;border-radius:12px;padding:11px 14px;font-weight:800}
+.feedback + .controls{margin-top:10px}
+.result-card{background:var(--paper);border:1px solid var(--line);border-radius:26px;padding:28px;box-shadow:var(--shadow)}
+.result-hero{text-align:center;padding:22px 10px}
+.result-medal{font-size:70px}
+.result-hero h2{font-size:clamp(32px,4vw,48px);margin:8px 0}
+.big-score{font-size:clamp(44px,7vw,76px);font-weight:1000;color:var(--orange);line-height:1}
+.result-sub{color:var(--muted);font-weight:700}
+.result-table{width:100%;border-collapse:collapse;margin-top:18px;background:white;border-radius:14px;overflow:hidden}
+.result-table th,.result-table td{padding:12px 14px;border-bottom:1px solid var(--line);text-align:left;vertical-align:top}
+.result-table th{background:#f3eadb}
+.proposal-result{background:#f6f8f3;border:1px solid #dce6d9;border-radius:14px;padding:14px;margin-top:12px}
+.proposal-result h4{margin:0 0 5px}
+.proposal-result p{margin:0;color:#4d6056}
+.ref-box{margin-top:20px;border-top:1px solid var(--line);padding-top:16px}
+.ref-box h3{margin:0 0 8px}
+.ref-box li{margin:7px 0;font-size:14px}
+.ref-box a{color:#245d7d}
+.final-actions{display:flex;justify-content:center;gap:12px;flex-wrap:wrap;margin-top:22px}
+.footer{text-align:center;padding:24px 0 38px;color:var(--muted);font-size:13px}
+@media(max-width:980px){
+ .hero-grid{grid-template-columns:1fr}.hero-art{min-height:260px}.station-list{grid-template-columns:repeat(2,1fr)}
+ .game-card{grid-template-columns:1fr}.photo-frame,.photo-frame img{min-height:300px;max-height:420px}
+}
+@media(max-width:620px){
+ .wrap{width:min(100% - 22px,1440px)}.topbar{align-items:flex-start}.top-chip{font-size:12px}
+ .hero{padding-top:10px}.hero-copy{padding:12px 2px}.intro-cards{grid-template-columns:1fr}
+ .station-list{grid-template-columns:1fr 1fr}.station-mini{min-height:100px}
+ .task-panel{padding:20px 16px}.photo-panel{padding:12px}.game-card{min-height:0}
+ .route-item{font-size:12px;padding:7px 9px}.question{font-size:18px}.option span{font-size:16px}
+ .result-card{padding:16px}.result-table th,.result-table td{padding:9px;font-size:14px}
+}
+@media print{
+ body{background:white}.topbar,.final-actions,.footer{display:none!important}
+ .wrap{width:100%}.result-card{box-shadow:none;border:0}.result-table{font-size:12px}
+}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header class="topbar">
+    <div class="brand">
+      <div class="brand-mark">🌍</div>
+      <div>SỨ MỆNH CHÂU PHI<small>Giải mã lục địa</small></div>
+    </div>
+    <div class="top-chip">ĐỊA LÍ 7 · GAME KHÁM PHÁ</div>
+  </header>
+
+  <main>
+    <section id="home" class="hero">
+      <div class="hero-grid">
+        <div class="hero-copy">
+          <div class="eyebrow">🧭 THỬ THÁCH DÀNH CHO NHÀ ĐỊA LÍ TRẺ</div>
+          <h1>SỨ MỆNH<br><span>CHÂU PHI</span></h1>
+          <p>Mở manh mối và đoán thực trạng trước khi bức ảnh được bật mí. Sau đó quan sát, phân tích nguyên nhân và đề xuất giải pháp.</p>
+          <label for="teamName" style="font-weight:900;display:block;margin-bottom:7px">Tên đội / nhóm của em</label>
+          <input id="teamName" type="text" maxlength="36" placeholder="Ví dụ: Những nhà thám hiểm xanh" style="width:min(100%,460px);padding:14px 16px;border:2px solid #e3d6c2;border-radius:14px;background:#fff;font-size:18px">
+          <div class="hero-actions">
+            <button class="primary" id="startBtn">BẮT ĐẦU HÀNH TRÌNH →</button>
+            <span class="small-note">5 trạm · 15 nhiệm vụ · Tối đa 500 điểm</span>
+          </div>
+          <div class="intro-cards">
+            <div class="info-card"><strong>🧩 Đoán bí mật</strong><span>Mở manh mối và đoán thực trạng trước.</span></div>
+            <div class="info-card"><strong>👀 Mở hình</strong><span>Quan sát ảnh thật để kiểm chứng dự đoán.</span></div>
+            <div class="info-card"><strong>💡 Giải cứu</strong><span>Phân tích nguyên nhân, đề xuất giải pháp.</span></div>
+          </div>
+        </div>
+        <div class="hero-art" aria-label="Hình minh họa biểu tượng châu Phi">
+          <div class="africa-shape">🌍</div>
+          <div class="art-label">Nhiệm vụ của em: không chỉ nhìn thấy vấn đề, mà còn tìm được con đường thay đổi.</div>
+        </div>
+      </div>
+      <section class="mission-preview">
+        <div class="section-heading">
+          <h2>🗺️ Bản đồ 5 trạm thử thách</h2>
+          <span class="small-note">Mỗi trạm tối đa 100 điểm</span>
+        </div>
+        <div class="station-list">
+          <div class="station-mini"><div class="station-icon">🔒</div><b>01 · Mật mã bí ẩn</b><small>Chưa được bật mí</small></div>
+          <div class="station-mini"><div class="station-icon">🔒</div><b>02 · Mật mã bí ẩn</b><small>Chưa được bật mí</small></div>
+          <div class="station-mini"><div class="station-icon">🔒</div><b>03 · Mật mã bí ẩn</b><small>Chưa được bật mí</small></div>
+          <div class="station-mini"><div class="station-icon">🔒</div><b>04 · Mật mã bí ẩn</b><small>Chưa được bật mí</small></div>
+          <div class="station-mini"><div class="station-icon">🔒</div><b>05 · Mật mã bí ẩn</b><small>Chưa được bật mí</small></div>
+        </div>
+        <p class="small-note" style="margin:14px 0 0">Lưu ý: Ảnh là tư liệu tại những địa điểm cụ thể ở một số quốc gia châu Phi, không đại diện cho toàn bộ lục địa. Hãy quan sát và suy luận dựa trên bằng chứng.</p>
+      </section>
+    </section>
+
+    <section id="game" class="game-shell hidden">
+      <div class="game-head">
+        <h2 id="gameTitle">Trạm 1 / 5</h2>
+        <div class="team-score">
+          <span class="score-pill" id="teamLabel">Đội: Nhà thám hiểm</span>
+          <span class="score-pill">⭐ <span id="liveScore">0</span> điểm</span>
+        </div>
+      </div>
+      <div class="progress-wrap"><div id="progressBar" class="progress-bar"></div></div>
+      <div id="route" class="route"></div>
+
+      <div class="game-card">
+        <aside class="photo-panel">
+          <div class="photo-frame locked" id="photoFrame">
+            <img id="missionImage" src="" alt="">
+            <div class="photo-fallback">Không tải được ảnh tư liệu.<br>Hãy kiểm tra kết nối Internet.</div>
+            <div class="mystery-cover" id="mysteryCover">
+              <div class="mystery-tiles"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
+              <div><div class="mystery-lock">🔐</div><strong>HÌNH ẢNH ĐANG NIÊM PHONG</strong><span>Giải mã manh mối trước. Chốt đáp án xong mới được mở hình!</span></div>
+            </div>
+            <div class="photo-tag" id="photoTag">BÍ MẬT CHƯA MỞ KHÓA</div>
+          </div>
+          <div class="photo-caption" id="photoCaption"></div>
+          <div class="photo-credit" id="photoCredit"></div>
+        </aside>
+        <section class="task-panel">
+          <div class="station-kicker" id="stationKicker">TRẠM 01 · BỮA ĂN ƯỚC MƠ</div>
+          <h2 id="stationTitle">Giải mã thực trạng</h2>
+          <p class="station-desc" id="stationDesc"></p>
+          <div class="step-label">
+            <div class="step-number" id="stepNumber">1</div>
+            <h3 id="stepName">Nhận diện thực trạng</h3>
+          </div>
+          <div id="stageContent"></div>
+          <div id="hintBox" class="hint hidden"></div>
+          <div id="feedback" class="feedback hidden" aria-live="polite"></div>
+          <div class="controls">
+            <div class="control-left">
+              <button class="hint-btn" id="hintBtn">💡 Gợi ý</button>
+            </div>
+            <div>
+              <button class="primary" id="submitBtn">CHỐT ĐÁP ÁN</button>
+              <button class="secondary hidden" id="nextBtn">TIẾP TỤC →</button>
+            </div>
+          </div>
+        </section>
+      </div>
+    </section>
+
+    <section id="results" class="game-shell hidden">
+      <div class="result-card">
+        <div class="result-hero">
+          <div class="result-medal" id="resultMedal">🏅</div>
+          <div class="eyebrow">HOÀN THÀNH SỨ MỆNH</div>
+          <h2 id="resultTitle">Nhà thám hiểm địa lí</h2>
+          <div class="big-score"><span id="finalScore">0</span><span style="font-size:25px;color:#63736b"> / 500</span></div>
+          <p class="result-sub" id="resultRank"></p>
+        </div>
+        <h3>📊 Bảng tổng kết hành trình</h3>
+        <div style="overflow-x:auto">
+          <table class="result-table">
+            <thead><tr><th>Trạm</th><th>Đoán bí mật</th><th>Nguyên nhân</th><th>Giải pháp</th><th>Đề xuất</th><th>Tổng</th></tr></thead>
+            <tbody id="resultRows"></tbody>
+          </table>
+        </div>
+        <h3 style="margin-top:24px">💬 Ý tưởng của các nhà thám hiểm</h3>
+        <div id="proposalList"></div>
+        <div class="ref-box">
+          <h3>📚 Tư liệu tham khảo và ghi nguồn ảnh</h3>
+          <ul>
+            <li><a href="https://www.unicef.org/esa/press-releases/1-3-children-africa-live-severe-child-food-poverty-due-inequity-conflict-and-climate" target="_blank" rel="noopener">UNICEF (2024): Child food poverty in Africa</a> – thông tin về nghèo đói thực phẩm và nguy cơ suy dinh dưỡng ở trẻ em.</li>
+            <li><a href="https://www.unccd.int/unccd-faq" target="_blank" rel="noopener">UNCCD: Desertification FAQ</a> – nguyên nhân suy thoái đất và các biện pháp phục hồi.</li>
+            <li><a href="https://www.unccd.int/resources/unccd-library/great-green-wall" target="_blank" rel="noopener">UNCCD: Great Green Wall</a> – sáng kiến phục hồi cảnh quan ở vùng Sahel.</li>
+          </ul>
+          <p class="small-note">Ảnh: Nyani Quarmyne/Save the Children (Niger, CC BY 2.0); The Taxi Photographer (Cameroon, CC BY-SA 4.0); Adeyinka Ekundayo (Nigeria, CC BY-SA 4.0); Kaizenify (Lagos, Nigeria, public domain); Kwameghana/Bright Kwame Ayisi (Ghana, CC0 1.0). Mỗi ảnh có liên kết nguồn riêng trong màn chơi.</p>
+        </div>
+        <div class="final-actions">
+          <button class="primary" onclick="window.print()">🖨️ IN BẢNG KẾT QUẢ</button>
+          <button class="secondary" id="replayBtn">↻ CHƠI LẠI</button>
+        </div>
+      </div>
+    </section>
+  </main>
+  <footer class="footer">SỨ MỆNH CHÂU PHI · Học qua quan sát – Hiểu bằng tư duy – Hành động vì phát triển bền vững</footer>
+</div>
+
+<script>
+const missions = [
+{
+  name:"Bữa ăn ước mơ", subtitle:"Dinh dưỡng và an ninh lương thực",
+  image:"https://thumb.wikimedia.org/wikipedia/commons/thumb/6/69/Save_the_Children_feeding_program_in_Yekoua.jpg/1280px-Save_the_Children_feeding_program_in_Yekoua.jpg",
+  imageLink:"https://commons.wikimedia.org/wiki/File:Save_the_Children_feeding_program_in_Yekoua.jpg",
+  caption:"Một em nhỏ được hỗ trợ dinh dưỡng tại chương trình của Save the Children ở Yekoua, vùng Zinder, Niger (2012).",
+  credit:"Ảnh: Nyani Quarmyne/Save the Children · CC BY 2.0 · ",
+  issue:"Thiếu lương thực và suy dinh dưỡng ở trẻ em",
+  desc:"Quan sát hoạt động chăm sóc dinh dưỡng trong ảnh. Hãy tìm hiểu vì sao một số cộng đồng ở châu Phi vẫn gặp khó khăn về dinh dưỡng.",
+  hint:"Hãy nghĩ đến bữa ăn không đủ số lượng hoặc không đa dạng chất dinh dưỡng, cũng như khả năng tiếp cận y tế và nước sạch.",
+  clues:["Một số trẻ nhỏ không nhận đủ năng lượng và dưỡng chất cần thiết để phát triển khỏe mạnh.","Nguy cơ tăng khi gia đình nghèo, mùa màng thất bát hoặc cộng đồng chịu ảnh hưởng bởi xung đột và dịch bệnh.","Vấn đề không chỉ là có thức ăn hay không, mà còn là chất lượng bữa ăn, nước sạch và chăm sóc y tế."],
+  identify:[
+    "Thiếu lương thực và suy dinh dưỡng ở trẻ em",
+    "Dân số già tăng nhanh",
+    "Thiếu lao động trong ngành công nghiệp",
+    "Ô nhiễm không khí ở các đô thị lớn"
+  ], correctIssue:0,
+  causes:[
+    {t:"Hạn hán, mất mùa làm giảm sản lượng lương thực ở một số khu vực",ok:true},
+    {t:"Nghèo đói khiến nhiều gia đình khó tiếp cận thực phẩm đa dạng, đủ dinh dưỡng",ok:true},
+    {t:"Xung đột, dịch bệnh và dịch vụ y tế – vệ sinh hạn chế có thể làm tình hình nghiêm trọng hơn",ok:true},
+    {t:"Tất cả các quốc gia châu Phi đều không thể trồng trọt",ok:false}
+  ],
+  solutions:[
+    {t:"Tăng cường chăm sóc, phát hiện sớm và điều trị suy dinh dưỡng cho trẻ",ok:true},
+    {t:"Hỗ trợ nông dân, cải thiện sản xuất, bảo quản và phân phối lương thực",ok:true},
+    {t:"Cải thiện nước sạch, vệ sinh và dịch vụ y tế, giáo dục dinh dưỡng",ok:true},
+    {t:"Chỉ hỗ trợ thực phẩm một lần, không cần giải quyết nguyên nhân lâu dài",ok:false}
+  ],
+  explain:"Suy dinh dưỡng không chỉ do thiếu thức ăn. Nghèo đói, mất mùa, xung đột, bệnh tật, thiếu nước sạch và bữa ăn thiếu đa dạng đều có thể làm tăng nguy cơ. Cần kết hợp hỗ trợ khẩn cấp với cải thiện sinh kế, nông nghiệp, y tế và vệ sinh.",
+  proposalPrompt:"Nhóm em sẽ làm gì để giúp trẻ em có bữa ăn đủ dinh dưỡng và lâu dài hơn?"
+},
+{
+  name:"Dấu chân mùa khô", subtitle:"Hạn hán và thiếu nước",
+  image:"https://thumb.wikimedia.org/wikipedia/commons/thumb/1/12/Dry_riverbed.jpg/1280px-Dry_riverbed.jpg",
+  imageLink:"https://commons.wikimedia.org/wiki/File:Dry_riverbed.jpg",
+  caption:"Lòng sông Mayo Louti ở Cameroon khô cạn do thiếu mưa (2020).",
+  credit:"Ảnh: The Taxi Photographer · CC BY-SA 4.0 · ",
+  issue:"Hạn hán và tình trạng thiếu nước",
+  desc:"Dòng sông trong ảnh gần như cạn nước. Hãy xác định vấn đề và phân tích những tác động của nó đối với đời sống.",
+  hint:"Hãy liên hệ lượng mưa, biến động khí hậu, nguồn nước và cách con người khai thác – quản lí nước.",
+  clues:["Ở một số nơi, người dân phải đi xa hoặc chờ đợi để có nước dùng hằng ngày.","Mưa ít, phân bố thất thường và những đợt khô hạn kéo dài làm nguồn nước suy giảm.","Thiếu công trình trữ nước và cách sử dụng nước chưa hợp lí có thể khiến khó khăn nghiêm trọng hơn."],
+  identify:[
+    "Hạn hán và tình trạng thiếu nước",
+    "Băng tan ở vùng cực",
+    "Ngập lụt thường xuyên do triều cường",
+    "Ô nhiễm tiếng ồn ở thành phố"
+  ], correctIssue:0,
+  causes:[
+    {t:"Một số khu vực có lượng mưa ít hoặc phân bố không đều theo mùa",ok:true},
+    {t:"Các đợt hạn kéo dài và biến động khí hậu làm nguồn nước suy giảm",ok:true},
+    {t:"Thiếu công trình trữ, dẫn và phân phối nước; quản lí nguồn nước chưa hiệu quả",ok:true},
+    {t:"Châu Phi hoàn toàn không có sông và hồ",ok:false}
+  ],
+  solutions:[
+    {t:"Thu gom nước mưa, xây dựng hệ thống trữ và cấp nước phù hợp",ok:true},
+    {t:"Áp dụng tưới tiết kiệm, sử dụng nước hợp lí trong nông nghiệp",ok:true},
+    {t:"Bảo vệ lưu vực, nguồn nước và phối hợp quản lí tài nguyên nước",ok:true},
+    {t:"Khai thác nước ngầm không giới hạn để đáp ứng nhu cầu trước mắt",ok:false}
+  ],
+  explain:"Tình trạng thiếu nước chịu tác động của khí hậu khô hạn, mưa thất thường và các đợt hạn kéo dài; mức độ khó khăn còn phụ thuộc vào cơ sở hạ tầng và cách quản lí nước. Châu Phi vẫn có nhiều sông, hồ lớn, nhưng nguồn nước phân bố không đều.",
+  proposalPrompt:"Nếu là người quản lí địa phương, nhóm em sẽ ưu tiên giải pháp nào để người dân có nước sạch?"
+},
+{
+  name:"Đất đang kêu cứu", subtitle:"Xói mòn và thoái hóa đất",
+  image:"https://upload.wikimedia.org/wikipedia/commons/thumb/a/a0/Soil_erosion_in_Unilorin.jpg/960px-Soil_erosion_in_Unilorin.jpg",
+  imageLink:"https://commons.wikimedia.org/wiki/File:Soil_erosion_in_Unilorin.jpg",
+  caption:"Rãnh xói mòn hình thành trên bề mặt đất không được bảo vệ tại Nigeria (2026).",
+  credit:"Ảnh: Adeyinka Ekundayo · CC BY-SA 4.0 · ",
+  issue:"Xói mòn và thoái hóa đất",
+  desc:"Quan sát rãnh sâu bị nước mưa xói tạo thành. Điều gì có thể xảy ra với đất canh tác nếu hiện tượng này tiếp diễn?",
+  hint:"Hãy chú ý lớp đất mặt, thảm thực vật che phủ và tác động của mưa lớn hoặc hoạt động sản xuất.",
+  clues:["Lớp đất màu mỡ trên bề mặt bị cuốn trôi, có thể để lại những rãnh sâu.","Thảm thực vật bị mất đi do phá rừng, chăn thả quá mức hoặc canh tác chưa phù hợp.","Hiện tượng này làm giảm chất lượng đất, ảnh hưởng đến sản xuất nông nghiệp và sinh kế."],
+  identify:[
+    "Xói mòn và thoái hóa đất",
+    "Băng hà mở rộng",
+    "Đất được bồi tụ màu mỡ hơn",
+    "Sạt lở bờ biển do sóng thần"
+  ], correctIssue:0,
+  causes:[
+    {t:"Phá rừng, đốt thực bì làm giảm lớp phủ bảo vệ đất",ok:true},
+    {t:"Chăn thả quá mức và canh tác thiếu bền vững",ok:true},
+    {t:"Mưa lớn, hạn hán và biến động khí hậu làm quá trình xói mòn thêm nghiêm trọng",ok:true},
+    {t:"Đất luôn tự phục hồi ngay sau mỗi mùa mưa",ok:false}
+  ],
+  solutions:[
+    {t:"Trồng và bảo vệ rừng, kết hợp nông – lâm nghiệp",ok:true},
+    {t:"Canh tác theo đường đồng mức, che phủ đất và chống rửa trôi",ok:true},
+    {t:"Quản lí chăn thả, phục hồi thảm thực vật và sử dụng đất hợp lí",ok:true},
+    {t:"Đốt bỏ toàn bộ thảm thực vật để mở rộng đất trống",ok:false}
+  ],
+  explain:"Xói mòn làm mất lớp đất mặt giàu dinh dưỡng, giảm năng suất và có thể gây bồi lắng sông suối. UNCCD cho biết suy thoái đất có liên quan đến hạn hán, phá rừng, chăn thả quá mức, canh tác quá độ và tưới tiêu không phù hợp. Phục hồi đất cần kết hợp biện pháp sinh thái và sinh kế bền vững.",
+  proposalPrompt:"Nhóm em hãy đề xuất một cách bảo vệ đất mà người dân có thể thực hiện ngay tại địa phương."
+},
+{
+  name:"Thành phố đông đúc", subtitle:"Đô thị hóa và hạ tầng",
+  image:"https://upload.wikimedia.org/wikipedia/commons/a/a6/Makoko%2C_a_slum_in_Lagos.jpg",
+  imageLink:"https://commons.wikimedia.org/wiki/File:Makoko,_a_slum_in_Lagos.jpg",
+  caption:"Một góc khu dân cư Makoko tại Lagos, Nigeria (2016). Đây là một cộng đồng đô thị cụ thể, không đại diện cho toàn bộ Lagos.",
+  credit:"Ảnh: Kaizenify · Tác phẩm thuộc phạm vi công cộng · ",
+  issue:"Nhà ở và hạ tầng đô thị chưa đáp ứng nhu cầu",
+  desc:"Quan sát mật độ nhà ở trong ảnh. Hãy suy nghĩ về những khó khăn có thể xuất hiện khi đô thị phát triển nhanh hơn khả năng cung cấp hạ tầng.",
+  hint:"Hãy liên hệ gia tăng dân số đô thị, di cư, nhà ở giá phù hợp và khả năng cung cấp nước sạch – vệ sinh – giao thông.",
+  clues:["Ngày càng nhiều người tìm đến các thành phố để học tập, sinh sống và tìm việc làm.","Khi dân số đô thị tăng nhanh, nhà ở, nước sạch, vệ sinh và giao thông có thể không theo kịp.","Ở một số khu dân cư, nhiều gia đình sống trong điều kiện hạ tầng còn thiếu thốn."],
+  identify:[
+    "Nhà ở và hạ tầng đô thị chưa đáp ứng nhu cầu",
+    "Thiếu đất trồng lúa ở vùng núi cao",
+    "Dân số nông thôn giảm về 0",
+    "Băng tuyết bao phủ khu dân cư"
+  ], correctIssue:0,
+  causes:[
+    {t:"Đô thị tăng dân số nhanh, một bộ phận dân cư di cư từ nông thôn ra thành phố",ok:true},
+    {t:"Thiếu nhà ở phù hợp với khả năng chi trả và hạ tầng phát triển chưa đồng bộ",ok:true},
+    {t:"Chênh lệch thu nhập và khả năng tiếp cận dịch vụ giữa các nhóm dân cư",ok:true},
+    {t:"Mọi thành phố ở châu Phi đều có điều kiện sống giống hệt nhau",ok:false}
+  ],
+  solutions:[
+    {t:"Quy hoạch đô thị gắn với nhà ở phù hợp và không gian công cộng",ok:true},
+    {t:"Mở rộng hệ thống cấp nước, thoát nước, vệ sinh và giao thông",ok:true},
+    {t:"Tạo việc làm, đào tạo nghề và tăng sự tham gia của cộng đồng",ok:true},
+    {t:"Di dời người dân mà không có phương án tái định cư hay sinh kế",ok:false}
+  ],
+  explain:"Đô thị hóa nhanh có thể làm tăng nhu cầu nhà ở, nước sạch, vệ sinh, giao thông và việc làm. Vấn đề không chỉ là mật độ dân cư mà còn là quy hoạch, đầu tư hạ tầng, bất bình đẳng và khả năng tiếp cận dịch vụ. Các đô thị châu Phi rất đa dạng về quy mô và điều kiện sống.",
+  proposalPrompt:"Nếu được cải thiện một điều đầu tiên ở khu dân cư này, nhóm em sẽ chọn điều gì? Vì sao?"
+},
+{
+  name:"Lớp học tương lai", subtitle:"Điều kiện tiếp cận giáo dục",
+  image:"https://thumb.wikimedia.org/wikipedia/commons/thumb/f/fe/A_class_being_held_under_a_tree_01.jpg/1280px-A_class_being_held_under_a_tree_01.jpg",
+  imageLink:"https://commons.wikimedia.org/wiki/File:A_class_being_held_under_a_tree_01.jpg",
+  caption:"Một lớp học tại Amanya, vùng Oti, Ghana (2024). Ảnh tư liệu về điều kiện học tập tại một địa điểm cụ thể.",
+  credit:"Ảnh: Kwameghana (Bright Kwame Ayisi) · CC0 1.0 · ",
+  issue:"Điều kiện học tập còn thiếu thốn ở một số khu vực",
+  desc:"Hãy quan sát không gian học tập trong ảnh. Những điều kiện nào có thể ảnh hưởng đến việc dạy và học?",
+  hint:"Hãy nghĩ về phòng học an toàn, bàn ghế, tài liệu, giáo viên, khoảng cách đến trường và hoàn cảnh gia đình.",
+  clues:["Không phải trẻ em ở mọi nơi đều có phòng học kiên cố và đủ thiết bị học tập.","Khoảng cách đến trường, thiếu giáo viên và hoàn cảnh kinh tế có thể cản trở việc học.","Ở một số cộng đồng, lớp học phải tổ chức trong điều kiện còn nhiều hạn chế."],
+  identify:[
+    "Điều kiện học tập còn thiếu thốn ở một số khu vực",
+    "Thiếu nguồn lợi thủy sản",
+    "Dư thừa trường học ở mọi vùng",
+    "Ô nhiễm đất do khai thác khoáng sản"
+  ], correctIssue:0,
+  causes:[
+    {t:"Một số vùng còn thiếu phòng học, bàn ghế và thiết bị dạy học",ok:true},
+    {t:"Thiếu giáo viên được đào tạo hoặc trường học ở quá xa nơi ở",ok:true},
+    {t:"Nghèo đói khiến một số gia đình khó trang trải chi phí học tập",ok:true},
+    {t:"Học sinh ở châu Phi đều không muốn đến trường",ok:false}
+  ],
+  solutions:[
+    {t:"Đầu tư trường lớp an toàn, bàn ghế, nước sạch và nhà vệ sinh",ok:true},
+    {t:"Đào tạo, tuyển dụng và hỗ trợ giáo viên ở vùng khó khăn",ok:true},
+    {t:"Học bổng, bữa ăn học đường và hỗ trợ đi lại cho học sinh",ok:true},
+    {t:"Cắt giảm đầu tư giáo dục ở các vùng nông thôn",ok:false}
+  ],
+  explain:"Ảnh cho thấy một hình thức tổ chức lớp học tại một địa điểm cụ thể ở Ghana. Một số cộng đồng còn gặp khó khăn về cơ sở vật chất, giáo viên và khoảng cách đến trường. Cải thiện giáo dục cần phối hợp giữa chính quyền, nhà trường, gia đình và cộng đồng.",
+  proposalPrompt:"Nhóm em hãy đề xuất một giải pháp thiết thực để nhiều trẻ em có cơ hội đến trường và học tập tốt hơn."
+}
+];
+
+let missionIndex=0, stage=0, totalScore=0, teamName="Nhà thám hiểm", clueCount=0;
+let results=[], submitted=false, hintShown=false;
+const stageNames=["Đoán bí mật hình ảnh","Truy tìm nguyên nhân","Kiến tạo giải pháp"];
+const $=id=>document.getElementById(id);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+function startGame(){
+  teamName=$("teamName").value.trim()||"Nhà thám hiểm";
+  $("teamLabel").textContent="Đội: "+teamName;
+  $("home").classList.add("hidden");$("results").classList.add("hidden");$("game").classList.remove("hidden");
+  missionIndex=0;stage=0;totalScore=0;results=missions.map(()=>({identify:0,causes:0,solutions:0,proposal:0,text:""}));
+  renderMission();
+}
+function renderRoute(){
+  $("route").innerHTML=missions.map((m,i)=>`<span class="route-item ${i===missionIndex?"active":i<missionIndex?"done":""}">${i<missionIndex?"✓ ĐÃ GIẢI MÃ":"🔒 TRẠM "+String(i+1).padStart(2,"0")}</span>`).join("");
+}
+function renderMission(){
+  const m=missions[missionIndex];
+  clueCount=0;
+  $("gameTitle").textContent=`Trạm ${missionIndex+1} / 5`;
+  $("stationKicker").textContent=`TRẠM ${String(missionIndex+1).padStart(2,"0")} · MẬT MÃ HÌNH ẢNH`;
+  $("stationTitle").textContent="Hình ảnh đang được niêm phong";
+  $("stationDesc").textContent="Chưa được xem ảnh! Hãy mở từng manh mối, suy luận và chọn đáp án. Khi đội chốt đáp án, bức ảnh thực tế mới được mở khóa.";
+  $("missionImage").src=m.image;$("missionImage").alt="Ảnh bí mật đang được niêm phong";
+  $("photoFrame").classList.remove("img-error","reveal");
+  $("photoFrame").classList.add("locked");
+  $("mysteryCover").classList.remove("hidden");
+  $("photoTag").textContent="BÍ MẬT CHƯA MỞ KHÓA";
+  $("missionImage").onerror=()=> $("photoFrame").classList.add("img-error");
+  $("photoCaption").textContent="Ảnh tư liệu sẽ xuất hiện sau khi đội chơi chốt đáp án.";
+  $("photoCredit").style.display="none";
+  renderRoute();renderStage();
+}
+function revealPhoto(){
+  const m=missions[missionIndex];
+  $("photoFrame").classList.remove("locked");
+  $("photoFrame").classList.add("reveal");
+  $("missionImage").alt=m.caption;
+  $("stationKicker").textContent=`TRẠM ${String(missionIndex+1).padStart(2,"0")} · ${m.name.toUpperCase()}`;
+  $("stationTitle").textContent=m.subtitle;
+  $("stationDesc").textContent=m.desc;
+  $("mysteryCover").classList.add("hidden");
+  $("photoTag").textContent="ẢNH TƯ LIỆU ĐÃ MỞ KHÓA";
+  $("photoCaption").textContent=m.caption;
+  $("photoCredit").innerHTML=esc(m.credit)+`<a href="${m.imageLink}" target="_blank" rel="noopener">Xem ảnh và giấy phép</a>`;
+  $("photoCredit").style.display="block";
+}
+function renderStage(){
+  submitted=false;hintShown=false;
+  $("hintBox").classList.add("hidden");$("feedback").classList.add("hidden");$("feedback").innerHTML="";
+  $("submitBtn").classList.remove("hidden");$("nextBtn").classList.add("hidden");$("hintBtn").disabled=false;
+  $("stepNumber").textContent=stage+1;$("stepName").textContent=stageNames[stage];
+  const m=missions[missionIndex];
+  $("progressBar").style.width=(((missionIndex*3+stage)/15)*100)+"%";
+  if(stage>0){
+    $("stationKicker").textContent=`TRẠM ${String(missionIndex+1).padStart(2,"0")} · ${m.name.toUpperCase()}`;
+    $("stationTitle").textContent=m.subtitle;
+    $("stationDesc").textContent=m.desc;
+  }
+  let html="";
+  if(stage===0){
+    html=`<div class="clue-board">
+      <div class="clue-top"><strong>🧩 3 MANH MỐI – 1 BÍ MẬT</strong><span class="clue-score">1 manh mối: 30đ · 2: 20đ · 3: 10đ</span></div>
+      <div class="clue-cards" id="clueCards"><div class="clue-card">🔒 Manh mối 1 – Chưa mở</div><div class="clue-card">🔒 Manh mối 2 – Chưa mở</div><div class="clue-card">🔒 Manh mối 3 – Chưa mở</div></div>
+      <div class="clue-actions"><button class="clue-open-btn" id="revealClueBtn">🔍 MỞ MANH MỐI 1</button><span class="clue-count" id="clueCountLabel">Đã mở 0/3 manh mối</span></div>
+    </div>
+    <p class="question">Từ những manh mối vừa mở, đội em đoán thực trạng nào đang được nhắc đến?</p>
+    <div class="options">${m.identify.map((x,i)=>`<label class="option" data-index="${i}"><input type="radio" name="answer" value="${i}"><span>${esc(x)}</span></label>`).join("")}</div>`;
+  }else if(stage===1){
+    html=`<p class="question">Những nguyên nhân nào có thể dẫn đến thực trạng này? <span style="color:#63736b;font-size:14px">(Có thể chọn nhiều đáp án)</span></p><div class="options">${m.causes.map((x,i)=>`<label class="option" data-index="${i}"><input type="checkbox" name="answer" value="${i}"><span>${esc(x.t)}</span></label>`).join("")}</div>`;
+  }else{
+    html=`<p class="question">Nhóm em sẽ lựa chọn những giải pháp nào? <span style="color:#63736b;font-size:14px">(Có thể chọn nhiều đáp án)</span></p><div class="options">${m.solutions.map((x,i)=>`<label class="option" data-index="${i}"><input type="checkbox" name="answer" value="${i}"><span>${esc(x.t)}</span></label>`).join("")}</div>
+    <div class="proposal-box"><label for="proposalText">✍️ Đề xuất riêng của nhóm em</label><textarea id="proposalText" placeholder="${esc(m.proposalPrompt)}"></textarea><small>Hãy viết ít nhất 1–2 câu: giải pháp là gì, ai thực hiện và giải quyết nguyên nhân nào?</small></div>`;
+  }
+  $("stageContent").innerHTML=html;
+  if(stage===0){
+    $("revealClueBtn").addEventListener("click",revealClue);
+  }
+  $("submitBtn").textContent=stage===2?"NỘP GIẢI PHÁP":stage===0?"ĐOÁN & MỞ HÌNH ẢNH":"CHỐT ĐÁP ÁN";
+  $("hintBtn").textContent="💡 Gợi ý";
+  $("hintBtn").classList.toggle("hidden",stage===0);
+  $("liveScore").textContent=totalScore;
+}
+function revealClue(){
+  if(stage!==0||submitted||clueCount>=3)return;
+  const m=missions[missionIndex];
+  clueCount++;
+  const cards=$("clueCards");
+  const card=cards.children[clueCount-1];
+  card.className="clue-card open";
+  card.textContent=`🔓 MANH MỐI ${clueCount}: ${m.clues[clueCount-1]}`;
+  $("clueCountLabel").textContent=`Đã mở ${clueCount}/3 manh mối`;
+  if(clueCount<3){$("revealClueBtn").textContent=`🔍 MỞ MANH MỐI ${clueCount+1}`;}
+  else{$("revealClueBtn").textContent="ĐÃ MỞ HẾT MANH MỐI";$("revealClueBtn").disabled=true;}
+}
+function showHint(){
+  if(stage===0){
+    if(clueCount<3)revealClue();
+    return;
+  }
+  const m=missions[missionIndex];
+  $("hintBox").textContent="GỢI Ý: "+m.hint;
+  $("hintBox").classList.remove("hidden");
+  hintShown=true;
+}
+function scoreMulti(selected, options, max){
+  const correct=options.map((o,i)=>o.ok?i:null).filter(x=>x!==null);
+  const got=selected.filter(i=>correct.includes(i)).length;
+  const wrong=selected.filter(i=>!correct.includes(i)).length;
+  return Math.max(0,Math.round(max*got/correct.length)-wrong*6);
+}
+function lockOptions(selected, options, correctIndices){
+  document.querySelectorAll(".option").forEach((el)=>{
+    const i=Number(el.dataset.index);
+    el.classList.add("locked");
+    if(correctIndices.includes(i))el.classList.add("correct");
+    else if(selected.includes(i))el.classList.add("wrong");
+    const input=el.querySelector("input");if(input)input.disabled=true;
+  });
+}
+function submitAnswer(){
+  if(submitted)return;
+  const m=missions[missionIndex];
+  const selected=[...document.querySelectorAll('input[name="answer"]:checked')].map(x=>Number(x.value));
+  if(stage===0&&clueCount===0){alert("Đội em hãy mở ít nhất một manh mối trước khi đoán nhé!");return;}
+  if(!selected.length){alert(stage===0?"Em hãy chọn một đáp án trước khi mở hình nhé!":"Em hãy chọn ít nhất một phương án trước khi nộp nhé!");return;}
+  let earned=0,correctIndices=[],feedbackTitle="",feedbackText="",tone="good";
+  if(stage===0){
+    const ok=selected[0]===m.correctIssue;
+    earned=ok?(clueCount===1?30:clueCount===2?20:10):0;
+    results[missionIndex].identify=earned;correctIndices=[m.correctIssue];
+    feedbackTitle=ok?`Giải mã chính xác! +${earned} điểm`:"Chưa đúng – đáp án đã được bật mí";
+    feedbackText="Thực trạng phù hợp nhất là: "+m.issue+". Bây giờ hãy quan sát ảnh tư liệu, tìm chi tiết chứng minh cho dự đoán của đội mình.";
+    tone=ok?"good":"mixed";
+    revealPhoto();
+  }else if(stage===1){
+    earned=scoreMulti(selected,m.causes,30);results[missionIndex].causes=earned;
+    correctIndices=m.causes.map((o,i)=>o.ok?i:null).filter(x=>x!==null);
+    const all=correctIndices.every(i=>selected.includes(i))&&selected.every(i=>correctIndices.includes(i));
+    feedbackTitle=all?"Phân tích rất tốt!":"Đã hoàn thành phân tích nguyên nhân";
+    feedbackText="Các nguyên nhân phù hợp gồm: "+correctIndices.map(i=>m.causes[i].t).join("; ")+".";
+    tone=earned>=24?"good":earned>0?"mixed":"bad";
+  }else{
+    earned=scoreMulti(selected,m.solutions,30);results[missionIndex].solutions=earned;
+    correctIndices=m.solutions.map((o,i)=>o.ok?i:null).filter(x=>x!==null);
+    results[missionIndex].text=$("proposalText").value.trim();
+    const all=correctIndices.every(i=>selected.includes(i))&&selected.every(i=>correctIndices.includes(i));
+    feedbackTitle=all?"Lựa chọn giải pháp rất tốt!":"Nhóm đã đưa ra lựa chọn giải pháp";
+    feedbackText="Các giải pháp phù hợp gồm: "+correctIndices.map(i=>m.solutions[i].t).join("; ")+". "+m.explain;
+    tone=earned>=24?"good":earned>0?"mixed":"bad";
+  }
+  totalScore+=earned;submitted=true;
+  lockOptions(selected,stage===0?m.identify.map((t,i)=>({t,ok:i===m.correctIssue})):stage===1?m.causes:m.solutions,correctIndices);
+  $("liveScore").textContent=totalScore;
+  $("feedback").className="feedback "+tone;
+  $("feedback").innerHTML=`<strong>${esc(feedbackTitle)} · +${earned} điểm</strong><div class="explain">${esc(feedbackText)}</div>`;
+  $("submitBtn").classList.add("hidden");$("hintBtn").disabled=true;
+  if(stage===2){
+    $("feedback").innerHTML+=`<div class="teacher-panel"><b>👩‍🏫 Phần chấm đề xuất riêng: tối đa 10 điểm</b><p>Giáo viên đọc câu trả lời của nhóm. Có thể cộng 10 điểm nếu đề xuất cụ thể, khả thi và giải quyết đúng nguyên nhân; hoặc bỏ qua nếu cần thảo luận thêm.</p><button class="teacher-btn" id="awardBtn">+10 điểm đề xuất</button><button class="teacher-btn" id="skipAwardBtn">Không cộng điểm</button><div id="teacherMark" style="font-weight:800;color:#5d4a25;margin-top:6px"></div></div>`;
+    $("awardBtn").onclick=()=>awardProposal();
+    $("skipAwardBtn").onclick=()=>skipProposal();
+    $("nextBtn").textContent=missionIndex===missions.length-1?"XEM KẾT QUẢ →":"HOÀN THÀNH TRẠM →";
+  }else{
+    $("nextBtn").textContent="SANG NHIỆM VỤ TIẾP →";
+  }
+  $("nextBtn").classList.remove("hidden");
+}
+function awardProposal(){
+  if(results[missionIndex].proposal>0)return;
+  results[missionIndex].proposal=10;totalScore+=10;$("liveScore").textContent=totalScore;
+  $("teacherMark").textContent="Đã cộng 10 điểm cho đề xuất của nhóm.";
+  $("awardBtn").disabled=true;$("skipAwardBtn").disabled=true;
+}
+function skipProposal(){
+  $("teacherMark").textContent="Giáo viên chọn không cộng điểm đề xuất ở trạm này.";
+  $("awardBtn").disabled=true;$("skipAwardBtn").disabled=true;
+}
+function nextStep(){
+  if(!submitted)return;
+  if(stage<2){stage++;renderStage();return;}
+  if(missionIndex<missions.length-1){missionIndex++;stage=0;renderMission();return;}
+  showResults();
+}
+function showResults(){
+  $("game").classList.add("hidden");$("results").classList.remove("hidden");
+  $("progressBar").style.width="100%";
+  $("finalScore").textContent=totalScore;
+  $("resultTitle").textContent=teamName;
+  let rank=totalScore>=450?"NHÀ THÁM HIỂM XUẤT SẮC":totalScore>=350?"CHUYÊN GIA GIẢI MÃ":totalScore>=250?"NHÀ ĐỊA LÍ TIỀM NĂNG":"ĐỘI KHÁM PHÁ ĐANG TIẾN BỘ";
+  $("resultRank").textContent=rank+" · Cảm ơn nhóm đã cùng tìm giải pháp cho một tương lai bền vững.";
+  $("resultMedal").textContent=totalScore>=450?"🏆":totalScore>=350?"🥇":totalScore>=250?"🥈":"🌱";
+  $("resultRows").innerHTML=missions.map((m,i)=>{
+    const r=results[i],sum=r.identify+r.causes+r.solutions+r.proposal;
+    return `<tr><td><b>${i+1}. ${esc(m.name)}</b></td><td>${r.identify}/30</td><td>${r.causes}/30</td><td>${r.solutions}/30</td><td>${r.proposal}/10</td><td><b>${sum}/100</b></td></tr>`;
+  }).join("");
+  $("proposalList").innerHTML=missions.map((m,i)=>`<div class="proposal-result"><h4>${i+1}. ${esc(m.name)}</h4><p>${results[i].text?esc(results[i].text):"<em>Nhóm chưa ghi đề xuất ở trạm này.</em>"}</p></div>`).join("");
+}
+$("startBtn").addEventListener("click",startGame);
+$("submitBtn").addEventListener("click",submitAnswer);
+$("hintBtn").addEventListener("click",showHint);
+$("nextBtn").addEventListener("click",nextStep);
+$("replayBtn").addEventListener("click",()=>{
+  $("results").classList.add("hidden");$("home").classList.remove("hidden");
+  $("teamName").value=teamName;
+});
+</script>
+</body>
+</html>
