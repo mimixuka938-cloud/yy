@@ -61,4 +61,5 @@ jobs:
           }
           check_url "https://mimixuka938-cloud.github.io/yy/" "HỌC LIỆU TƯƠNG TÁC"
           check_url "https://mimixuka938-cloud.github.io/yy/chau-phi.html" "SỨ MỆNH CHÂU PHI"
+          check_url "https://mimixuka938-cloud.github.io/yy/game-bi-an-chau-phi-2026/" "Sứ mệnh Châu Phi"
           check_url "https://mimixuka938-cloud.github.io/yy/mat-ma-hinh-anh-chau-phi/" "SỨ MỆNH CHÂU PHI"
