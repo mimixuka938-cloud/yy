@@ -1,4 +1,5 @@
-name: Publish interactive learning studio
+name: Publish clue-based Africa geography game
+# Version marker: clue-only gameplay, no multiple-choice quiz
 on:
   push:
     branches: [main]
