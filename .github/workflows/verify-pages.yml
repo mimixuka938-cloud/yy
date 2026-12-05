@@ -1,0 +1,39 @@
+name: Verify Hào Khí Cờ Lau published routes
+on:
+  deployment_status:
+jobs:
+  verify:
+    if: github.event.deployment_status.state == 'success' && github.event.deployment.environment == 'github-pages'
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check the live game page and its data file
+        shell: bash
+        run: |
+          set -euo pipefail
+          check_url() {
+            local url="$1"
+            local marker="$2"
+            local body="$RUNNER_TEMP/page-check"
+            local code=""
+            for attempt in {1..12}; do
+              code=$(curl -L -sS --max-time 20 -o "$body" -w '%{http_code}' "$url" || true)
+              echo "HTTP $code :: $url (attempt $attempt)"
+              if [ "$code" = "200" ]; then
+                if grep -Fq "$marker" "$body"; then
+                  echo "Verified marker: $marker"
+                  return 0
+                fi
+                echo "HTTP 200 but marker missing: $marker"
+                head -c 300 "$body" || true
+                return 1
+              fi
+              sleep 5
+            done
+            echo "URL did not become available: $url"
+            head -c 300 "$body" || true
+            return 1
+          }
+          check_url "https://mimixuka938-cloud.github.io/yy/hao-khi-co-lau/?verify=20261205" "HÀO KHÍ CỜ LAU"
+          check_url "https://mimixuka938-cloud.github.io/yy/hao-khi-co-lau.html?verify=20261205" "HÀO KHÍ CỜ LAU"
+          check_url "https://mimixuka938-cloud.github.io/yy/xe-man-bi-an-lich-su/game-v2.payload.txt?verify=20261205" "H4sIA"
+          check_url "https://mimixuka938-cloud.github.io/yy/404.html?verify=20261205" "ĐƯỜNG DẪN CŨ KHÔNG CÒN HỢP LỆ"
