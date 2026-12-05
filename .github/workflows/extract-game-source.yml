@@ -1,0 +1,34 @@
+name: Extract Hào Khí Cờ Lau source for editing
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'docs/xe-man-bi-an-lich-su/game-v2.payload.txt'
+      - '.github/workflows/extract-game-source.yml'
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  extract:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Decode compressed game HTML
+        shell: bash
+        run: |
+          set -euo pipefail
+          base64 -d docs/xe-man-bi-an-lich-su/game-v2.payload.txt | gzip -dc > docs/xe-man-bi-an-lich-su/game-source.html
+          test -s docs/xe-man-bi-an-lich-su/game-source.html
+          grep -q 'id="welcome"' docs/xe-man-bi-an-lich-su/game-source.html
+          wc -c docs/xe-man-bi-an-lich-su/game-source.html
+      - name: Commit editable source
+        shell: bash
+        run: |
+          set -euo pipefail
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add docs/xe-man-bi-an-lich-su/game-source.html
+          if ! git diff --cached --quiet; then
+            git commit -m "Extract Hào Khí Cờ Lau source for full revision [skip ci]"
+            git push origin HEAD:main
+          fi
