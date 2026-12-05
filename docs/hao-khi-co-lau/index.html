@@ -18,7 +18,7 @@ async function boot(){
  status.textContent='Đang tải dữ liệu trò chơi…';error.textContent='';retry.style.display='none';spin.style.display='block';
  try{
   if(!('DecompressionStream' in window))throw new Error('Hãy mở bằng Chrome hoặc Edge phiên bản mới.');
-  const response=await fetch('/yy/xe-man-bi-an-lich-su/game-v2.payload.txt?v=20261205-3',{cache:'no-store'});
+  const response=await fetch('/yy/xe-man-bi-an-lich-su/game-v2.payload.txt?v=20261205-4',{cache:'no-store'});
   if(!response.ok)throw new Error('Không tải được dữ liệu trò chơi (HTTP '+response.status+').');
   const encoded=(await response.text()).replace(/\s/g,'');
   if(!encoded.startsWith('H4sI'))throw new Error('Dữ liệu trò chơi không đúng định dạng.');
