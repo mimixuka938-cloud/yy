@@ -1,0 +1,45 @@
+name: Pack Hào Khí Cờ Lau game payload
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'docs/xe-man-bi-an-lich-su/game-source.html'
+      - '.github/workflows/pack-game.yml'
+  workflow_dispatch:
+permissions:
+  contents: write
+concurrency:
+  group: pack-hao-khi-co-lau
+  cancel-in-progress: false
+jobs:
+  pack:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Compress and verify game source
+        shell: bash
+        run: |
+          set -euo pipefail
+          SRC="docs/xe-man-bi-an-lich-su/game-source.html"
+          OUT="docs/xe-man-bi-an-lich-su/game-v2.payload.txt"
+          test -s "$SRC"
+          grep -Fq 'Thanh_co_loa2.jpg' "$SRC"
+          grep -Fq 'Le_roi_Dinh_Tien_Hoang' "$SRC"
+          grep -Fq 'Hoa_Lu_landscape.jpg' "$SRC"
+          grep -Fq 'BÀI 9. ĐẤT NƯỚC BUỔI ĐẦU ĐỘC LẬP (939–967)' "$SRC"
+          gzip -n -9 -c "$SRC" | base64 -w0 > "$OUT"
+          base64 -d "$OUT" | gzip -dc > "$RUNNER_TEMP/game-roundtrip.html"
+          cmp -s "$SRC" "$RUNNER_TEMP/game-roundtrip.html"
+          grep -Fq 'MẢNH GHÉP 03 · SUY LUẬN' "$RUNNER_TEMP/game-roundtrip.html"
+          echo "Packed and verified $(wc -c < "$SRC") bytes of game HTML"
+      - name: Publish compressed game payload
+        shell: bash
+        run: |
+          set -euo pipefail
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add docs/xe-man-bi-an-lich-su/game-v2.payload.txt
+          if ! git diff --cached --quiet; then
+            git commit -m "Publish revised Hào Khí Cờ Lau game payload [skip ci]"
+            git push origin HEAD:main
+          fi
