@@ -31,7 +31,18 @@ jobs:
           base64 -d "$OUT" | gzip -dc > "$RUNNER_TEMP/game-roundtrip.html"
           cmp -s "$SRC" "$RUNNER_TEMP/game-roundtrip.html"
           grep -Fq 'MẢNH GHÉP 03 · SUY LUẬN' "$RUNNER_TEMP/game-roundtrip.html"
-          echo "Packed and verified $(wc -c < "$SRC") bytes of game HTML"
+          test "$(grep -o "challenge:'MẢNH GHÉP" "$SRC" | wc -l)" -eq 3
+          ! grep -Fq 'Sau khi lên ngôi, Ngô Quyền chọn nơi nào làm kinh đô?' "$SRC"
+          python3 - "$SRC" "$RUNNER_TEMP/game.js" <<'PY'
+          import re,sys
+          html=open(sys.argv[1],encoding='utf-8').read()
+          scripts=re.findall(r'<script>(.*?)</script>',html,re.S)
+          if not scripts:
+              raise SystemExit("No game script found")
+          open(sys.argv[2],"w",encoding="utf-8").write("\n".join(scripts))
+          PY
+          node --check "$RUNNER_TEMP/game.js"
+          echo "Packed, round-trip verified, and syntax-checked $(wc -c < "$SRC") bytes of game HTML"
       - name: Publish compressed game payload
         shell: bash
         run: |
