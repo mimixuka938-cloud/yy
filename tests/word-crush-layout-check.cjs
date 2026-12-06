@@ -185,8 +185,8 @@ async function inspectHomeCards(browser, viewport, expectedColumns) {
     const heights = metrics.cards.map(x=>x.card.height);
     if (Math.max(...heights)-Math.min(...heights) > 1.5) fail('mode cards do not have equal heights');
 
-    const ctaTops = metrics.cards.map(x=>x.cta.top);
-    if (Math.max(...ctaTops)-Math.min(...ctaTops) > 2.5) fail('VÀO CHƠI links are not aligned');
+    const ctaBottomGaps = metrics.cards.map(x=>x.card.bottom-x.cta.bottom);
+    if (Math.max(...ctaBottomGaps)-Math.min(...ctaBottomGaps) > 2.5) fail('VÀO CHƠI links are not aligned to the card bottoms');
 
     const artHeights = metrics.cards.map(x=>x.art.height);
     if (Math.max(...artHeights)-Math.min(...artHeights) > 1.5) fail('illustration areas do not have equal heights');
