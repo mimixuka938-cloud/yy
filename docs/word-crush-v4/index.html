@@ -2089,6 +2089,7 @@ const hud=game.querySelector('.hud');const title=get('modeTitle');
 const logo=makeImage(assets.logo,'food-logo');logo.alt='WORD CRUSH';logo.removeAttribute('aria-hidden');hud.insertBefore(logo,title);
 game.style.setProperty('--food-ribbon','url("'+assets.ribbon+'")');
 const originalNova=game.querySelector('.tools .toolart');if(originalNova)originalNova.src=assets.nova;
+const homeNova=document.querySelector('.hero-art .nova');if(homeNova){homeNova.src=assets.nova;homeNova.alt='Nova, đầu bếp đồng hành';}
 for(const [id,src] of [['hintBtn',assets.hint],['shuffleBtn',assets.shuffle],['skipBtn',assets.skip]]){const b=get(id);if(b)b.prepend(makeImage(src));}
 const footer=document.createElement('span');footer.className='food-footer';footer.setAttribute('aria-hidden','true');for(const i of [12,0,6])footer.append(makeImage(assets.foods[i].src));get('answerbar').prepend(footer);
 // The original downloadable V4 has sound/fullscreen in its global header.
