@@ -9,9 +9,9 @@ fs.mkdirSync(OUT, { recursive: true });
 
 const errors = [];
 function listen(page, label) {
-  page.on('pageerror', e => errors.push(label + ' pageerror: ' + e.message));
+  page.on('pageerror', e => { const message=label + ' pageerror: ' + e.message; errors.push(message); console.error(message); });
   page.on('console', msg => {
-    if (msg.type() === 'error') errors.push(label + ' console: ' + msg.text());
+    if (msg.type() === 'error') { const message=label + ' console: ' + msg.text(); errors.push(message); console.error(message); }
   });
 }
 
@@ -233,6 +233,7 @@ async function inspectBossLayout(browser, viewport) {
         questionbox:rect(document.querySelector('.questionbox')),
         bossTop:rect(document.querySelector('#bossTop')),
         special:rect(document.querySelector('#specialArea')),
+        specialContentHeight:(()=>{const el=document.querySelector('#specialArea');if(!el)return null;const css=getComputedStyle(el);return el.clientHeight-parseFloat(css.paddingTop)-parseFloat(css.paddingBottom)})(),
         layout:rect(document.querySelector('.boss-layout')),
         main:rect(document.querySelector('.boss-main')),
         rail:rect(document.querySelector('.boss-rail')),
@@ -257,7 +258,7 @@ async function inspectBossLayout(browser, viewport) {
     if (viewport.width > 1000) {
       if (m.game.bottom > viewport.height + 2) fail('Boss game extends below classroom viewport');
       if (m.special.bottom > m.game.bottom + 2) fail('Boss arena extends outside game frame');
-      if (m.layout.height < m.special.height - 24) fail('Boss arena is not using the available game height');
+      if (m.layout.height < m.specialContentHeight - 2) fail('Boss arena is not filling the usable content height after its own padding');
       if (m.main.left < m.special.left || m.rail.right > m.special.right + 1) fail('Boss main/route columns spill outside arena');
     }
     await page.screenshot({path:path.join(OUT,'boss-'+viewport.width+'x'+viewport.height+'.png'),fullPage:false});
