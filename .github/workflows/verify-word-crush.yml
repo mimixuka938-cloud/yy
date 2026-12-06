@@ -1,0 +1,27 @@
+name: Verify WORD CRUSH live page
+on:
+  push:
+    branches: [main]
+    paths: ['.github/workflows/verify-word-crush.yml', 'docs/word-crush-v4/**']
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Verify exact public game URL and content
+        run: |
+          set -euo pipefail
+          url="https://mimixuka938-cloud.github.io/yy/word-crush-v4/index.html?v=8eba16a"
+          for attempt in {1..6}; do
+            code=$(curl -sS -L --max-time 15 -o /tmp/word-crush.html -w '%{http_code}' "$url" || true)
+            echo "HTTP $code -- $url"
+            if [ "$code" = 200 ] && grep -Fq '<title>WORD CRUSH' /tmp/word-crush.html; then
+              echo "VERIFIED WORD CRUSH: $(wc -c </tmp/word-crush.html) bytes"
+              exit 0
+            fi
+            sleep 3
+          done
+          head -c 300 /tmp/word-crush.html || true
+          exit 1
