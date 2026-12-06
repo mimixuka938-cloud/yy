@@ -31,6 +31,9 @@ async function startGame(browser, viewport, mode, options = {}) {
     if (mode === 0 && options.type === 'word') {
       await page.selectOption('#setNoise', '1');
     }
+  } else {
+    if (options.boss !== undefined) await page.selectOption('#setBoss', String(options.boss));
+    if (options.coverage) await page.selectOption('#setCoverage', String(options.coverage));
   }
   if (mode === 3) await page.selectOption('#setTime', '90');
   await page.click('#playConfig');
@@ -213,6 +216,124 @@ async function inspectHomeCards(browser, viewport, expectedColumns) {
   }
 }
 
+
+async function inspectBossLayout(browser, viewport) {
+  const started = await startGame(browser, viewport, 4, { boss:0, coverage:'all' });
+  const { page, label } = started;
+  try {
+    await page.waitForSelector('#bossRecallInput');
+    const m = await page.evaluate(() => {
+      const rect = el => {
+        if (!el || getComputedStyle(el).display === 'none') return null;
+        const r = el.getBoundingClientRect();
+        return {top:r.top,bottom:r.bottom,left:r.left,right:r.right,width:r.width,height:r.height};
+      };
+      return {
+        game:rect(document.querySelector('#game')),
+        questionbox:rect(document.querySelector('.questionbox')),
+        bossTop:rect(document.querySelector('#bossTop')),
+        special:rect(document.querySelector('#specialArea')),
+        layout:rect(document.querySelector('.boss-layout')),
+        main:rect(document.querySelector('.boss-main')),
+        rail:rect(document.querySelector('.boss-rail')),
+        bossCount:BOSS.length,
+        counts:BOSS.map(b=>b.items.length),
+        currentCount:current.items.length,
+        questionVisible:getComputedStyle(document.querySelector('#question')).display!=='none',
+        choicesVisible:getComputedStyle(document.querySelector('#choices')).display!=='none',
+        recallVisible:!!document.querySelector('#bossRecallInput'),
+        pageWidth:document.documentElement.clientWidth,
+        pageScrollWidth:document.documentElement.scrollWidth
+      };
+    });
+    const fail = message => { throw new Error(label + ' Boss: ' + message + '\n' + JSON.stringify(m,null,2)); };
+    if (m.bossCount !== 7) fail('expected exactly seven self-response Boss topics');
+    if (JSON.stringify(m.counts) !== JSON.stringify([24,14,14,20,34,21,7])) fail('the 134 keyword bank does not match the seven source topics');
+    if (m.currentCount !== 24) fail('the India dynasties Boss should expose all 24 source keywords');
+    if (!m.bossTop || !m.special || !m.layout || !m.main || !m.rail) fail('Boss dashboard, arena or route panel is missing');
+    if (m.questionVisible || m.choicesVisible) fail('the old oversized prompt / answer-choice area is still visible');
+    if (!m.recallVisible) fail('free-recall input is missing');
+    if (m.pageScrollWidth > viewport.width + 2) fail('Boss mode has horizontal overflow');
+    if (viewport.width > 1000) {
+      if (m.game.bottom > viewport.height + 2) fail('Boss game extends below classroom viewport');
+      if (m.special.bottom > m.game.bottom + 2) fail('Boss arena extends outside game frame');
+      if (m.layout.height < m.special.height - 8) fail('Boss arena is not using the available game height');
+      if (m.main.left < m.special.left || m.rail.right > m.special.right + 1) fail('Boss main/route columns spill outside arena');
+    }
+    await page.screenshot({path:path.join(OUT,'boss-'+viewport.width+'x'+viewport.height+'.png'),fullPage:false});
+    console.log('PASS ' + label + ' Boss layout: 7 topics, 134 source keywords, dashboard and full-height arena');
+    return {page,label};
+  } catch (error) {
+    await page.close();
+    throw error;
+  }
+}
+
+async function exerciseBossRecall(browser) {
+  const started = await inspectBossLayout(browser,{width:1920,height:954});
+  const {page,label}=started;
+  try {
+    await page.locator('#bossRecallInput').fill('Ấn – Hằng; Đê-can; gió mùa; nông nghiệp; Gúp-ta; IV–VI.');
+    await page.click('#bossRecallSubmit');
+    assert.equal(await page.locator('[data-recall]').count(),5,label+': recall rubric should appear only after free response is submitted');
+    await page.locator('[data-recall]').check();
+    await page.click('#bossRecallGrade');
+
+    let info = await page.evaluate(() => ({
+      stage:bossState.stage,
+      items:current.items.slice(0,5).map(x=>({prompt:x.prompt,answer:x.answer}))
+    }));
+    assert.equal(info.stage,1,label+': expected typed keyword recall stage');
+    assert.equal(await page.locator('[data-ans]').count(),0,label+': no multiple-choice answers are allowed');
+
+    // First batch: four recalled immediately, one deliberately missed.
+    for(let i=0;i<5;i++){
+      await page.locator('[data-boss-input="'+i+'"]').fill(i===4?'quên':' '+info.items[i].answer+' ');
+    }
+    await page.click('#bossCheckBatch');
+    assert.equal(await page.locator('.boss-input-card.correct').count(),4,label+': first-attempt correct answers should be marked');
+    assert.equal(await page.locator('.boss-input-card.wrong').count(),1,label+': missed answer should be recorded for delayed retry');
+    await page.click('#bossNextBatch');
+
+    // Complete the remaining keyword batches from memory, using the source answer key in the test.
+    while(await page.locator('#bossCheckBatch').count()){
+      const batch=await page.evaluate(()=>({
+        start:bossState.batch*5,
+        items:current.items.slice(bossState.batch*5,bossState.batch*5+5).map(x=>x.answer)
+      }));
+      for(let i=0;i<batch.items.length;i++){
+        await page.locator('[data-boss-input="'+(batch.start+i)+'"]').fill(batch.items[i]);
+      }
+      await page.click('#bossCheckBatch');
+      await page.click('#bossNextBatch');
+    }
+    assert.equal(await page.locator('#bossTalkGrade').count(),1,label+': oral explanation stage should follow the keyword test');
+
+    await page.locator('[data-talk="0"]').check();
+    await page.locator('[data-talk="1"]').check();
+    await page.click('#bossTalkGrade');
+    assert.equal(await page.locator('#bossCheckRetry').count(),1,label+': missed keywords should return in a delayed retry stage');
+
+    const retryIndex=await page.evaluate(()=>bossState.wrongItems[0]);
+    const retryAnswer=await page.evaluate(i=>current.items[i].answer,retryIndex);
+    await page.locator('[data-retry-input="'+retryIndex+'"]').fill(retryAnswer);
+    await page.click('#bossCheckRetry');
+    assert.equal(await page.locator('.boss-result-correct').count(),1,label+': the missed keyword should be retrievable on the second attempt');
+    await page.click('#bossNextRetry');
+    assert.equal(await page.locator('#bossReference').count(),1,label+': answer reference should appear only after all tests');
+
+    await page.click('#bossReference');
+    assert.ok((await page.locator('#dialog').innerText()).includes('Đáp án tham khảo'),label+': answer reference modal should open after completion');
+    await page.click('#bossRefClose');
+    await page.click('#bossNextTopic');
+    assert.ok((await page.locator('#dialog').innerText()).includes('Từ khóa nhớ đúng ngay: 23/24'),label+': final report should distinguish first recall from delayed retry');
+    assert.ok((await page.locator('#dialog').innerText()).includes('Gọi lại thành công sau khi sai: 1'),label+': final report should record delayed recall');
+    console.log('PASS ' + label + ' Boss interactions: free recall, 24 typed keywords, oral rubric, delayed retry and final score');
+  } finally {
+    await page.close();
+  }
+}
+
 async function run() {
   const browser = await chromium.launch({ headless: true, args: ['--no-sandbox'] });
   const viewports = [
@@ -229,6 +350,11 @@ async function run() {
   ];
 
   try {
+    await inspectBossLayout(browser,{width:1366,height:768});
+    await inspectBossLayout(browser,{width:1280,height:720});
+    await inspectBossLayout(browser,{width:900,height:800});
+    await inspectBossLayout(browser,{width:390,height:844});
+    await exerciseBossRecall(browser);
     await inspectHomeCards(browser,{width:1918,height:954},5);
     await inspectHomeCards(browser,{width:1366,height:768},5);
     await inspectHomeCards(browser,{width:900,height:800},3);
