@@ -1,0 +1,134 @@
+name: Build and test Hao Khi Co Lau v6
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'docs/hao-khi-co-lau/v6.html'
+      - '.github/workflows/hao-khi-co-lau-v6.yml'
+  workflow_dispatch:
+permissions:
+  contents: write
+concurrency:
+  group: hao-khi-v6
+  cancel-in-progress: true
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Generate original sound effects and self-contained offline HTML
+        shell: bash
+        run: |
+          set -euo pipefail
+          cd docs/hao-khi-co-lau
+          python3 - <<'PY'
+          from pathlib import Path
+          import math,random,struct,wave,base64,json,re
+          root=Path('.')
+          sounds=root/'audio-v6'
+          sounds.mkdir(exist_ok=True)
+          rate=24000
+          def create(kind,duration,notes,noise=0):
+              rnd=random.Random(1234+sum(map(ord,kind)))
+              samples=[]
+              prev=0
+              for i in range(int(rate*duration)):
+                  t=i/rate
+                  value=0
+                  for start,freq,amp,decay in notes:
+                      x=t-start
+                      if x>=0:
+                          env=min(1,x/.014)*math.exp(-x/decay)
+                          value+=amp*env*(math.sin(2*math.pi*freq*x)+.18*math.sin(2*math.pi*freq*2.01*x))
+                  if noise:
+                      # Layered filtered noise with short irregular bursts, resembling tearing paper.
+                      v=rnd.uniform(-1,1)
+                      prev=.72*prev+.28*v
+                      env=min(1,t/.025)*max(0,1-t/duration)**.8
+                      pulse=.48+.52*abs(math.sin(2*math.pi*17*t+1.2*math.sin(2*math.pi*4*t)))**2
+                      value+=noise*env*pulse*(v-prev)
+                  samples.append(int(max(-.95,min(.95,value))*32767))
+              with wave.open(str(sounds/(kind+'.wav')),'wb') as w:
+                  w.setparams((1,2,rate,0,'NONE','not compressed'))
+                  w.writeframes(struct.pack('<'+'h'*len(samples),*samples))
+          create('start',.82,[(0,220,.19,.16),(.12,330,.18,.22),(.26,440,.2,.23),(.4,660,.15,.22)])
+          create('tap',.11,[(0,420,.18,.04)])
+          create('wrong',.32,[(0,260,.15,.12),(.12,195,.13,.1)])
+          create('correct',.64,[(0,523,.22,.14),(.12,659,.2,.16),(.24,784,.19,.18)])
+          create('tear',.78,[(.35,155,.06,.2)],.55)
+          create('collect',.55,[(0,660,.16,.12),(.14,990,.18,.14)])
+          create('finish',1.65,[(0,196,.22,.34),(0,392,.16,.4),(.16,523,.18,.35),(.32,659,.18,.4),(.5,784,.18,.45),(.65,1047,.10,.35)])
+          html=(root/'v6.html').read_text()
+          photos=[]
+          for i in range(1,6):
+              p=root/'assets-v5'/f'photo-{i}.jpg'
+              b=p.read_bytes()
+              assert b[:2]==b'\xff\xd8' and len(b)>20000
+              photos.append('data:image/jpeg;base64,'+base64.b64encode(b).decode())
+          audio={p.stem:'data:audio/wav;base64,'+base64.b64encode(p.read_bytes()).decode() for p in sorted(sounds.glob('*.wav'))}
+          assert len(audio)==7
+          assert html.count('const embeddedPhotos=null;')==1
+          assert html.count('const embeddedSounds=null;')==1
+          offline=html.replace('const embeddedPhotos=null;', 'const embeddedPhotos='+json.dumps(photos,separators=(',',':'))+';').replace('const embeddedSounds=null;', 'const embeddedSounds='+json.dumps(audio,separators=(',',':'))+';')
+          (root/'Hao-khi-co-lau-offline.html').write_text(offline)
+          js=re.search(r'<script>(.*?)</script>',html,re.S)[1]
+          Path('/tmp/hao-v6.js').write_text(js)
+          print('5 embedded photos, 7 original WAV effects; offline bytes:',len(offline.encode()))
+          PY
+          node --check /tmp/hao-v6.js
+      - name: Browser-test five rounds and offline mode
+        shell: bash
+        run: |
+          set -euo pipefail
+          cd /tmp
+          npm install --no-audit --no-fund playwright
+          npx playwright install --with-deps chromium
+          cd "$GITHUB_WORKSPACE/docs/hao-khi-co-lau"
+          python3 -m http.server 8765 >/tmp/hao-v6-server.log 2>&1 &
+          cat >/tmp/hao-v6-test.cjs <<'JS'
+          const {chromium}=require('playwright');
+          (async()=>{
+            const browser=await chromium.launch({headless:true});
+            for(const [width,height,offline] of [[1366,768,false],[1920,1080,false],[1844,817,false],[1366,768,true]]){
+              const p=await browser.newPage({viewport:{width,height}}),errors=[];
+              p.on('pageerror',e=>errors.push(e.message));
+              if(offline){await p.route(/^https?:/,r=>r.abort());await p.goto('file://'+process.env.GITHUB_WORKSPACE+'/docs/hao-khi-co-lau/Hao-khi-co-lau-offline.html');}
+              else{await p.goto('http://localhost:8765/v6.html');}
+              await p.locator('#start').click();
+              for(const [i,correct] of [1,0,2,3,1].entries()){
+                await p.waitForFunction(()=>document.querySelector('#photo').complete&&document.querySelector('#photo').naturalWidth>0);
+                if(await p.locator('.pocket img').count()!==i)throw Error('Collection progress');
+                const a=p.locator('.answer');
+                if(await a.count()!==4)throw Error('Missing answers');
+                for(let j=0;j<4;j++){const b=await a.nth(j).boundingBox();if(!b||b.y+b.height>height+1||b.x+b.width>width+1)throw Error('Answer outside screen');}
+                if(i===0){await p.locator('#zoom').click();await p.locator('#zoomDialog[open]').waitFor();await p.keyboard.press('Escape');}
+                await a.nth((correct+1)%4).click();
+                await a.nth(correct).click();
+                await p.locator('#next').waitFor({state:'visible'});
+                if(!await p.locator('#paper').evaluate((el,i)=>el.classList.contains('mode-'+(i+1)),i))throw Error('Wrong paper effect');
+                await p.locator('#next').click();
+              }
+              await p.locator('#final.active').waitFor();
+              await p.waitForFunction(()=>[...document.querySelectorAll('#collage img')].length===5&&[...document.querySelectorAll('#collage img')].every(i=>i.complete&&i.naturalWidth>0));
+              if(errors.length)throw Error('JS errors: '+errors);
+              await p.keyboard.press('r');
+              await p.locator('#home.active').waitFor();
+              console.log('PASS all five questions, retry, progress, zoom, final and restart:',width,height,'offline:',offline);
+              await p.close();
+            }
+            await browser.close();
+          })().catch(e=>{console.error(e);process.exit(1)});
+          JS
+          node /tmp/hao-v6-test.cjs
+      - name: Publish validated audio and offline version
+        shell: bash
+        run: |
+          set -euo pipefail
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add docs/hao-khi-co-lau/audio-v6 docs/hao-khi-co-lau/Hao-khi-co-lau-offline.html
+          if ! git diff --cached --quiet; then
+            git commit -m "Publish tested v6 audio and self-contained offline game"
+            git pull --rebase origin main
+            git push origin HEAD:main
+          fi
