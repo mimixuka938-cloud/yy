@@ -30,7 +30,7 @@ jobs:
           done
           cat /tmp/word-crush-server.log
           exit 1
-      - name: Check 5 modes at 3 classroom resolutions and exercise interactions
+      - name: Check all 6 modes and interactions at classroom resolutions
         run: node tests/word-crush-layout-check.cjs
       - uses: actions/upload-artifact@v4
         if: always()

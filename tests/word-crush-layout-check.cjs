@@ -9,9 +9,9 @@ fs.mkdirSync(OUT, { recursive: true });
 
 const errors = [];
 function listen(page, label) {
-  page.on('pageerror', e => errors.push(label + ' pageerror: ' + e.message));
+  page.on('pageerror', e => { const message=label + ' pageerror: ' + e.message; errors.push(message); console.error(message); });
   page.on('console', msg => {
-    if (msg.type() === 'error') errors.push(label + ' console: ' + msg.text());
+    if (msg.type() === 'error') { const message=label + ' console: ' + msg.text(); errors.push(message); console.error(message); }
   });
 }
 
@@ -233,11 +233,14 @@ async function inspectBossLayout(browser, viewport) {
         questionbox:rect(document.querySelector('.questionbox')),
         bossTop:rect(document.querySelector('#bossTop')),
         special:rect(document.querySelector('#specialArea')),
+        specialContentHeight:(()=>{const el=document.querySelector('#specialArea');if(!el)return null;const css=getComputedStyle(el);return el.clientHeight-parseFloat(css.paddingTop)-parseFloat(css.paddingBottom)})(),
         layout:rect(document.querySelector('.boss-layout')),
         main:rect(document.querySelector('.boss-main')),
         rail:rect(document.querySelector('.boss-rail')),
         bossCount:BOSS.length,
         counts:BOSS.map(b=>b.items.length),
+        questions:BOSS.map(b=>b.q),
+        answers:BOSS.map(b=>b.items.map(x=>x.answer)),
         currentCount:current.items.length,
         questionVisible:getComputedStyle(document.querySelector('#question')).display!=='none',
         choicesVisible:getComputedStyle(document.querySelector('#choices')).display!=='none',
@@ -248,8 +251,23 @@ async function inspectBossLayout(browser, viewport) {
     });
     const fail = message => { throw new Error(label + ' Boss: ' + message + '\n' + JSON.stringify(m,null,2)); };
     if (m.bossCount !== 7) fail('expected exactly seven self-response Boss topics');
-    if (JSON.stringify(m.counts) !== JSON.stringify([24,14,14,20,34,21,7])) fail('the 134 keyword bank does not match the seven source topics');
-    if (m.currentCount !== 24) fail('the India dynasties Boss should expose all 24 source keywords');
+    if (JSON.stringify(m.counts) !== JSON.stringify([4,5,4,6,5,5,5])) fail('the 34 study-outline keywords do not match the seven source topics');
+    if (m.currentCount !== 4) fail('the India dynasties Boss should expose exactly four official study-outline answers');
+    const expectedQuestions = [
+      'Trình bày những nét chính về các vương triều ở Ấn Độ từ thế kỉ IV đến giữa thế kỉ XIX.',
+      'Nêu những nét nổi bật về kinh tế và văn hóa Ấn Độ thời trung đại.',
+      'Trình bày sự phát triển của các vương quốc phong kiến Đông Nam Á từ nửa sau thế kỉ X đến nửa đầu thế kỉ XVI.',
+      'Trình bày sự ra đời và những nét tiêu biểu của Vương quốc Lào.',
+      'Trình bày vị trí địa lí và đặc điểm tự nhiên nổi bật của châu Á.',
+      'Trình bày những đặc điểm dân cư, xã hội nổi bật của châu Phi.',
+      'Nêu cách tính quy mô dân số, mật độ dân số và tỉ lệ dân số.'
+    ];
+    if (JSON.stringify(m.questions) !== JSON.stringify(expectedQuestions)) fail('Boss prompts must remain the exact seven questions in the official study outline');
+    if (JSON.stringify(m.answers[0]) !== JSON.stringify(['Gúp-ta','Đê-li','Mô-gôn','Taj Mahal'])) fail('India dynasty answers do not match the official answer key');
+    if (m.answers[3][2] !== 'XVI') fail('Laos prosperity period must begin in the 16th century');
+    if (!['trẻ','không đều','nạn đói','dịch bệnh'].every(x=>m.answers[5].includes(x))) fail('Africa population and society topic is missing an official answer');
+    if (m.answers[5].some(x=>['kim tự tháp','Nhân sư'].includes(x))) fail('Africa heritage content is outside the approved population-and-society topic');
+    if (m.answers[6][3] !== 'một quốc gia' || m.answers[6][4] !== 'của nhóm') fail('Population-share formula must retain the official numerator and denominator alternatives');
     if (!m.bossTop || !m.special || !m.layout || !m.main || !m.rail) fail('Boss dashboard, arena or route panel is missing');
     if (m.questionVisible || m.choicesVisible) fail('the old oversized prompt / answer-choice area is still visible');
     if (!m.recallVisible) fail('free-recall input is missing');
@@ -257,11 +275,11 @@ async function inspectBossLayout(browser, viewport) {
     if (viewport.width > 1000) {
       if (m.game.bottom > viewport.height + 2) fail('Boss game extends below classroom viewport');
       if (m.special.bottom > m.game.bottom + 2) fail('Boss arena extends outside game frame');
-      if (m.layout.height < m.special.height - 24) fail('Boss arena is not using the available game height');
+      if (m.layout.height < m.specialContentHeight - 2) fail('Boss arena is not filling the usable content height after its own padding');
       if (m.main.left < m.special.left || m.rail.right > m.special.right + 1) fail('Boss main/route columns spill outside arena');
     }
     await page.screenshot({path:path.join(OUT,'boss-'+viewport.width+'x'+viewport.height+'.png'),fullPage:false});
-    console.log('PASS ' + label + ' Boss layout: 7 topics, 134 source keywords, dashboard and full-height arena');
+    console.log('PASS ' + label + ' Boss layout: 7 topics, 34 study-outline keywords, dashboard and full-height arena');
     return {page,label};
   } catch (error) {
     await page.close();
@@ -273,10 +291,11 @@ async function exerciseBossRecall(browser) {
   const started = await inspectBossLayout(browser,{width:1920,height:954});
   const {page,label}=started;
   try {
-    await page.locator('#bossRecallInput').fill('Ấn – Hằng; Đê-can; gió mùa; nông nghiệp; Gúp-ta; IV–VI.');
+    await page.locator('#bossRecallInput').fill('Gúp-ta; Đê-li; Mô-gôn; Taj Mahal.');
     await page.click('#bossRecallSubmit');
-    assert.equal(await page.locator('[data-recall]').count(),5,label+': recall rubric should appear only after free response is submitted');
-    await page.locator('[data-recall]').check();
+    assert.equal(await page.locator('[data-recall]').count(),4,label+': recall rubric should match the four official India-dynasty answers');
+    const recallItems = page.locator('[data-recall]');
+    for (let i = 0; i < await recallItems.count(); i++) await recallItems.nth(i).check();
     await page.click('#bossRecallGrade');
 
     let info = await page.evaluate(() => ({
@@ -286,12 +305,12 @@ async function exerciseBossRecall(browser) {
     assert.equal(info.stage,1,label+': expected typed keyword recall stage');
     assert.equal(await page.locator('[data-ans]').count(),0,label+': no multiple-choice answers are allowed');
 
-    // First batch: four recalled immediately, one deliberately missed.
-    for(let i=0;i<5;i++){
-      await page.locator('[data-boss-input="'+i+'"]').fill(i===4?'quên':' '+info.items[i].answer+' ');
+    // First batch: three recalled immediately, one deliberately missed.
+    for(let i=0;i<info.items.length;i++){
+      await page.locator('[data-boss-input="'+i+'"]').fill(i===info.items.length-1?'quên':' '+info.items[i].answer+' ');
     }
     await page.click('#bossCheckBatch');
-    assert.equal(await page.locator('.boss-input-card.correct').count(),4,label+': first-attempt correct answers should be marked');
+    assert.equal(await page.locator('.boss-input-card.correct').count(),info.items.length-1,label+': first-attempt correct answers should be marked');
     assert.equal(await page.locator('.boss-input-card.wrong').count(),1,label+': missed answer should be recorded for delayed retry');
     await page.click('#bossNextBatch');
 
@@ -326,9 +345,9 @@ async function exerciseBossRecall(browser) {
     assert.ok((await page.locator('#dialog').innerText()).includes('Đáp án tham khảo'),label+': answer reference modal should open after completion');
     await page.click('#bossRefClose');
     await page.click('#bossNextTopic');
-    assert.ok((await page.locator('#dialog').innerText()).includes('Từ khóa nhớ đúng ngay: 23/24'),label+': final report should distinguish first recall from delayed retry');
+    assert.ok((await page.locator('#dialog').innerText()).includes('Từ khóa nhớ đúng ngay: 3/4'),label+': final report should distinguish first recall from delayed retry');
     assert.ok((await page.locator('#dialog').innerText()).includes('Gọi lại thành công sau khi sai: 1'),label+': final report should record delayed recall');
-    console.log('PASS ' + label + ' Boss interactions: free recall, 24 typed keywords, oral rubric, delayed retry and final score');
+    console.log('PASS ' + label + ' Boss interactions: free recall, 4 official typed keywords, oral rubric, delayed retry and final score');
   } finally {
     await page.close();
   }
@@ -344,6 +363,7 @@ async function exerciseTower(browser){
   await page.selectOption('#towerCoverage','5');
   await page.click('#towerPlay');
   await page.waitForSelector('.tower-main');
+  await page.screenshot({path:path.join(OUT,'1280x720-mode-5-memory-tower.png'),fullPage:false});
   assert.equal(await page.locator('header').isVisible(),false,'focus mode hides top header');
   for(let n=0;n<80;n++){
    const state=await page.evaluate(()=>({stage:tower.stage,phase:tower.phase,page:tower.page,review:tower.review.length,items:current.items.length,done:!!document.querySelector('#towerReview'),height:document.querySelector('#game').getBoundingClientRect().height}));
