@@ -239,6 +239,8 @@ async function inspectBossLayout(browser, viewport) {
         rail:rect(document.querySelector('.boss-rail')),
         bossCount:BOSS.length,
         counts:BOSS.map(b=>b.items.length),
+        questions:BOSS.map(b=>b.q),
+        answers:BOSS.map(b=>b.items.map(x=>x.answer)),
         currentCount:current.items.length,
         questionVisible:getComputedStyle(document.querySelector('#question')).display!=='none',
         choicesVisible:getComputedStyle(document.querySelector('#choices')).display!=='none',
@@ -251,6 +253,21 @@ async function inspectBossLayout(browser, viewport) {
     if (m.bossCount !== 7) fail('expected exactly seven self-response Boss topics');
     if (JSON.stringify(m.counts) !== JSON.stringify([4,5,4,6,5,5,5])) fail('the 34 study-outline keywords do not match the seven source topics');
     if (m.currentCount !== 4) fail('the India dynasties Boss should expose exactly four official study-outline answers');
+    const expectedQuestions = [
+      'Trình bày những nét chính về các vương triều ở Ấn Độ từ thế kỉ IV đến giữa thế kỉ XIX.',
+      'Nêu những nét nổi bật về kinh tế và văn hóa Ấn Độ thời trung đại.',
+      'Trình bày sự phát triển của các vương quốc phong kiến Đông Nam Á từ nửa sau thế kỉ X đến nửa đầu thế kỉ XVI.',
+      'Trình bày sự ra đời và những nét tiêu biểu của Vương quốc Lào.',
+      'Trình bày vị trí địa lí và đặc điểm tự nhiên nổi bật của châu Á.',
+      'Trình bày những đặc điểm dân cư, xã hội nổi bật của châu Phi.',
+      'Nêu cách tính quy mô dân số, mật độ dân số và tỉ lệ dân số.'
+    ];
+    if (JSON.stringify(m.questions) !== JSON.stringify(expectedQuestions)) fail('Boss prompts must remain the exact seven questions in the official study outline');
+    if (JSON.stringify(m.answers[0]) !== JSON.stringify(['Gúp-ta','Đê-li','Mô-gôn','Taj Mahal'])) fail('India dynasty answers do not match the official answer key');
+    if (m.answers[3][2] !== 'XVI') fail('Laos prosperity period must begin in the 16th century');
+    if (!['trẻ','không đều','nạn đói','dịch bệnh'].every(x=>m.answers[5].includes(x))) fail('Africa population and society topic is missing an official answer');
+    if (m.answers[5].some(x=>['kim tự tháp','Nhân sư'].includes(x))) fail('Africa heritage content is outside the approved population-and-society topic');
+    if (m.answers[6][3] !== 'một quốc gia' || m.answers[6][4] !== 'của nhóm') fail('Population-share formula must retain the official numerator and denominator alternatives');
     if (!m.bossTop || !m.special || !m.layout || !m.main || !m.rail) fail('Boss dashboard, arena or route panel is missing');
     if (m.questionVisible || m.choicesVisible) fail('the old oversized prompt / answer-choice area is still visible');
     if (!m.recallVisible) fail('free-recall input is missing');
