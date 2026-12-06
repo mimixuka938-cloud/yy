@@ -1,0 +1,40 @@
+name: WORD CRUSH layout and interaction QA
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'docs/word-crush-v4/**'
+      - 'tests/word-crush-layout-check.cjs'
+      - '.github/workflows/word-crush-layout-check.yml'
+permissions:
+  contents: read
+jobs:
+  browser-check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - name: Install Chromium test runner
+        run: |
+          npm install --no-save playwright@1.52.0
+          npx playwright install --with-deps chromium
+      - name: Serve the actual checked-in game
+        run: |
+          python3 -m http.server 4173 --bind 127.0.0.1 --directory . >/tmp/word-crush-server.log 2>&1 &
+          for i in {1..20}; do
+            if curl -fsS http://127.0.0.1:4173/docs/word-crush-v4/index.html >/dev/null; then exit 0; fi
+            sleep 1
+          done
+          cat /tmp/word-crush-server.log
+          exit 1
+      - name: Check 5 modes at 3 classroom resolutions and exercise interactions
+        run: node tests/word-crush-layout-check.cjs
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: word-crush-layout-screenshots
+          path: artifacts/
+          if-no-files-found: ignore
