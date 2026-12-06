@@ -139,6 +139,80 @@ async function inspectLayout(page, label, mode, viewport, expectedTeams) {
   return result;
 }
 
+
+async function inspectHomeCards(browser, viewport, expectedColumns) {
+  const page = await browser.newPage({ viewport });
+  const label = 'HOME ' + viewport.width + 'x' + viewport.height;
+  listen(page, label);
+  try {
+    await page.goto(BASE, { waitUntil: 'domcontentloaded' });
+    await page.waitForSelector('#modes .mode');
+    const metrics = await page.evaluate(() => {
+      const box = el => {
+        const r = el.getBoundingClientRect();
+        return { top:r.top, bottom:r.bottom, left:r.left, right:r.right, width:r.width, height:r.height };
+      };
+      const modes = document.querySelector('#modes');
+      const cards = [...modes.querySelectorAll('.mode')];
+      const worlds = [...document.querySelectorAll('#worlds .world')];
+      return {
+        gridWidth:modes.clientWidth,
+        gridScrollWidth:modes.scrollWidth,
+        columns:getComputedStyle(modes).gridTemplateColumns.trim().split(/\s+/).length,
+        cards:cards.map(card => ({
+          card:box(card),
+          art:box(card.querySelector('.art')),
+          title:box(card.querySelector('strong')),
+          description:box(card.querySelector('small')),
+          cta:box(card.querySelector('.go')),
+          descriptionDisplay:getComputedStyle(card.querySelector('small')).display,
+          overflow:card.scrollWidth-card.clientWidth
+        })),
+        worlds:worlds.map(box),
+        worldGrid:box(document.querySelector('#worlds')),
+        pageWidth:document.documentElement.clientWidth,
+        pageScrollWidth:document.documentElement.scrollWidth
+      };
+    });
+
+    const fail = message => {
+      throw new Error(label + ': ' + message + '\n' + JSON.stringify(metrics,null,2));
+    };
+    if (metrics.cards.length !== 5) fail('expected five mode cards');
+    if (metrics.columns !== expectedColumns) fail('expected ' + expectedColumns + ' columns, got ' + metrics.columns);
+    if (metrics.gridScrollWidth > metrics.gridWidth + 2) fail('mode grid has horizontal overflow');
+
+    const heights = metrics.cards.map(x=>x.card.height);
+    if (Math.max(...heights)-Math.min(...heights) > 1.5) fail('mode cards do not have equal heights');
+
+    const ctaTops = metrics.cards.map(x=>x.cta.top);
+    if (Math.max(...ctaTops)-Math.min(...ctaTops) > 2.5) fail('VÀO CHƠI links are not aligned');
+
+    const artHeights = metrics.cards.map(x=>x.art.height);
+    if (Math.max(...artHeights)-Math.min(...artHeights) > 1.5) fail('illustration areas do not have equal heights');
+
+    for (const card of metrics.cards) {
+      if (card.descriptionDisplay === 'none') fail('mode description is hidden');
+      if (card.overflow > 2) fail('mode card has horizontal content overflow');
+      if (card.cta.bottom > card.card.bottom + 1) fail('CTA spills outside its card');
+    }
+
+    if (metrics.worlds.length !== 5) fail('expected five knowledge topic tiles');
+    if (metrics.worlds.length) {
+      const worldHeights = metrics.worlds.map(x=>x.height);
+      if (Math.max(...worldHeights)-Math.min(...worldHeights) > 1.5) fail('knowledge topic tiles do not have equal heights');
+    }
+    if (metrics.pageScrollWidth > metrics.pageWidth + 2) fail('homepage has horizontal overflow');
+
+    const shot = 'home-' + viewport.width + 'x' + viewport.height + '.png';
+    await page.screenshot({path:path.join(OUT,shot),fullPage:false});
+    console.log('PASS ' + label + ': ' + metrics.columns + ' columns; equal cards; aligned CTAs; topic tiles balanced');
+    return metrics;
+  } finally {
+    await page.close();
+  }
+}
+
 async function run() {
   const browser = await chromium.launch({ headless: true, args: ['--no-sandbox'] });
   const viewports = [
@@ -155,6 +229,11 @@ async function run() {
   ];
 
   try {
+    await inspectHomeCards(browser,{width:1918,height:954},5);
+    await inspectHomeCards(browser,{width:1366,height:768},5);
+    await inspectHomeCards(browser,{width:900,height:800},3);
+    await inspectHomeCards(browser,{width:390,height:844},2);
+
     for (const viewport of viewports) {
       for (const scenario of scenarios) {
         const started = await startGame(browser, viewport, scenario.mode, scenario);
