@@ -346,6 +346,7 @@ async function exerciseTower(browser){
   await page.selectOption('#towerCoverage','5');
   await page.click('#towerPlay');
   await page.waitForSelector('.tower-main');
+  await page.screenshot({path:path.join(OUT,'1280x720-mode-5-memory-tower.png'),fullPage:false});
   assert.equal(await page.locator('header').isVisible(),false,'focus mode hides top header');
   for(let n=0;n<80;n++){
    const state=await page.evaluate(()=>({stage:tower.stage,phase:tower.phase,page:tower.page,review:tower.review.length,items:current.items.length,done:!!document.querySelector('#towerReview'),height:document.querySelector('#game').getBoundingClientRect().height}));
