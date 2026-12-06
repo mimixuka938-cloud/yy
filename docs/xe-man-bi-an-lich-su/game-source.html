@@ -306,7 +306,7 @@ function renderQuestion(){
  $('stageLabel').textContent=q.label;
  $('stageCaption').textContent=q.caption;
  $('stageSubtitle').textContent=['QUAN SÁT · NHẬN DIỆN','ĐỌC ẢNH · PHÂN BIỆT TƯ LIỆU','SUY LUẬN · KẾT NỐI'][qIndex];
- $('stageCount').textContent=\`CÒN \${3-opened} LỚP CHE\`;
+ $('stageCount').textContent='CÒN '+(3-opened)+' LỚP CHE';
  $('revealFact').classList.remove('show');
  $('factTitle').textContent='';$('factText').textContent='';
  $('feedback').textContent='Hãy quan sát ảnh và chọn phương án phù hợp nhất.';
