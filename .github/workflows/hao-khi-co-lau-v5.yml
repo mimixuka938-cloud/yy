@@ -1,0 +1,92 @@
+name: Verify and store Hào khí cờ lau v5 photos
+on:
+  push:
+    branches: [main]
+    paths:
+      - '.github/workflows/hao-khi-co-lau-v5.yml'
+      - 'docs/hao-khi-co-lau/index.html'
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Check JavaScript syntax and retrieve licensed documentary photos
+        shell: bash
+        run: |
+          set -euo pipefail
+          cd docs/hao-khi-co-lau
+          python3 - <<'PY'
+          import re, pathlib, urllib.parse, subprocess
+          s=pathlib.Path('index.html').read_text()
+          pathlib.Path('/tmp/hao-khi.js').write_text(re.search(r'<script>(.*?)</script>',s,re.S)[1])
+          files=re.findall(r"file:'([^']+)',hash:'([^']+)',width:(\d+)",s)
+          assert len(files)==5
+          assert 'id="reveal"' in s and 'id="final"' in s
+          pathlib.Path('assets-v5').mkdir(exist_ok=True)
+          for i,(name,h,w) in enumerate(files,1):
+              dest=pathlib.Path(f'assets-v5/photo-{i}.jpg')
+              if dest.exists() and dest.read_bytes()[:2]==b'\xff\xd8':
+                  continue
+              n=urllib.parse.quote(name,safe='')
+              root='https://upload.wikimedia.org/wikipedia/commons/'
+              for url in [root+'thumb/'+h+'/'+n+'/'+w+'px-'+n,root+h+'/'+n]:
+                  r=subprocess.run(['curl','-fL','--retry','2','--max-time','35','-A','HaoKhiCoLauEducation/1.0 (public educational game; github.com/mimixuka938-cloud/yy)','-o',str(dest),url])
+                  if r.returncode==0 and dest.exists() and dest.read_bytes()[:2]==b'\xff\xd8':
+                      break
+              else:
+                  raise RuntimeError('Photo download failed: '+name)
+              print('Verified JPEG',dest,dest.stat().st_size)
+          PY
+          node --check /tmp/hao-khi.js
+      - name: Browser test all five questions
+        shell: bash
+        run: |
+          set -euo pipefail
+          cd /tmp
+          npm install --no-audit --no-fund playwright
+          npx playwright install --with-deps chromium
+          cd "$GITHUB_WORKSPACE/docs/hao-khi-co-lau"
+          python3 -m http.server 8765 >/tmp/hao-server.log 2>&1 &
+          cat >/tmp/test-hao.cjs <<'JS'
+          const {chromium}=require('playwright');
+          (async()=>{
+            const browser=await chromium.launch({headless:true});
+            for(const [width,height] of [[1366,768],[1920,1080],[1844,817]]){
+              const p=await browser.newPage({viewport:{width,height}}), errors=[];
+              p.on('pageerror',e=>errors.push(e.message));
+              await p.goto('http://localhost:8765/');
+              await p.locator('#start').click();
+              for(const [i,correct] of [1,0,2,3,1].entries()){
+                await p.waitForFunction(()=>document.querySelector('#photo').complete&&document.querySelector('#photo').naturalWidth>0);
+                const a=p.locator('.answer');
+                if(await a.count()!==4)throw Error('Missing answers');
+                for(let j=0;j<4;j++){const b=await a.nth(j).boundingBox();if(!b||b.y+b.height>height+1)throw Error('Answer outside screen');}
+                await a.nth((correct+1)%4).click();
+                await a.nth(correct).click();
+                await p.locator('#next').waitFor({state:'visible'});
+                await p.locator('#next').click();
+              }
+              await p.locator('#final.active').waitFor();
+              if(await p.locator('#collage img').count()!==5||errors.length)throw Error('Final or JS errors: '+errors);
+              console.log('PASS five questions, wrong retry, reveal and final',width,height);
+              await p.close();
+            }
+            await browser.close();
+          })().catch(e=>{console.error(e);process.exit(1);});
+          JS
+          node /tmp/test-hao.cjs
+      - name: Store local copies for reliable classroom use
+        shell: bash
+        run: |
+          set -euo pipefail
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add docs/hao-khi-co-lau/assets-v5
+          if ! git diff --cached --quiet; then
+            git commit -m "Store five licensed historical photographs"
+            git pull --rebase origin main
+            git push origin HEAD:main
+          fi
