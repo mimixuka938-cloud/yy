@@ -249,8 +249,8 @@ async function inspectBossLayout(browser, viewport) {
     });
     const fail = message => { throw new Error(label + ' Boss: ' + message + '\n' + JSON.stringify(m,null,2)); };
     if (m.bossCount !== 7) fail('expected exactly seven self-response Boss topics');
-    if (JSON.stringify(m.counts) !== JSON.stringify([24,14,14,20,34,21,7])) fail('the 134 keyword bank does not match the seven source topics');
-    if (m.currentCount !== 24) fail('the India dynasties Boss should expose all 24 source keywords');
+    if (JSON.stringify(m.counts) !== JSON.stringify([4,5,4,6,5,5,5])) fail('the 34 study-outline keywords do not match the seven source topics');
+    if (m.currentCount !== 4) fail('the India dynasties Boss should expose exactly four official study-outline answers');
     if (!m.bossTop || !m.special || !m.layout || !m.main || !m.rail) fail('Boss dashboard, arena or route panel is missing');
     if (m.questionVisible || m.choicesVisible) fail('the old oversized prompt / answer-choice area is still visible');
     if (!m.recallVisible) fail('free-recall input is missing');
@@ -262,7 +262,7 @@ async function inspectBossLayout(browser, viewport) {
       if (m.main.left < m.special.left || m.rail.right > m.special.right + 1) fail('Boss main/route columns spill outside arena');
     }
     await page.screenshot({path:path.join(OUT,'boss-'+viewport.width+'x'+viewport.height+'.png'),fullPage:false});
-    console.log('PASS ' + label + ' Boss layout: 7 topics, 134 source keywords, dashboard and full-height arena');
+    console.log('PASS ' + label + ' Boss layout: 7 topics, 34 study-outline keywords, dashboard and full-height arena');
     return {page,label};
   } catch (error) {
     await page.close();
@@ -274,9 +274,9 @@ async function exerciseBossRecall(browser) {
   const started = await inspectBossLayout(browser,{width:1920,height:954});
   const {page,label}=started;
   try {
-    await page.locator('#bossRecallInput').fill('Ấn – Hằng; Đê-can; gió mùa; nông nghiệp; Gúp-ta; IV–VI.');
+    await page.locator('#bossRecallInput').fill('Gúp-ta; Đê-li; Mô-gôn; Taj Mahal.');
     await page.click('#bossRecallSubmit');
-    assert.equal(await page.locator('[data-recall]').count(),5,label+': recall rubric should appear only after free response is submitted');
+    assert.equal(await page.locator('[data-recall]').count(),4,label+': recall rubric should match the four official India-dynasty answers');
     const recallItems = page.locator('[data-recall]');
     for (let i = 0; i < await recallItems.count(); i++) await recallItems.nth(i).check();
     await page.click('#bossRecallGrade');
@@ -289,11 +289,11 @@ async function exerciseBossRecall(browser) {
     assert.equal(await page.locator('[data-ans]').count(),0,label+': no multiple-choice answers are allowed');
 
     // First batch: four recalled immediately, one deliberately missed.
-    for(let i=0;i<5;i++){
-      await page.locator('[data-boss-input="'+i+'"]').fill(i===4?'quên':' '+info.items[i].answer+' ');
+    for(let i=0;i<info.items.length;i++){
+      await page.locator('[data-boss-input="'+i+'"]').fill(i===info.items.length-1?'quên':' '+info.items[i].answer+' ');
     }
     await page.click('#bossCheckBatch');
-    assert.equal(await page.locator('.boss-input-card.correct').count(),4,label+': first-attempt correct answers should be marked');
+    assert.equal(await page.locator('.boss-input-card.correct').count(),info.items.length-1,label+': first-attempt correct answers should be marked');
     assert.equal(await page.locator('.boss-input-card.wrong').count(),1,label+': missed answer should be recorded for delayed retry');
     await page.click('#bossNextBatch');
 
@@ -328,9 +328,9 @@ async function exerciseBossRecall(browser) {
     assert.ok((await page.locator('#dialog').innerText()).includes('Đáp án tham khảo'),label+': answer reference modal should open after completion');
     await page.click('#bossRefClose');
     await page.click('#bossNextTopic');
-    assert.ok((await page.locator('#dialog').innerText()).includes('Từ khóa nhớ đúng ngay: 23/24'),label+': final report should distinguish first recall from delayed retry');
+    assert.ok((await page.locator('#dialog').innerText()).includes('Từ khóa nhớ đúng ngay: 3/4'),label+': final report should distinguish first recall from delayed retry');
     assert.ok((await page.locator('#dialog').innerText()).includes('Gọi lại thành công sau khi sai: 1'),label+': final report should record delayed recall');
-    console.log('PASS ' + label + ' Boss interactions: free recall, 24 typed keywords, oral rubric, delayed retry and final score');
+    console.log('PASS ' + label + ' Boss interactions: free recall, 4 official typed keywords, oral rubric, delayed retry and final score');
   } finally {
     await page.close();
   }
