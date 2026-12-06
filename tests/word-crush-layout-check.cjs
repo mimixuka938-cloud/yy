@@ -305,7 +305,7 @@ async function exerciseBossRecall(browser) {
     assert.equal(info.stage,1,label+': expected typed keyword recall stage');
     assert.equal(await page.locator('[data-ans]').count(),0,label+': no multiple-choice answers are allowed');
 
-    // First batch: four recalled immediately, one deliberately missed.
+    // First batch: three recalled immediately, one deliberately missed.
     for(let i=0;i<info.items.length;i++){
       await page.locator('[data-boss-input="'+i+'"]').fill(i===info.items.length-1?'quên':' '+info.items[i].answer+' ');
     }
