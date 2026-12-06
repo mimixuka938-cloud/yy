@@ -181,7 +181,7 @@ async function inspectHomeCards(browser, viewport, expectedColumns) {
     const fail = message => {
       throw new Error(label + ': ' + message + '\n' + JSON.stringify(metrics,null,2));
     };
-    if (metrics.cards.length !== 5) fail('expected five mode cards');
+    if (metrics.cards.length !== 6) fail('expected six mode cards');
     if (metrics.columns !== expectedColumns) fail('expected ' + expectedColumns + ' columns, got ' + metrics.columns);
     if (metrics.gridScrollWidth > metrics.gridWidth + 2) fail('mode grid has horizontal overflow');
 
@@ -334,6 +334,38 @@ async function exerciseBossRecall(browser) {
   }
 }
 
+
+async function exerciseTower(browser){
+ const page=await browser.newPage({viewport:{width:1280,height:720}});listen(page,'Memory Tower');
+ try{
+  await page.goto(BASE);
+  await page.locator('[data-mode="5"]').click();
+  await page.selectOption('#towerTopic','3');
+  await page.selectOption('#towerCoverage','5');
+  await page.click('#towerPlay');
+  await page.waitForSelector('.tower-main');
+  assert.equal(await page.locator('header').isVisible(),false,'focus mode hides top header');
+  for(let n=0;n<80;n++){
+   const state=await page.evaluate(()=>({stage:tower.stage,phase:tower.phase,page:tower.page,review:tower.review.length,items:current.items.length,done:!!document.querySelector('#towerReview'),height:document.querySelector('#game').getBoundingClientRect().height}));
+   assert.ok(state.height<=721);
+   if(state.done){
+    const saved=await page.evaluate(()=>JSON.parse(localStorage.getItem('word-crush-tower-v1')));
+    assert.equal(saved.total,5);assert.equal(saved.first,4);assert.equal(saved.retry,5);assert.equal(saved.reviewTotal,5);assert.ok(saved.ideas>0);
+    console.log('PASS Memory Tower: all five stages, incorrect first answer, delayed retry, rubric and saved results');return;
+   }
+   if(state.stage===0){await page.click('#towerNext')}
+   else if(state.stage===1){if(state.phase==='ask')await page.click('#towerNext');else await page.click('#towerYes')}
+   else if(state.stage===2||state.stage===4){if(state.phase==='ask'){
+    assert.equal(await page.locator('.tower-card').count(),1,'answer must not appear before submission');
+    if(state.stage===2&&state.page===0){await page.click('#towerSkip')}
+    else{const answer=await page.evaluate(()=>tower.stage===4?tower.review[tower.page].item.answer:current.items[tower.page].answer);await page.fill('#towerInput',answer);await page.click('#towerNext')}
+   }else await page.click('#towerNext')}
+   else if(state.stage===3){if(state.phase==='ask'){assert.equal(await page.locator('#towerGot').count(),0);await page.fill('#towerWriting','Bài tự luận của lớp');await page.click('#towerNext')}else await page.click('#towerGot')}
+  }
+  throw Error('Memory Tower did not reach summary');
+ }finally{await page.close()}
+}
+
 async function run() {
   const browser = await chromium.launch({ headless: true, args: ['--no-sandbox'] });
   const viewports = [
@@ -355,8 +387,9 @@ async function run() {
     await inspectBossLayout(browser,{width:900,height:800});
     await inspectBossLayout(browser,{width:390,height:844});
     await exerciseBossRecall(browser);
-    await inspectHomeCards(browser,{width:1918,height:954},5);
-    await inspectHomeCards(browser,{width:1366,height:768},5);
+    await exerciseTower(browser);
+    await inspectHomeCards(browser,{width:1918,height:954},6);
+    await inspectHomeCards(browser,{width:1366,height:768},6);
     await inspectHomeCards(browser,{width:900,height:800},3);
     await inspectHomeCards(browser,{width:390,height:844},2);
 
