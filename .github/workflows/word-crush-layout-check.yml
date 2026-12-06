@@ -10,7 +10,7 @@ permissions:
   contents: read
 jobs:
   browser-check:
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     timeout-minutes: 15
     steps:
       - uses: actions/checkout@v4
@@ -19,7 +19,7 @@ jobs:
           node-version: 20
       - name: Install Chromium test runner
         run: |
-          npm install --no-save playwright@1.52.0
+          npm install --no-save playwright@1.55.0
           npx playwright install --with-deps chromium
       - name: Serve the actual checked-in game
         run: |
