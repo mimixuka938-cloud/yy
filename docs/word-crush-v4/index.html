@@ -2304,7 +2304,7 @@ sizeBoard=function(){if(!game.classList.contains('food-crush-word'))return origi
 const originalRender=renderCurrent;
 renderCurrent=function(){const q=queue[idx];const isWord=!!q&&q.type==='word'&&mode!==4&&mode!==5;game.classList.toggle('food-crush-word',isWord);game.dataset.foodMode=String(mode);const result=originalRender.apply(this,arguments);if(isWord){requestAnimationFrame(sizeBoard);if(get('gameSound'))get('gameSound').textContent='Âm: '+(sound?'Bật':'Tắt');}return result;};
 // Synchronize mode-specific styling with the original engine, including Memory Tower entry points.
-const syncWordMode=()=>{const area=get('wordArea');if(game.classList.contains('hidden')||game.classList.contains('boss-mode')||game.classList.contains('tower-mode')||!area||area.classList.contains('hidden'))game.classList.remove('food-crush-word')};
+const syncWordMode=()=>{const area=get('wordArea');const shouldHide=game.classList.contains('hidden')||game.classList.contains('boss-mode')||game.classList.contains('tower-mode')||!area||area.classList.contains('hidden');if(shouldHide&&game.classList.contains('food-crush-word'))game.classList.remove('food-crush-word')};
 new MutationObserver(syncWordMode).observe(game,{attributes:true,attributeFilter:['class']});
 new MutationObserver(syncWordMode).observe(get('wordArea'),{attributes:true,attributeFilter:['class']});
 // No full-screen screenshot is used as the board. Images are independent objects.
