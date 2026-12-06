@@ -2293,7 +2293,7 @@ makeTile=function(ch,r,c,from=null){
  const choice=unused.length?unused:pool;
  const index=choice[Math.floor(Math.random()*choice.length)];t.foodSkin=index;t.el.dataset.foodSkin=String(index);
  const art=document.createElement('span');art.className='food-art';art.setAttribute('aria-hidden','true');art.append(makeImage(assets.foods[index].src));
- const letter=document.createElement('span');letter.className='tile-letter';letter.textContent=ch;letter.setAttribute('aria-hidden','true');
+ const letter=document.createElement('span');letter.className='tile-letter';const normalizedLetter=String(ch).normalize('NFC');letter.textContent=normalizedLetter;letter.setAttribute('aria-hidden','true');
  t.el.replaceChildren(art,letter);t.el.setAttribute('aria-label','Chữ '+normalizedLetter+', hình '+assets.foods[index].name);
  return t;
 };
