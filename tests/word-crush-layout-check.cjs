@@ -277,7 +277,8 @@ async function exerciseBossRecall(browser) {
     await page.locator('#bossRecallInput').fill('Ấn – Hằng; Đê-can; gió mùa; nông nghiệp; Gúp-ta; IV–VI.');
     await page.click('#bossRecallSubmit');
     assert.equal(await page.locator('[data-recall]').count(),5,label+': recall rubric should appear only after free response is submitted');
-    await page.locator('[data-recall]').check();
+    const recallItems = page.locator('[data-recall]');
+    for (let i = 0; i < await recallItems.count(); i++) await recallItems.nth(i).check();
     await page.click('#bossRecallGrade');
 
     let info = await page.evaluate(() => ({
