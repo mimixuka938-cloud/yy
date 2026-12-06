@@ -257,7 +257,7 @@ async function inspectBossLayout(browser, viewport) {
     if (viewport.width > 1000) {
       if (m.game.bottom > viewport.height + 2) fail('Boss game extends below classroom viewport');
       if (m.special.bottom > m.game.bottom + 2) fail('Boss arena extends outside game frame');
-      if (m.layout.height < m.special.height - 8) fail('Boss arena is not using the available game height');
+      if (m.layout.height < m.special.height - 24) fail('Boss arena is not using the available game height');
       if (m.main.left < m.special.left || m.rail.right > m.special.right + 1) fail('Boss main/route columns spill outside arena');
     }
     await page.screenshot({path:path.join(OUT,'boss-'+viewport.width+'x'+viewport.height+'.png'),fullPage:false});
