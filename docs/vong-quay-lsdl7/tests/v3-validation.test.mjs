@@ -38,7 +38,8 @@ test('pending event and 10-copy correction survive reload through recall without
  for(const [i,q] of pack.entries())s=restored(r.gradeAssignment(s,{questionId:q.id,correct:i<2}));
  s=restored(r.settleParticipant(s,{correctionTerms:[{term:'Từ mẫu đã xác nhận',questionId:pack[2].id}]}));
  const id=r.activeParticipant(s).playerId,score=s.players.find(p=>p.id===id).score,term=s.tasks[0].terms[0];
- assert.equal(s.players.find(p=>p.id===id).safe,false);
+ assert.equal(s.players.find(p=>p.id===id).safe,true);
+ assert.ok(!r.nameEntriesV3(s).some(e=>e.id===id));
  s=restored(r.markCorrectionWritten(s,{playerId:id,termId:term.id}));
  s=restored(r.finishCorrection(s,{playerId:id,termId:term.id,recallPassed:true}));
  assert.equal(s.players.find(p=>p.id===id).safe,true);assert.equal(s.players.find(p=>p.id===id).score,score);
