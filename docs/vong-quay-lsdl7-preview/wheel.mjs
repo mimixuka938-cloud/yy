@@ -1,4 +1,4 @@
-import { configureAudio, playAudioCue, playFallbackTone, startSpinAudio, endSpinAudio, stopAllAudio } from './audio.mjs?v=4.0.0';
+import { configureAudio, playAudioCue, playFallbackTone, startSpinAudio, endSpinAudio, stopAllAudio } from './audio.mjs?v=4.0.1';
 
 /**
  * Presentation only: the caller picks and persists a result before animating.
@@ -314,7 +314,7 @@ function labelLayout(ctx, entry, segment, size, radius) {
     for (let fontSize = target; fontSize >= preferredMinimum; fontSize -= 2) sizes.push(fontSize);
     for (const fontSize of [18, 16, floor]) if (!sizes.includes(fontSize) && fontSize < preferredMinimum) sizes.push(fontSize);
     for (const fontSize of sizes) {
-      for (const horizontalScale of [1, .9, .8]) {
+      for (const horizontalScale of [1, .9, .8, .7, .6]) {
         for (const lines of variants) {
           const block = makeBlock(ctx, lines.map(text => ({ text, size: fontSize, weight: 700 })));
           const measured = { ...block, width: block.width * horizontalScale };
@@ -370,11 +370,19 @@ function labelLayout(ctx, entry, segment, size, radius) {
   // short code can shrink on a dense disk; the pointer readout keeps the full
   // label large. We never silently merge, remove or invent a numbered entry.
   const denseText = compact || label;
+  // Long exact bundles keep every question number. Tighten only the spacing
+  // around + and the horizontal glyph width before reducing text height.
+  const denseVariants = [...new Set([denseText, denseText.replace(/\s*\+\s*/gu, '+')])];
   for (const fontSize of [22, 20, 18, 16, 14, 12, 10, 8]) {
-    const block = makeBlock(ctx, [{ text: denseText, size: fontSize, weight: 800 }]);
-    for (const orientation of ['radial', 'tangential']) {
-      const fit = fitBlock(block, segment.sweep, radius, innerRadius, orientation);
-      if (fit) return { ...fit, compact: compact !== label, metadataVisible: false, dense: true };
+    for (const horizontalScale of [1, .9, .8, .7, .6]) {
+      for (const text of denseVariants) {
+        const block = makeBlock(ctx, [{ text, size: fontSize, weight: 800 }]);
+        const measured = { ...block, width: block.width * horizontalScale };
+        for (const orientation of ['radial', 'tangential']) {
+          const fit = fitBlock(measured, segment.sweep, radius, innerRadius, orientation);
+          if (fit) return { ...fit, horizontalScale, compact: !!compact && compact !== label, metadataVisible: false, dense: true };
+        }
+      }
     }
   }
   return null; // An exceptionally tiny slice remains available in the pointer readout.

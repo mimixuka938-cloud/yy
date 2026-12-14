@@ -1,8 +1,8 @@
-import * as rules from './v3-rules.mjs?v=4.0.0';
-import {slotQuestionExposure} from './wheel-slots.mjs?v=4.0.0';
-import {drawWheel,animateWheel,skipWheel,random} from './wheel.mjs?v=4.0.0';
-import {configureAudio,unlockAudio,setAudioScene,playAudioCue,previewAudio,stopAllAudio} from './audio.mjs?v=4.0.0';
-import {esc,icon,questionNumber,questionCode,questionTypeTitle,questionLocation,questionCriterion,questionMeta,individualWheelEntries,optionsHtml} from './ui.mjs?v=4.0.0';
+import * as rules from './v3-rules.mjs?v=4.0.1';
+import {slotQuestionExposure} from './wheel-slots.mjs?v=4.0.1';
+import {drawWheel,animateWheel,skipWheel,random} from './wheel.mjs?v=4.0.1';
+import {configureAudio,unlockAudio,setAudioScene,playAudioCue,previewAudio,stopAllAudio} from './audio.mjs?v=4.0.1';
+import {esc,icon,questionNumber,questionCode,questionTypeTitle,questionLocation,questionCriterion,questionMeta,individualWheelEntries,optionsHtml} from './ui.mjs?v=4.0.1';
 
 const COPY=value=>structuredClone(value);
 const $=selector=>document.querySelector(selector);
@@ -85,7 +85,12 @@ export function createV3App(ctx){
    const dense=Number(canvas.dataset.labelOverflow||0)>0||Number(canvas.dataset.minLabelPx||24)<18;
    zone.dataset.denseLabels=dense?'true':'false';
   });
-  updateReadingPages();
+  updateReadingPages();updateNameHint();
+ }
+ function updateNameHint(){
+  const hint=$('#v4-name-density-hint');if(!hint)return;
+  const hidden=[...document.querySelectorAll('#stage .wheel-wrap[data-wheel-kind="names"] canvas')].some(canvas=>canvas.clientWidth>0&&canvas.clientHeight>0&&Number(canvas.dataset.labelOverflow||0)>0);
+  hint.dataset.dense=hidden?'true':'false';hint.textContent=hidden?hint.dataset.denseText:hint.dataset.defaultText;
  }
  function afterRender(){
   configure();observer?.disconnect();clearInterval(timerInterval);
@@ -110,10 +115,10 @@ export function createV3App(ctx){
   const disabled=ctx.spinning()||!ctx.questions().length||(!pool.length&&!needsSharedQuestion())||(names&&twins&&eligible<2);
   const modeControls=names?'<div class="v3-mode-switch" role="group" aria-label="Số học sinh trong lượt">'+IDLE_MODES.map(([value,label])=>B('v3-mode',icon(value==='twins'?'users':'wheel')+label,'mode-button','data-mode="'+value+'" aria-pressed="'+(s().settings.nameMode===value)+'" '+(ctx.spinning()?'disabled':''))).join('')+'</div>':'';
   const control='<div class="spin-controls v4-spin-controls">'+B('spin',icon('wheel')+(ctx.spinning()?'Đang quay…':names?twins?'Quay hai bạn':'Quay chọn bạn':'Quay ô nhiệm vụ'),'primary-button wide',disabled?'disabled':'')+B('skip-effect',icon('skip')+' Bỏ qua hiệu ứng','outline-button skip-effect',ctx.spinning()?'':'hidden')+'</div>';
-  if(twins)return header('<div class="v4-header-controls">'+modeControls+focusControls()+'</div>')+'<div class="v3-twin-scene v4-twin-scene" data-focus="'+esc(settings().twinFocus||'both')+'"><div class="v3-twin-wheels v4-twin-wheels">'+wheelMarkup(0,true)+wheelMarkup(1,true)+pointerPreview(0,true,true)+pointerPreview(1,true,true)+'</div><div class="v3-twin-controls v4-twin-controls"><div class="turn-stats"><span class="pill">'+eligible+' bạn · 2 người khác nhau</span></div>'+control+B('wheel-map',icon('list')+' Họ tên & số vé','text-button')+'</div></div>'+footer();
+  if(twins)return header('<div class="v4-header-controls">'+modeControls+focusControls()+'</div>')+'<div class="v3-twin-scene v4-twin-scene" data-focus="'+esc(settings().twinFocus||'both')+'"><div class="v3-twin-wheels v4-twin-wheels">'+wheelMarkup(0,true)+wheelMarkup(1,true)+pointerPreview(0,true,true)+pointerPreview(1,true,true)+'</div><div class="v3-twin-controls v4-twin-controls"><div class="turn-stats"><span class="pill" id="v4-name-density-hint" data-default-text="'+eligible+' bạn · 2 người khác nhau" data-dense-text="Tên dày · Phóng A/B hoặc xem Họ tên">'+eligible+' bạn · 2 người khác nhau</span></div>'+control+B('wheel-map',icon('list')+' Họ tên & số vé','text-button')+'</div></div>'+footer();
   const qCount=pool.filter(e=>e.kind==='question').length,bundleCount=pool.filter(e=>e.slotKind==='bundle').length,eventCount=pool.filter(e=>e.kind==='event').length;
   const taskHint=slotMode()?'Ô đơn / tổ hợp · đúng số đã ghi':'Gói '+Math.min(s().turn?.settings.packSize||s().settings.packSize,ctx.questions().length)+' câu/người';
-  return header()+participantsStrip()+'<div class="wheel-scene v3-wheel-scene v4-wheel-scene '+(names?'v4-name-scene':'v4-task-scene')+'">'+wheelMarkup(0,names)+'<div class="scene-panel"><div class="scene-eyebrow eyebrow">'+(names?'ÔN TẬP LỊCH SỬ & ĐỊA LÍ 7':'VÒNG CÂU ĐƠN & TỔ HỢP')+'</div><h2 class="wheel-title">'+(names?'Ai lên bảng hôm nay?':'Nhiệm vụ nào đang chờ?')+'</h2>'+(names?modeControls:'<p class="wheel-subtitle"><span class="selected-name">'+esc(activePlayer()?.name)+'</span></p>')+'<div class="turn-stats">'+(names?'<span class="pill">'+eligible+' bạn trong vòng</span><span class="pill purple">'+pool.reduce((n,e)=>n+e.weight,0)+' vé</span>':'<span class="pill">'+qCount+' ô nhiệm vụ'+(bundleCount?' · '+bundleCount+' tổ hợp':'')+'</span><span class="pill purple">'+eventCount+' thẻ hợp lệ</span>')+'</div>'+pointerPreview(0,names)+'<p class="v4-scene-hint">'+esc(names?'Họ tên đầy đủ · kết quả giữ nguyên sau khi dừng':taskHint)+'</p>'+control+B('wheel-map',icon('list')+' Đối chiếu ô & xác suất','text-button wheel-legend-button')+(!pool.length?'<p class="help">'+(!ctx.questions().length?'Hãy bật câu hỏi trong Bộ lọc.':'Có người đang nghỉ hoặc sửa bài. Mở Sửa lỗi để tiếp tục.')+'</p>':'')+'</div></div>'+footer();
+  return header()+participantsStrip()+'<div class="wheel-scene v3-wheel-scene v4-wheel-scene '+(names?'v4-name-scene':'v4-task-scene')+'">'+wheelMarkup(0,names)+'<div class="scene-panel"><div class="scene-eyebrow eyebrow">'+(names?'ÔN TẬP LỊCH SỬ & ĐỊA LÍ 7':'VÒNG CÂU ĐƠN & TỔ HỢP')+'</div><h2 class="wheel-title">'+(names?'Ai lên bảng hôm nay?':'Nhiệm vụ nào đang chờ?')+'</h2>'+(names?modeControls:'<p class="wheel-subtitle"><span class="selected-name">'+esc(activePlayer()?.name)+'</span></p>')+'<div class="turn-stats">'+(names?'<span class="pill">'+eligible+' bạn trong vòng</span><span class="pill purple">'+pool.reduce((n,e)=>n+e.weight,0)+' vé</span>':'<span class="pill">'+qCount+' ô nhiệm vụ'+(bundleCount?' · '+bundleCount+' tổ hợp':'')+'</span><span class="pill purple">'+eventCount+' thẻ hợp lệ</span>')+'</div>'+pointerPreview(0,names)+'<p class="v4-scene-hint" '+(names?'id="v4-name-density-hint" data-default-text="Họ tên đầy đủ · kết quả giữ nguyên sau khi dừng" data-dense-text="Tên dày · Xem Họ tên & số vé để đọc đầy đủ"':'')+'>'+esc(names?'Họ tên đầy đủ · kết quả giữ nguyên sau khi dừng':taskHint)+'</p>'+control+B('wheel-map',icon('list')+(names?' Họ tên & số vé':' Đối chiếu ô & xác suất'),'text-button wheel-legend-button')+(!pool.length?'<p class="help">'+(!ctx.questions().length?'Hãy bật câu hỏi trong Bộ lọc.':'Có người đang nghỉ hoặc sửa bài. Mở Sửa lỗi để tiếp tục.')+'</p>':'')+'</div></div>'+footer();
  }
  function nameReveal(){const participants=s().turn?.participants||[];return header()+'<div class="v3-name-reveal '+(participants.length===2?'twins':'')+'" aria-live="polite"><div class="reveal-kicker eyebrow">'+(participants.length===2?'SINH ĐÔI ĐÃ GỌI TÊN':'MỜI BẠN LÊN BẢNG')+'</div><div class="v3-reveal-names">'+participants.map((p,i)=>{const student=person(s(),p.playerId);return '<article class="v3-reveal-person"><span class="participant-number">'+(i+1)+'</span><h2>'+esc(student?.name)+'</h2><p>HS '+String(s().players.findIndex(x=>x.id===p.playerId)+1).padStart(2,'0')+' · '+(s().turn.nameSnapshot.entries.find(e=>e.id===p.playerId)?.weight||student?.weight)+' vé khi quay'+(student?.shield?' · Có khiên':'')+'</p></article>';}).join('')+'</div><p>'+(slotMode()?'Quay ô câu đơn hoặc tổ hợp · làm đúng số đã công bố':'Gói '+s().turn.settings.packSize+' nhiệm vụ mỗi bạn')+' · chấm riêng từng người</p>'+B('ack-name',icon('chevron')+' Nhận gói câu hỏi','primary-button')+'</div>'+footer();}
  function packCard(q,index,active=false){return '<article class="v3-number-card '+(active?'active':'')+'" data-type="'+esc(q.type)+'"><span class="v3-question-type">'+esc(questionTypeTitle(q))+'</span><div class="v3-source-number">'+esc(questionNumber(q,true))+'</div><div class="v3-source-location">'+esc(questionLocation(q))+'</div>'+(q.type==='tf'?'<small>4 ý a–d · tính 1 nhiệm vụ</small>':'')+'<span class="v3-task-order">Nhiệm vụ '+(index+1)+'</span></article>';}
@@ -172,7 +177,7 @@ export function createV3App(ctx){
  }
  function handlePointer(detail,index=0){
   pointerReadouts[index]=detail;const suffix=index?'-2':'',label=$('#v3-pointer-label'+suffix),meta=$('#v3-pointer-meta'+suffix);if(!label)return;
-  const entry=presentEntry(detail.entry||{}),names=entry.kind==='name';label.textContent=entry.label||entry.fullLabel||'Đang quay';
+  const entry=presentEntry(detail.entry||{}),names=entry.kind==='name';if(names)updateNameHint();label.textContent=entry.label||entry.fullLabel||'Đang quay';
   if(meta)meta.textContent=names?'HS '+entry.code+(entry.weight>1?' · '+entry.weight+' vé':''):entry.kind==='event'?entry.fullLabel:entry.slotKind==='bundle'?(entry.questionIds?.length||entry.questions?.length||0)+' nhiệm vụ đã ghi trên ô':entry.fullLabel||'';
   const root=label.closest('.v4-pointer-preview');if(root){root.dataset.settled=detail.settled?'true':'false';const status=root.querySelector('.pointer-status');if(status)status.textContent=detail.settled?'ĐÃ CHỌN':'ĐANG ĐI QUA';}
  }
