@@ -462,6 +462,7 @@ function validateSessionV3(s,classroom,bankIds,snapshot=false){
     enumeration(p.weight,new Set([1,2,4,8]),'Số vé tên');number(p.remaining,0,2,'Thời hạn nhân bản',true);
     number(p.cooldown,0,100,'Số lượt nghỉ',true);number(p.answered,0,10000000,'Số câu đã trả lời',true);
     for(const key of ['safe','absent','archived','awaitingSafety','onBoard'])boolean(p[key],'Trạng thái '+key);
+    if(own(p,'teacherHidden'))boolean(p.teacherHidden,'Giáo viên tạm ẩn tên');
     if(own(p,'present'))boolean(p.present,'Có mặt');
     for(const key of ['revived','shield','substitutionsUsed','replacementsUsed'])number(p[key],0,1,'Giới hạn '+key,true);
     number(p.eligibleFromRound,1,1000001,'Lượt bắt đầu tham gia',true);
@@ -489,7 +490,7 @@ function validateSessionV3(s,classroom,bankIds,snapshot=false){
     if(task.status==='complete'&&(task.requiresRecall||terms.some(t=>!t.recalled)))fail('Nhiệm vụ còn thiếu kiểm tra nhớ lại.');
     if(task.status==='pending'){if(waiting.has(task.playerId))fail('Mỗi học sinh chỉ có một nhóm sửa đang chờ.');waiting.add(task.playerId);}
   }
-  for(const p of s.players){if(p.safe&&waiting.has(p.id))fail('Học sinh còn nhiệm vụ sửa chưa được an toàn.');if(p.awaitingSafety&&!waiting.has(p.id))fail('Trạng thái chờ sửa thiếu nhiệm vụ.');}
+  for(const p of s.players){if(p.awaitingSafety&&!waiting.has(p.id))fail('Trạng thái chờ sửa thiếu nhiệm vụ.');}
   if(s.turn!==null){
     const turn=record(s.turn,'Lượt đang chơi');id(turn.id);number(turn.round,1,s.round,'Số lượt đã chốt',true);v3Settings(turn.settings);
     const maxPack=['slots','templates'].includes(turn.settings.taskMode)?10:3;
