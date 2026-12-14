@@ -1,8 +1,8 @@
-import * as rules from './v3-rules.mjs?v=5.1.0';
-import {slotQuestionExposure} from './wheel-slots.mjs?v=5.1.0';
-import {drawWheel,animateWheel,skipWheel,random} from './wheel.mjs?v=5.1.0';
-import {configureAudio,unlockAudio,setAudioScene,playAudioCue,previewAudio,stopAllAudio} from './audio.mjs?v=5.1.0';
-import {esc,icon,questionNumber,questionCode,questionTypeTitle,questionLocation,questionCriterion,questionMeta,individualWheelEntries,optionsHtml} from './ui.mjs?v=5.1.0';
+import * as rules from './v3-rules.mjs?v=5.1.1';
+import {slotQuestionExposure} from './wheel-slots.mjs?v=5.1.1';
+import {drawWheel,animateWheel,skipWheel,random} from './wheel.mjs?v=5.1.1';
+import {configureAudio,unlockAudio,setAudioScene,playAudioCue,previewAudio,stopAllAudio} from './audio.mjs?v=5.1.1';
+import {esc,icon,questionNumber,questionCode,questionTypeTitle,questionLocation,questionCriterion,questionMeta,individualWheelEntries,optionsHtml} from './ui.mjs?v=5.1.1';
 
 const COPY=value=>structuredClone(value);
 const $=selector=>document.querySelector(selector);
@@ -208,7 +208,7 @@ export function createV3App(ctx){
   return label+' · '+p.pack.length+' câu';
  }
  function packReveal(){
-  const p=part(),perPage=p.pack.length<=8?p.pack.length:6,pages=Math.max(1,Math.ceil(p.pack.length/perPage)),page=Math.max(0,Math.min(pages-1,Number(ui().packPage)||0)),start=page*perPage,visible=p.pack.slice(start,start+perPage),max=p.pack.reduce((sum,q)=>sum+sourceMax(q),0);
+  const p=part(),perPage=(globalThis.innerWidth||1280)>=851?Math.min(10,p.pack.length):p.pack.length<=8?p.pack.length:6,pages=Math.max(1,Math.ceil(p.pack.length/perPage)),page=Math.max(0,Math.min(pages-1,Number(ui().packPage)||0)),start=page*perPage,visible=p.pack.slice(start,start+perPage),max=p.pack.reduce((sum,q)=>sum+sourceMax(q),0);
   return header()+participantsStrip()+'<div class="v3-pack-reveal v4-pack-reveal v5-pack-reveal" data-many="'+(p.pack.length>4)+'"><div class="reveal-kicker eyebrow">GÓI ĐÃ CHỐT · '+p.pack.length+' NHIỆM VỤ</div><h2>'+esc(activePlayer()?.name)+'</h2>'+(p.assignedSlot?.label?'<div class="v5-pack-title">'+esc(packHeading(p))+'</div>':'')+(pages>1?'<div class="v4-pack-index" aria-label="Toàn bộ câu được giao">'+p.pack.map((q,i)=>'<span class="'+(i>=start&&i<start+perPage?'active':'')+'">'+esc(sourceCode(q))+'</span>').join('')+'</div>':'')+'<div class="v3-number-grid v5-number-grid" data-count="'+visible.length+'">'+visible.map((q,i)=>packCard(q,start+i)).join('')+'</div>'+(pages>1?'<div class="v4-page-controls">'+B('v4-pack-page','← Trước','outline-button','data-page="'+(page-1)+'" '+(page===0?'disabled':''))+'<strong>Nhóm '+(page+1)+' / '+pages+'</strong>'+B('v4-pack-page','Tiếp →','outline-button','data-page="'+(page+1)+'" '+(page===pages-1?'disabled':''))+'</div>':'')+(p.packWarnings?.length?'<p class="v3-pack-warning">'+esc(p.packWarnings.join(' '))+'</p>':'')+creditNotice(p)+'<p class="v5-pass-note">Tối đa '+pointsText(max)+' điểm bài làm · đạt trên '+pointsText(max/2)+' để qua lượt</p>'+B('ack-pack',icon('book')+' Bắt đầu làm bài trên bảng','primary-button')+'</div>'+footer();
  }
  function questionIndex(p){if(ui().retryQuestionId)return p.pack.findIndex(q=>q.id===ui().retryQuestionId);return Number.isInteger(p.questionIndex)?p.questionIndex:p.grades.length;}

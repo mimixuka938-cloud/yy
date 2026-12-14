@@ -1,7 +1,8 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
-import {wheelReadout} from '../v3-app.mjs';
+import {wheelReadout,createV3App} from '../v3-app.mjs';
+import * as rules from '../v3-rules.mjs';
 import {drawWheel,pointerIndex,targetRotation} from '../wheel.mjs';
 import {expandedTaskTemplates,inspectTaskTemplates,resolveTaskTemplate} from '../task-templates.mjs';
 
@@ -49,4 +50,33 @@ test('large reader preserves complete student names and explains special cards',
  const shield=wheelReadout({id:'event:shield',kind:'event',label:'KHIÊN',fullLabel:'Thẻ bảo vệ'});
  assert.equal(shield.label,'Thẻ bảo vệ');
  assert.match(shield.meta,/Vẫn phải trả lời/u);
+});
+
+test('TV reveals every source in nine and ten question packages; mobile keeps paging',t=>{
+ const oldWidth=globalThis.innerWidth;t.after(()=>{if(oldWidth===undefined)delete globalThis.innerWidth;else globalThis.innerWidth=oldWidth;});
+ const templates=expandedTaskTemplates(questions,{report:false}).templates;
+ let game=rules.createSessionV3([{id:'tv-student',name:'Học sinh kiểm tra'}],{taskMode:'templates',events:false});
+ game=rules.acknowledgeNames(rules.resolvePending(rules.beginNameDraw(game,{rng:()=>0})));
+ const start=structuredClone(game),opts={questions,deckId:'tv-review',taskTemplates:templates};
+ const ctx={session:()=>game,state:()=>({settings:{taskMode:'templates'}}),spinning:()=>false,
+  stageHeader:()=>'<div class="stage-header"><span class="round-label">Lượt 1</span></div>',
+  button:(action,label,kind='',extra='')=>'<button class="'+kind+'" data-action="'+action+'" '+extra+'>'+label+'</button>'};
+ const controller=createV3App(ctx);
+ for(const [id,count] of [['v51-tn6-tl123',9],['v5-tn-10',10]]){
+  game=structuredClone(start);
+  const pool=rules.questionEntriesV3(game,questions,opts),index=pool.findIndex(e=>e.templateId===id);
+  assert.ok(index>=0);
+  const hit=(pool.slice(0,index).reduce((sum,e)=>sum+e.weight,0)+pool[index].weight/2)/pool.reduce((sum,e)=>sum+e.weight,0);
+  let first=true;game=rules.resolvePending(rules.beginQuestionDraw(game,{...opts,rng:()=>{if(first){first=false;return hit;}return .2;}}));
+  assert.equal(rules.activeParticipant(game).pack.length,count);
+  globalThis.innerWidth=1280;
+  const tv=controller.renderStage();
+  assert.equal((tv.match(/class="v3-number-card /gu)||[]).length,count);
+  assert.ok(tv.includes('data-count="'+count+'"'));
+  assert.doesNotMatch(tv,/Nhóm 1 \/ 2/u);
+  globalThis.innerWidth=390;
+  const mobile=controller.renderStage();
+  assert.equal((mobile.match(/class="v3-number-card /gu)||[]).length,6);
+  assert.match(mobile,/Nhóm 1 \/ 2/u);
+ }
 });

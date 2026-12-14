@@ -266,7 +266,7 @@ export function expandedTaskTemplates(questions=[],{report:includeReport=true}={
     return members.sort().join('|');
   };
   const seen=new Set(templates.map(signature).filter(Boolean));
-  function add(id,label,components,fullLabel,weight=1){
+  function add(id,label,components,fullLabel,weight=2){
     if(templates.length>=MAX_TASK_TEMPLATES)return false;
     const template={id:`v51-${id}`,label,fullLabel,weight,enabled:true,components};
     for(const part of components)if(part.kind==='fixed'){
@@ -277,7 +277,7 @@ export function expandedTaskTemplates(questions=[],{report:includeReport=true}={
   }
   const numbers=(type,filter=outline)=>[...new Set(scope.filter(q=>matches(q,{type,...filter})).map(sourceNumber).filter(n=>Number.isInteger(n)&&n>0))].sort((a,b)=>a-b);
   const code=n=>String(n).padStart(2,'0');
-  function numbered(type,ns,{prefix=type==='essay'?'tl':'tn',filter=outline,weight=1}={}){
+  function numbered(type,ns,{prefix=type==='essay'?'tl':'tn',filter=outline,weight=2}={}){
     const mark=type==='essay'?'TL':type==='mcq'?'TN':'C';
     return add(`${prefix}-${ns.map(code).join('-')}`,`${mark} ${ns.map(code).join('+')}`,[fixedPart(type,ns,filter)],`${filter.sourceSetId===WORKSHEET_SOURCE_SET?'Phiếu':'Đề cương'} · đúng ${ns.length} ${type==='essay'?'câu tự luận':type==='mcq'?'câu trắc nghiệm':'bài tính'}: ${ns.join(', ')}`,weight);
   }

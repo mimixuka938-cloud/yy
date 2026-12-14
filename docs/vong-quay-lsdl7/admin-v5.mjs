@@ -1,6 +1,6 @@
-import {esc,TYPE_LABELS,SUBJECT_LABELS,optionsHtml,questionScopeKey} from './ui.mjs?v=5.0.1';
-import {prepareV4Deck,questionsForFilters,filterDescription} from './admin-v4.mjs?v=5.0.1';
-import {defaultTaskTemplates,inspectTaskTemplates} from './task-templates.mjs?v=5.0.1';
+import {esc,TYPE_LABELS,SUBJECT_LABELS,optionsHtml,questionScopeKey} from './ui.mjs?v=5.1.1';
+import {prepareV4Deck,questionsForFilters,filterDescription} from './admin-v4.mjs?v=5.1.1';
+import {defaultTaskTemplates,expandedTaskTemplates,inspectTaskTemplates,MAX_TASK_TEMPLATES} from './task-templates.mjs?v=5.1.1';
 
 const copy=value=>structuredClone(value);
 export const WORKSHEET_SET_ID='worksheet-calculator-v1';
@@ -17,9 +17,42 @@ export function prepareV5Deck(deck){
   prepareV4Deck(deck);
   const defaults=defaultTaskTemplates(deck.questions).templates;
   if(!Array.isArray(deck.taskTemplates))deck.taskTemplates=defaults;
-  else for(const extra of defaults.filter(t=>t.id.startsWith('v5-extra-')))if(!deck.taskTemplates.some(t=>t.id===extra.id))deck.taskTemplates.push(copy(extra));
+  else for(const extra of defaults.filter(t=>t.id.startsWith('v5-extra-')))if(deck.taskTemplates.length<MAX_TASK_TEMPLATES&&!deck.taskTemplates.some(t=>t.id===extra.id))deck.taskTemplates.push(copy(extra));
   deck.taskTemplatesVersion=1;
   return deck;
+}
+
+/** Append the expanded library by stable ID; never replace teacher choices. */
+export function appendExpandedTemplates(questions,templates=[]){
+  const next=copy(Array.isArray(templates)?templates:[]),seen=new Set(next.map(item=>item.id));
+  const defaults=expandedTaskTemplates(questions,{report:false}).templates;
+  let added=0,limited=0;
+  for(const item of defaults){
+    if(seen.has(item.id))continue;
+    if(next.length>=MAX_TASK_TEMPLATES){limited++;continue;}
+    next.push(copy(item));seen.add(item.id);added++;
+  }
+  return {templates:next,added,limited,total:next.length};
+}
+
+/** Existing turns keep their exact bank until idle. Reopening never duplicates. */
+export function installV51Templates(deck,{locked=false,force=false}={}){
+  if(!deck||!Array.isArray(deck.questions))return {added:0,limited:0,total:0,queued:false,changed:false};
+  if(!force&&(deck.v51TemplatesVersion===1||deck.v51TemplatesPending))return {added:0,limited:0,total:(deck.pendingTaskTemplates||deck.taskTemplates||[]).length,queued:!!deck.v51TemplatesPending,changed:false};
+  const result=appendExpandedTemplates(deck.questions,deck.pendingTaskTemplates||deck.taskTemplates||[]);
+  if(locked){deck.pendingTaskTemplates=result.templates;deck.v51TemplatesPending=true;}
+  else{deck.taskTemplates=result.templates;deck.v51TemplatesVersion=1;delete deck.pendingTaskTemplates;delete deck.v51TemplatesPending;}
+  return {...result,queued:locked,changed:true};
+}
+
+/** This release opens all imported types once; later filter choices persist. */
+export function installV51State(state,{locked=true}={}){
+  if(!state?.settings||!Array.isArray(state.decks))return {changed:false,added:0,limited:0,openedAll:false};
+  const openedAll=state.settings.v51ExpansionVersion!==1;
+  if(openedAll){queueFilters(state.settings,ALL_FILTERS,locked);state.settings.v51ExpansionVersion=1;}
+  let changed=openedAll,added=0,limited=0;
+  for(const deck of state.decks){const result=installV51Templates(deck,{locked});changed||=result.changed;added+=result.added;limited+=result.limited;}
+  return {changed,added,limited,openedAll};
 }
 
 /** New V5 defaults affect the next idle turn only; old scores and draws stay intact. */
@@ -27,6 +60,10 @@ export function applyV5Defaults(settings){
   if(settings.v5DefaultsVersion!==1){
     settings.taskMode='templates';settings.eventShare=.15;settings.eventPreset='compact';
     settings.v5DefaultsVersion=1;
+  }
+  if(settings.v51DefaultsVersion!==1){
+    settings.taskMode='templates';settings.eventShare=.15;settings.eventPreset='all';
+    settings.v51DefaultsVersion=1;
   }
   if(!['templates','slots','legacy'].includes(settings.taskMode))settings.taskMode='templates';
   if(typeof settings.eventShare!=='number'||!Number.isFinite(settings.eventShare)||settings.eventShare<0||settings.eventShare>.8)settings.eventShare=.15;
@@ -36,7 +73,7 @@ export function applyV5Defaults(settings){
 export function syncIdleV5Settings(game,settings){
   if(game?.rulesVersion!==3||game.turn||game.pendingDraw||game.phase!=='idle')return false;
   applyV5Defaults(settings);game.settings||={};
-  const next={taskMode:settings.taskMode,eventShare:settings.eventShare,eventPreset:settings.eventPreset||'compact'};
+  const next={taskMode:settings.taskMode,eventShare:settings.eventShare,eventPreset:settings.eventPreset||'all'};
   const changed=Object.entries(next).some(([key,value])=>game.settings[key]!==value);
   Object.assign(game.settings,next);
   return changed;
@@ -54,6 +91,11 @@ export function applyPendingV5(state,game,worksheet){
   const deck=state.decks.find(d=>d.id===state.selectedDeckId)||state.decks[0];
   if(deck?.pendingTaskTemplates){deck.taskTemplates=copy(deck.pendingTaskTemplates);delete deck.pendingTaskTemplates;changed=true;}
   if(deck?.v5WorksheetPending&&worksheet){const merged=mergeWorksheet(deck,worksheet);Object.assign(deck,merged.deck);worksheetAdded=merged.added;delete deck.v5WorksheetPending;changed=true;}
+  if(deck?.v51TemplatesPending){
+    // Recheck after a queued worksheet merge so all fixed source IDs can bind.
+    const expanded=appendExpandedTemplates(deck.questions,deck.taskTemplates);
+    deck.taskTemplates=expanded.templates;deck.v51TemplatesVersion=1;delete deck.v51TemplatesPending;changed=true;
+  }
   return {changed,worksheetAdded};
 }
 
@@ -107,7 +149,7 @@ export function templateEditorBody(editor,filters=ALL_FILTERS){
   const active=new Set(report.entries.map(templateId)),sum=report.entries.reduce((n,t)=>n+(t.sourceWeight??t.templateWeight??t.weight??0),0);
   let html='<div class="notice green"><strong>Gói ngẫu nhiên và tổ hợp đúng số</strong><p>“6 TN” bốc đủ sáu câu khác nhau; “TN 06” là đúng câu số 6. Gói thiếu nguồn sẽ khóa cả gói, không tự bớt câu.</p></div>'+inventoryHtmlV5(deck,filters);
   if(editor.queued)html+='<div class="notice amber">Đang có lượt chơi. Cấu hình này sẽ áp dụng từ lượt kế tiếp; gói và họ tên đã công bố giữ nguyên.</div>';
-  html+='<div class="v5-template-toolbar">'+btn('v5-template-all','Đa dạng toàn đề','primary-button')+btn('v5-template-restore','Khôi phục mẫu tự động')+btn('wheel-slots','Mở các tổ hợp cố định V4','text-button')+'</div><p class="help">Trọng số là tỷ lệ trong nhóm nhiệm vụ. Mặc định nhiệm vụ 85%, thẻ 15% khi có thẻ hợp lệ; sau một biến cố, quay 100% nhiệm vụ. Xem “Đối chiếu ô & xác suất” để biết đúng tỷ lệ của lượt đang chơi.</p>';
+  html+='<div class="v5-template-toolbar">'+btn('v51-template-expand','Bổ sung tổ hợp phong phú','primary-button')+btn('v5-template-all','Đa dạng toàn đề')+btn('v5-template-restore','Khôi phục thư viện mở rộng')+btn('wheel-slots','Mở các tổ hợp cố định V4','text-button')+'</div><p class="help">Thư viện mở rộng có từng số TN, từng số TL, các cặp/bộ ba, gói dài, gói trộn và bài trong phiếu. Chỉ các gói đủ nguồn đang bật mới tham gia. Trọng số là tỷ lệ trong nhóm nhiệm vụ. Mặc định nhiệm vụ 85%, thẻ 15% khi có thẻ hợp lệ; sau một biến cố, quay 100% nhiệm vụ. Xem “Đối chiếu ô & xác suất” để biết đúng tỷ lệ của lượt đang chơi.</p>';
   if(editor.templateMessage)html+='<div class="notice green">'+esc(editor.templateMessage)+'</div>';
   html+='<details class="v5-template-composer"><summary>Thêm gói theo số lượng hoặc tổ hợp đã lưu</summary><p class="help">Nhập số câu từng dạng, tổng từ 1 đến 10. Mỗi lần trúng sẽ bốc các nguồn khác nhau trong phạm vi đang bật.</p><div class="v5-rubric-fields">'+['mcq','essay','short','tf'].map(type=>'<div><label class="field-label" for="v5-random-'+type+'">'+esc(typeLabel(type))+'</label><input class="input" id="v5-random-'+type+'" type="number" min="0" max="10" step="1" value="'+(type==='mcq'?1:0)+'"></div>').join('')+'</div><div class="row wrap">'+btn('v5-add-random-template','Thêm gói ngẫu nhiên','primary-button')+btn('v5-import-fixed-slots','Thêm các tổ hợp V4 vào mẫu gói')+'</div></details>';
   html+='<div class="v5-template-list">'+templates.map(t=>{

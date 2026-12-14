@@ -1,18 +1,18 @@
-import {parseRoster,makePlayers,eligiblePlayers,pickWeighted,advanceDraw,settleTurn,resetPlayers,uid,normalizeWeightsForPool} from './core.mjs?v=5.1.0';
-import {validateState} from './validation.mjs?v=5.1.0';
-import {parseSyllabus,parsePastedSyllabus} from './parser.mjs?v=5.1.0';
-import {readPdf} from './pdf-reader.mjs?v=5.1.0';
-import {readDocx} from './docx-reader.mjs?v=5.1.0';
-import {icon,esc,fold,initials,TYPE_LABELS,SUBJECT_LABELS,qlabel,questionNumber,questionMeta,questionShortMeta,questionScopeKey,groupQuestions,makeNameEntries,projectNameEntries,projectWheelEntries,projectedIndex,optionsHtml} from './ui.mjs?v=5.1.0';
-import {drawWheel,animateWheel,random,skipWheel,setSoundEnabled,stopAudio,loadWheelFonts,playCue} from './wheel.mjs?v=5.1.0';
-import {clipboardTableText,matchRoster} from './roster-ui.mjs?v=5.1.0';
-import {createV3App,createV3Session} from './v3-app.mjs?v=5.1.0';
-import {previewReferenceMerge,mergeReferenceContent} from './bank-v3.mjs?v=5.1.0';
-import {parseWheelSlots,defaultWheelSlots,formatSlotLabel,inspectWheelSlots} from './wheel-slots.mjs?v=5.1.0';
-import {prepareV4Deck,applyV4Defaults,syncIdleV4Settings,questionsForFilters,deckInventory,filterDescription,inventoryHtml,mergeSlotDraft,editorScopeQuestions,slotEditorBody,REFERENCE_DECK_ID} from './admin-v4.mjs?v=5.1.0';
-import {prepareV5Deck,installV51Templates,installV51State,appendExpandedTemplates,applyV5Defaults,syncIdleV5Settings,queueFilters,applyPendingV5,mergeWorksheet,templateInventory,inventoryHtmlV5,templateEditorBody,ALL_FILTERS,WORKSHEET_SET_ID,assessmentLedgerBody,assessmentReviewBody,assessmentNumber} from './admin-v5.mjs?v=5.1.0';
-import {expandedTaskTemplates} from './task-templates.mjs?v=5.1.0';
-import {ensureAssessmentBook,createAssessment,setActiveAssessment,configureAssessment,syncAssessmentSession,assessmentSummary,reviewAssessmentEntry,assessmentRows,exportAssessmentCSV,assessmentActive} from './assessment.mjs?v=5.1.0';
+import {parseRoster,makePlayers,eligiblePlayers,pickWeighted,advanceDraw,settleTurn,resetPlayers,uid,normalizeWeightsForPool} from './core.mjs?v=5.1.1';
+import {validateState} from './validation.mjs?v=5.1.1';
+import {parseSyllabus,parsePastedSyllabus} from './parser.mjs?v=5.1.1';
+import {readPdf} from './pdf-reader.mjs?v=5.1.1';
+import {readDocx} from './docx-reader.mjs?v=5.1.1';
+import {icon,esc,fold,initials,TYPE_LABELS,SUBJECT_LABELS,qlabel,questionNumber,questionMeta,questionShortMeta,questionScopeKey,groupQuestions,makeNameEntries,projectNameEntries,projectWheelEntries,projectedIndex,optionsHtml} from './ui.mjs?v=5.1.1';
+import {drawWheel,animateWheel,random,skipWheel,setSoundEnabled,stopAudio,loadWheelFonts,playCue} from './wheel.mjs?v=5.1.1';
+import {clipboardTableText,matchRoster} from './roster-ui.mjs?v=5.1.1';
+import {createV3App,createV3Session} from './v3-app.mjs?v=5.1.1';
+import {previewReferenceMerge,mergeReferenceContent} from './bank-v3.mjs?v=5.1.1';
+import {parseWheelSlots,defaultWheelSlots,formatSlotLabel,inspectWheelSlots} from './wheel-slots.mjs?v=5.1.1';
+import {prepareV4Deck,applyV4Defaults,syncIdleV4Settings,questionsForFilters,deckInventory,filterDescription,inventoryHtml,mergeSlotDraft,editorScopeQuestions,slotEditorBody,REFERENCE_DECK_ID} from './admin-v4.mjs?v=5.1.1';
+import {prepareV5Deck,installV51Templates,installV51State,appendExpandedTemplates,applyV5Defaults,syncIdleV5Settings,queueFilters,applyPendingV5,mergeWorksheet,templateInventory,inventoryHtmlV5,templateEditorBody,ALL_FILTERS,WORKSHEET_SET_ID,assessmentLedgerBody,assessmentReviewBody,assessmentNumber} from './admin-v5.mjs?v=5.1.1';
+import {expandedTaskTemplates} from './task-templates.mjs?v=5.1.1';
+import {ensureAssessmentBook,createAssessment,setActiveAssessment,configureAssessment,syncAssessmentSession,assessmentSummary,reviewAssessmentEntry,assessmentRows,exportAssessmentCSV,assessmentActive} from './assessment.mjs?v=5.1.1';
 
 const QA_MODE=new URLSearchParams(location.search).get('qa')==='1';
 const TV_PRESET=new URLSearchParams(location.search).get('tv')==='1';
@@ -450,7 +450,7 @@ function saveTemplates(){
 async function addWorksheet(){
  if(modal?.name!=='bank'||modal.importing)return;
  const target=modal;target.draft.title=$('#deck-name')?.value||target.draft.title;
- if(!worksheetAsset){const response=await fetch('assets/worksheet-calculator-v1.json?v=5.1.0');if(!response.ok)throw new Error('Chưa tải được phiếu máy tính; thử lại khi kết nối ổn định.');worksheetAsset=await response.json();}
+ if(!worksheetAsset){const response=await fetch('assets/worksheet-calculator-v1.json?v=5.1.1');if(!response.ok)throw new Error('Chưa tải được phiếu máy tính; thử lại khi kết nối ổn định.');worksheetAsset=await response.json();}
  if(modal!==target)return;
  const merged=mergeWorksheet(target.draft,worksheetAsset);target.draft=merged.deck;
  target.worksheetMessage=merged.added?'Đã thêm '+merged.added+' nguồn từ phiếu, giữ số C01–10 và C12–15. Ý D của C15 được chấm tay. Bấm Lưu bộ câu hỏi để dùng.':'Phiếu đã có trong bộ này; không tạo bản trùng. Các chỉnh sửa và câu giáo viên tắt được giữ nguyên.';
@@ -915,19 +915,19 @@ async function init(){
   const raw=localStorage.getItem(KEY);lastStoredValue=raw;let saved;if(raw){try{saved=JSON.parse(raw);}catch{throw new Error('Dữ liệu đã lưu không đọc được. Hãy tải bản dữ liệu để giữ lại trước khi bắt đầu mới.');}}
   if(saved){state=validateState(saved);for(const game of Object.values(state.sessions))game.rulesVersion??=2;}
   else{
-   const res=await fetch('assets/reference-deck.json?v=5.1.0');if(!res.ok)throw new Error('Chưa mở được bộ 42 số câu.');
+   const res=await fetch('assets/reference-deck.json?v=5.1.1');if(!res.ok)throw new Error('Chưa mở được bộ 42 số câu.');
    const deck=prepareDeck(await res.json()),id=uid();
    const students=['Nguyễn Minh An','Trần Ngọc Bình','Lê Ngọc Chi','Phạm Hoàng Duy','Võ Thanh Hà','Đỗ Gia Minh','Bùi Khánh Ngọc','Lê Minh Phong'].map(function(name){return {id:uid(),name};});
    state={version:1,classes:[{id,name:'Lớp 7A · minh họa',students,isDemo:true}],selectedClassId:id,decks:[deck],selectedDeckId:deck.id,sessions:{},settings:{subject:'all',type:'all',section:'all',packSize:2,v3PackSize:2,mixedPack:true,taskMode:'templates',eventShare:.15,eventPreset:'all',v5DefaultsVersion:1,events:true,sound:true,tv:true,tvProfile:'classroom-45',textSize:'very-large',motion:matchMedia('(prefers-reduced-motion: reduce)').matches?'reduced':'full',spinSpeed:'cinematic',boardMode:true,nameMode:'single',questionPreset:'study',musicVolume:25,sfxVolume:50,masterVolume:60}};
   }
-  if(!state.decks.some(deck=>deck.id==='reference-lsdl7-hk1-2627')){try{const res=await fetch('assets/reference-deck.json?v=5.1.0');if(res.ok)state.decks.push(prepareDeck(await res.json()));}catch{}}
+  if(!state.decks.some(deck=>deck.id==='reference-lsdl7-hk1-2627')){try{const res=await fetch('assets/reference-deck.json?v=5.1.1');if(res.ok)state.decks.push(prepareDeck(await res.json()));}catch{}}
   const current=state.sessions[state.selectedClassId],reference=state.decks.find(deck=>deck.id==='reference-lsdl7-hk1-2627');
   if(reference&&demoDeck()&&(!current||current.phase==='idle'&&!current.pendingDraw)){state.selectedDeckId=reference.id;state.settings.subject='all';state.settings.type='all';state.settings.section='all';}
   if(current?.rulesVersion===2&&current.phase==='idle'&&!current.pendingDraw&&!current.log?.length&&!current.history?.length&&!current.tasks?.length&&current.round===1&&current.players.every(p=>p.score===10&&!p.answered&&!p.safe&&p.weight===1&&!p.remaining&&!p.shield&&!p.revived)){state.sessions[state.selectedClassId]=newSession(getClass().students);state.settings.spinSpeed='cinematic';}
   applyV5Defaults(state.settings);state.kttx=ensureAssessmentBook(state.kttx);state.settings.boardMode??=true;state.settings.musicVolume??=25;state.settings.sfxVolume??=50;state.settings.masterVolume??=60;
   if(TV_PRESET||state.settings.tvPresetVersion!==1){state.settings.tv=true;state.settings.textSize='very-large';state.settings.tvPresetVersion=1;}
   state.decks.forEach(prepareV5Deck);
-  try{const sheet=await fetch('assets/worksheet-calculator-v1.json?v=5.1.0');if(sheet.ok)worksheetAsset=await sheet.json();}catch{}
+  try{const sheet=await fetch('assets/worksheet-calculator-v1.json?v=5.1.1');if(sheet.ok)worksheetAsset=await sheet.json();}catch{}
   const installingWorksheet=state.settings.v5WorksheetInstallVersion!==1&&!!worksheetAsset;
   if(installingWorksheet){
    getDeck().v5WorksheetPending=true;queueFilters(state.settings,ALL_FILTERS,true);state.settings.v5WorksheetInstallVersion=1;

@@ -1069,6 +1069,12 @@ body[data-v5-max="true"] #stage::after { inset:5px; border-radius:15px; }
 .v5-number-grid .v3-number-card:nth-child(9) { animation-delay:640ms; }.v5-number-grid .v3-number-card:nth-child(10) { animation-delay:720ms; }
 .v5-number-grid .v3-number-card[data-worksheet="true"] { background:linear-gradient(150deg,#def8e7,#b7ddce); border-color:#9ddbba; color:#153b33; }
 .v5-number-grid .v3-number-card[data-worksheet="true"] .v3-question-type,.v5-number-grid .v3-number-card[data-worksheet="true"] .v3-source-location { color:#235548; }
+.v5-pack-reveal[data-many="true"] .v3-task-order { display:none; }
+@media (max-height:800px) and (min-width:851px) {
+ .v5-pack-reveal[data-many="true"] .v5-number-grid .v3-number-card { padding:6px 8px!important; gap:2px; }
+ .v5-pack-reveal[data-many="true"] .v3-source-location,.v5-pack-reveal[data-many="true"] .v3-number-card>small { display:none; }
+ .v5-pack-reveal[data-many="true"] .v3-number-card[data-worksheet="true"] .v3-question-type::before { content:"PHIẾU · "; }
+}
 .v5-rounding { margin:16px 0; padding:14px 20px; border-left:5px solid #278f76; border-radius:0 14px 14px 0; background:#d9ecdf; color:#1e4c3e; font-size:clamp(26px,2.15vw,40px); font-weight:600; line-height:1.4; }
 .v5-rubric-backdrop { position:absolute; z-index:39; inset:0; background:#10081caa; backdrop-filter:blur(5px); }
 .v5-rubric-sheet { position:absolute; z-index:40; inset:14px 20px; overflow:hidden; padding:22px 28px; display:flex; flex-direction:column; gap:13px; min-height:0; border:2px solid #d5c28f; border-radius:25px; color:#352143; background:linear-gradient(150deg,#fff7df,#f4e9f2); box-shadow:0 20px 90px #08020fd9; }

@@ -1,6 +1,6 @@
-import {esc,TYPE_LABELS,SUBJECT_LABELS,optionsHtml,questionScopeKey} from './ui.mjs?v=5.1.0';
-import {prepareV4Deck,questionsForFilters,filterDescription} from './admin-v4.mjs?v=5.1.0';
-import {defaultTaskTemplates,expandedTaskTemplates,inspectTaskTemplates,MAX_TASK_TEMPLATES} from './task-templates.mjs?v=5.1.0';
+import {esc,TYPE_LABELS,SUBJECT_LABELS,optionsHtml,questionScopeKey} from './ui.mjs?v=5.1.1';
+import {prepareV4Deck,questionsForFilters,filterDescription} from './admin-v4.mjs?v=5.1.1';
+import {defaultTaskTemplates,expandedTaskTemplates,inspectTaskTemplates,MAX_TASK_TEMPLATES} from './task-templates.mjs?v=5.1.1';
 
 const copy=value=>structuredClone(value);
 export const WORKSHEET_SET_ID='worksheet-calculator-v1';

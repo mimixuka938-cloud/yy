@@ -1,4 +1,4 @@
-import { configureAudio, playAudioCue, playFallbackTone, startSpinAudio, endSpinAudio, stopAllAudio } from './audio.mjs?v=5.0.1';
+import { configureAudio, playAudioCue, playFallbackTone, startSpinAudio, endSpinAudio, stopAllAudio } from './audio.mjs?v=5.1.1';
 
 /**
  * Presentation only: the caller picks and persists a result before animating.
@@ -285,7 +285,7 @@ function makeBlock(ctx, lines) {
 
 /** A measured label rectangle must stay inside its wedge and clear the hub. */
 function fitBlock(block, sweep, radius, innerRadius, orientation) {
-  const padding = sweep < .14 ? .8 : 2;
+  const padding = sweep < .04 ? .45 : sweep < .14 ? .8 : 2;
   const radialHalf = (orientation === 'radial' ? block.width : block.height) / 2 + padding;
   const tangentHalf = (orientation === 'radial' ? block.height : block.width) / 2 + padding;
   const usableRadius = radius - 12;
@@ -385,7 +385,9 @@ function labelLayout(ctx, entry, segment, size, radius) {
   const denseText = compact || label;
   // Long exact bundles keep every question number. Tighten only the spacing
   // around + and the horizontal glyph width before reducing text height.
-  const denseVariants = [...new Set([denseText, denseText.replace(/\s*\+\s*/gu, '+')])];
+  const exactCode=/^(?:TN|TL|ĐS|C|TÍNH)\s+\d+(?:\s*[+–-]\s*\d+)*$/u.test(denseText);
+  const unpadded=exactCode?denseText.replace(/\b0+(?=\d)/gu,''):denseText;
+  const denseVariants = [...new Set([denseText, denseText.replace(/\s*\+\s*/gu, '+'),unpadded.replace(/\s*\+\s*/gu,'+')])];
   for (const fontSize of [22, 20, 18, 16, 14, 12, 10, 8]) {
     for (const horizontalScale of [1, .9, .8, .7, .6]) {
       for (const text of denseVariants) {
@@ -468,7 +470,9 @@ function paintDisk(canvas, state) {
     ctx.fill();
     if (segments.length > 1) {
       ctx.strokeStyle = '#211A36b3';
-      ctx.lineWidth = Math.max(1.5, Math.min(2.6, size / 270));
+      // Dense task wheels keep their true weighted geometry. A thin seam
+      // leaves each coloured sliver visible instead of covering it in ink.
+      ctx.lineWidth = segments.length>80 ? Math.max(.65,Math.min(1.25,size/800)) : Math.max(1.5, Math.min(2.6, size / 270));
       ctx.stroke();
     }
     if (index === highlightIndex && geometry.segments.length) {
@@ -504,6 +508,7 @@ function paintDisk(canvas, state) {
     canvas.dataset.metadataInLegend = String(missingMetadataCount);
     canvas.dataset.minLabelPx = Number.isFinite(minLabelSize) ? String(minLabelSize) : '0';
     canvas.dataset.segmentCount = String(geometry.segments.length);
+    canvas.dataset.denseDisk = String(geometry.segments.length>80);
   }
 }
 

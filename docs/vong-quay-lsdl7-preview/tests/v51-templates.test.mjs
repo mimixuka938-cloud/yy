@@ -15,6 +15,8 @@ test('expanded library retains V5 definitions and adds 130 deterministic, valid 
   const expanded=expandedTaskTemplates(questions),report=inspectTaskTemplates(questions,expanded.templates);
   assert.equal(original.length,26);assert.equal(expanded.templates.length,156);assert.equal(report.entries.length,156);
   assert.deepEqual(expanded.templates.slice(0,original.length),original);assert.deepEqual(expanded.skipped,[]);
+  assert.ok(expanded.templates.slice(original.length).every(t=>t.weight===2));
+  assert.equal(expanded.templates.reduce((sum,t)=>sum+t.weight,0),366);
   assert.equal(new Set(expanded.templates.map(t=>t.id)).size,156);
   assert.ok(expanded.templates.every(t=>!taskTemplateProblem(t)));
   assert.deepEqual(expandedTaskTemplates(questions.slice().reverse()),expanded);

@@ -17,18 +17,18 @@
 <div id="status" role="status">Danh sách minh họa; không thay dữ liệu chơi thật.</div>
 <main class="frame-space"><iframe title="Giao diện trò chơi kiểm tra" src="about:blank" allow="fullscreen"></iframe></main>
 <script type="module">
-import * as rules from '../v3-rules.mjs?v=5.1.0';
-import {defaultWheelSlots} from '../wheel-slots.mjs?v=5.1.0';
+import * as rules from '../v3-rules.mjs?v=5.1.1';
+import {defaultWheelSlots} from '../wheel-slots.mjs?v=5.1.1';
 const $=s=>document.querySelector(s),frame=$('iframe'),space=$('.frame-space'),status=$('#status');
 const KEY='vong-quay-lop-hoc.v2.qa';
 const names=['Nguyễn Hoàng Minh Anh','Trần Lê Phương Thảo','Phạm Nguyễn Bảo Ngọc','Lê Hoàng Khánh Linh','Võ Trần Gia Huy','Đặng Nguyễn Hải Đăng','Bùi Lê Quỳnh Anh','Hoàng Phạm Minh Khang','Đỗ Nguyễn Ngọc Mai','Hồ Lê Bảo Châu','Ngô Trần Thiên Phúc','Dương Hoàng Gia Bảo','Mai Nguyễn Diệu Anh','Đinh Trần Nhật Nam','Cao Phạm Thùy Dung','Tạ Nguyễn Khánh An','Phan Lê Hoài Phương','Vũ Hoàng Đức Minh','Trịnh Nguyễn Thu Hà','Lý Trần Anh Thư','Đoàn Phạm Hữu Phước','Tô Nguyễn Minh Quân','Lương Trần Ngọc Hân','Chu Lê Hoàng Bảo Anh'];
 function layout(){const [w,h]=$('#size').value.split(',').map(Number),scale=Math.min(1,(innerWidth-16)/w,Math.max(200,innerHeight-$('header').offsetHeight-status.offsetHeight-16)/h);frame.style.width=w+'px';frame.style.height=h+'px';frame.style.transform='scale('+scale+')';space.style.width=w*scale+'px';space.style.height=h*scale+'px';}
-function reload(){frame.src='../index.html?qa=1&tv=1&v=5.1.0&run='+Date.now();}
+function reload(){frame.src='../index.html?qa=1&tv=1&v=5.1.1&run='+Date.now();}
 function winnerRng(entries,id){const i=entries.findIndex(e=>e.id===id);if(i<0)throw new Error('Không tìm được ô '+id);const before=entries.slice(0,i).reduce((a,e)=>a+e.weight,0),total=entries.reduce((a,e)=>a+e.weight,0);return ()=> (before+entries[i].weight/2)/total;}
 async function prepare(){
  const count=Number($('#count').value),scene=$('#scene').value;
  const students=Array.from({length:count},(_,i)=>({id:'visual-student-'+(i+1),name:names[i%names.length],absent:false}));
- let deck=await fetch('../assets/reference-deck.json?v=5.1.0').then(r=>r.json());
+ let deck=await fetch('../assets/reference-deck.json?v=5.1.1').then(r=>r.json());
  deck.questions.forEach(q=>q.deckId=deck.id);
  deck.wheelSlots=defaultWheelSlots(deck.questions).slots;
  if(scene==='only7'){deck.id='visual-seven';deck.title='Minh họa · chỉ 7 tự luận';deck.isReference=false;deck.questions=deck.questions.filter(q=>q.type==='essay');deck.questions.forEach(q=>q.deckId=deck.id);deck.wheelSlots=[];}
