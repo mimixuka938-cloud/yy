@@ -1,0 +1,106 @@
+{
+  "version": 1,
+  "sampleRate": 32000,
+  "originalScore": true,
+  "assets": {
+    "lobby": {
+      "file": "lobby-adventure.ogg",
+      "duration": 32.0,
+      "bytes": 277822,
+      "peak": 0.56316,
+      "rms": 0.11392
+    },
+    "spinBody": {
+      "file": "spin-harmony.ogg",
+      "duration": 7.0,
+      "bytes": 37862,
+      "peak": 0.53645,
+      "rms": 0.12399
+    },
+    "spinRhythm": {
+      "file": "spin-drums.ogg",
+      "duration": 7.0,
+      "bytes": 42257,
+      "peak": 0.4689,
+      "rms": 0.04521
+    },
+    "spinAir": {
+      "file": "spin-magic.ogg",
+      "duration": 7.0,
+      "bytes": 45382,
+      "peak": 0.25787,
+      "rms": 0.03004
+    },
+    "spinFast": {
+      "file": "spin-fast.ogg",
+      "duration": 3.0,
+      "bytes": 26748,
+      "peak": 0.74485,
+      "rms": 0.15784
+    },
+    "spinNormal": {
+      "file": "spin-normal.ogg",
+      "duration": 4.5,
+      "bytes": 35702,
+      "peak": 0.74486,
+      "rms": 0.16806
+    },
+    "cues": {
+      "file": "classroom-cues.ogg",
+      "duration": 12.14,
+      "bytes": 70287,
+      "peak": 0.72,
+      "rms": 0.1452
+    }
+  },
+  "cues": {
+    "click": {
+      "offset": 0.0,
+      "duration": 0.12
+    },
+    "tick": {
+      "offset": 0.27,
+      "duration": 0.1
+    },
+    "stop": {
+      "offset": 0.52,
+      "duration": 0.42
+    },
+    "page": {
+      "offset": 1.09,
+      "duration": 0.25
+    },
+    "reveal": {
+      "offset": 1.49,
+      "duration": 0.8
+    },
+    "lucky": {
+      "offset": 2.44,
+      "duration": 1.35
+    },
+    "multiplier": {
+      "offset": 3.94,
+      "duration": 1.05
+    },
+    "twin": {
+      "offset": 5.14,
+      "duration": 1.25
+    },
+    "revive": {
+      "offset": 6.54,
+      "duration": 1.25
+    },
+    "shield": {
+      "offset": 7.94,
+      "duration": 1.2
+    },
+    "safe": {
+      "offset": 9.29,
+      "duration": 1.5
+    },
+    "encourage": {
+      "offset": 10.94,
+      "duration": 1.05
+    }
+  }
+}

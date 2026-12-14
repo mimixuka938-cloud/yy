@@ -13,7 +13,7 @@ const FULL_NAME_HEADERS = new Set([
   'ten hoc sinh', 'full name', 'fullname', 'student name', 'name',
 ]);
 const FAMILY_HEADERS = new Set([
-  'ho', 'ho dem', 'ho lot', 'ho va ten dem', 'surname', 'last name', 'family name',
+  'ho', 'ho dem', 'ho lot', 'ho va ten dem', 'ho va ten lot', 'surname', 'last name', 'family name',
 ]);
 const GIVEN_HEADERS = new Set(['ten', 'ten goi', 'given name', 'first name']);
 const ORDINAL_HEADERS = new Set(['stt', 'so thu tu', 'tt', 'no', 'number']);
@@ -106,7 +106,19 @@ function parseTSV(text) {
   }
   row.push(value);
   rows.push(row);
-  return { rows: rows.filter(cells => cells.some(cell => cleanCell(cell))), unclosedQuote: quoted };
+  const kept = rows.map((cells, index) => ({cells, sourceRow: index + 1})).filter(row => row.cells.some(cell => cleanCell(cell)));
+  return { rows: kept.map(row => row.cells), sourceRows: kept.map(row => row.sourceRow), unclosedQuote: quoted };
+}
+
+function guessSplitNameColumns(rows, width) {
+  // The confirmed classroom format is surname/middle names + given name.
+  // Numeric ordinals and empty columns do not become part of a student's name.
+  const textual = [];
+  for (let index = 0; index < width; index += 1) {
+    const values = rows.map(row => cleanCell(row[index])).filter(Boolean);
+    if (values.every(value => /\p{L}/u.test(value) && !/\d/u.test(value))) textual.push(index);
+  }
+  return textual.length === 2 && textual[1] === textual[0] + 1 ? textual : null;
 }
 
 function normalizeSelection(column, width) {
@@ -152,6 +164,9 @@ export function parseRoster(text, { column = null } = {}) {
   const normalized = text.normalize('NFC').replace(/\uFEFF/g, '').replace(/\r\n?/g, '\n');
   const warnings = [];
   let rawNames = [];
+  let sourceRows = [];
+  let sourceCells = [];
+  let nameParts = [];
   let metadata = {};
 
   if (normalized.includes('\t')) {
@@ -174,10 +189,11 @@ export function parseRoster(text, { column = null } = {}) {
     }
     const header = headerIndex >= 0 ? rows[headerIndex] : null;
     const data = rows.slice(headerIndex + 1);
+    const splitGuess = !detected ? guessSplitNameColumns(data, width) : null;
     const selected = column !== null
       ? normalizeSelection(column, width)
-      : detected || [guessNameColumn(data, width)];
-    if (column === null && !detected && width > 1) {
+      : detected || splitGuess || [guessNameColumn(data, width)];
+    if (column === null && !detected && !splitGuess && width > 1) {
       warnings.push('Chưa nhận diện rõ cột họ tên; đang dùng cột ' + (selected[0] + 1) + '. Hãy kiểm tra bản xem trước.');
     }
     if (headerIndex > 0) {
@@ -193,17 +209,27 @@ export function parseRoster(text, { column = null } = {}) {
         sample: data.slice(0, 3).map(row => cleanCell(row[index])).filter(Boolean).join(' · '),
       })),
       selectedColumn: selected.length === 1 ? selected[0] : selected,
+      combinedColumns: selected.length > 1,
+      headerDetected: headerIndex >= 0,
     };
     rawNames = data.map(row => selected.map(index => row[index] ?? '').join(' '));
+    nameParts = data.map(row => selected.map(index => cleanCell(row[index])));
+    sourceCells = data.map(row => row.map(cleanCell));
+    sourceRows = parsed.sourceRows.slice(headerIndex + 1);
   } else {
     if (column !== null) normalizeSelection(column, 1);
     rawNames = normalized.split('\n');
+    nameParts = rawNames.map(value => [cleanCell(value)]);
+    sourceCells = nameParts;
+    sourceRows = rawNames.map((_, index) => index + 1);
   }
 
   const names = [];
+  const previewRows = [];
+  let hasBlockingIssues = false;
   let skipped = 0;
   let longNames = 0;
-  for (const raw of rawNames) {
+  for (const [rawIndex, raw] of rawNames.entries()) {
     if (!cleanCell(raw)) continue;
     const name = cleanName(raw);
     const key = headerKey(name);
@@ -213,10 +239,19 @@ export function parseRoster(text, { column = null } = {}) {
       continue;
     }
     if (Array.from(name).length > 100) longNames += 1;
+    const parts = nameParts[rawIndex] || [name];
+    const incomplete = parts.length > 1 && parts.some(part => !part);
+    const issues = [];
+    if (incomplete) issues.push('Thiếu một ô họ đệm hoặc tên; kiểm tra đúng hàng này.');
+    if (name.length > 200) issues.push('Tên dài hơn 200 ký tự; cần sửa trước khi lưu.');
+    if (issues.length) hasBlockingIssues = true;
+    previewRows.push({sourceRow:sourceRows[rawIndex],sourceLine:sourceRows[rawIndex],index:names.length,name,cells:sourceCells[rawIndex],parts,family:parts.length>1?parts[0]:'',given:parts.length>1?parts.slice(1).join(' '):'',incomplete,issues});
     names.push(name);
   }
   if (skipped) warnings.push('Đã bỏ ' + skipped + ' dòng không có tên hợp lệ.');
   if (longNames) warnings.push('Có ' + longNames + ' tên dài hơn 100 ký tự; hãy kiểm tra dữ liệu dán.');
+  const missing = previewRows.filter(row => row.incomplete);
+  if (missing.length) warnings.push('Có ' + missing.length + ' hàng thiếu họ đệm hoặc tên: dòng ' + missing.map(row => row.sourceRow).join(', ') + '. Cần sửa trước khi lưu.');
 
   const groups = new Map();
   names.forEach((name, index) => {
@@ -230,7 +265,7 @@ export function parseRoster(text, { column = null } = {}) {
   if (duplicates.length) {
     warnings.push('Có ' + duplicates.length + ' tên trùng. Tất cả học sinh vẫn được giữ; có thể thêm hậu tố để phân biệt.');
   }
-  return { names, duplicates, warnings, ...metadata };
+  return { names, duplicates, warnings, rows: previewRows, hasBlockingIssues, ...metadata };
 }
 
 export function uid() {

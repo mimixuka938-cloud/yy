@@ -1,3 +1,5 @@
+import { configureAudio, playAudioCue, playFallbackTone, startSpinAudio, endSpinAudio, stopAllAudio } from './audio.mjs?v=3.0.0';
+
 /**
  * Presentation only: the caller picks and persists a result before animating.
  * Angles are clockwise; rotation zero puts the first boundary at 12 o'clock.
@@ -92,42 +94,44 @@ export function boundaryCrossings(entriesOrGeometry, from, to) {
 }
 
 export function wheelTimeline(speed = 'normal') {
-  const duration = speed === 'fast' ? 2000 : speed === 'cinematic' ? 4200 : 3400;
-  const scale = duration / 3400;
+  const duration = speed === 'fast' ? 3000 : speed === 'cinematic' ? 7000 : 4500;
+  const scale = duration / 7000;
   return {
-    duration, pressEnd: 120 * scale, motionStart: 350 * scale,
-    cruiseStart: 850 * scale, decelerateAt: 1900 * scale,
-    settleAt: 2900 * scale, revealAt: 3040 * scale,
-    revealDuration: 360 * scale,
-    turns: speed === 'fast' ? 3 : speed === 'cinematic' ? 6 : 5,
+    duration, pressEnd: 180 * scale, motionStart: 850 * scale,
+    cruiseStart: 1650 * scale, decelerateAt: 3850 * scale,
+    settleAt: 5650 * scale, revealAt: 6000 * scale,
+    revealDuration: 1000 * scale,
+    turns: speed === 'fast' ? 4 : speed === 'cinematic' ? 7 : 5,
   };
 }
 
 /**
  * Integrate smooth velocity ramps: zero velocity/acceleration at rest, a
- * continuous cruise, and no overshoot. The last 360ms belong to the result UI.
+ * continuous cruise, and no overshoot. The last second belongs to the result UI
+ * in the seven-second cinematic preset; all presets preserve the same target.
  * velocity is progress per millisecond, useful for validating continuity.
  */
-export function wheelMotionAt(elapsed, duration = 3400) {
-  const t = Math.max(0, elapsed) * 3400 / duration;
+export function wheelMotionAt(elapsed, duration = 4500) {
+  const total = Number.isFinite(duration) && duration > 0 ? duration : 4500;
+  const t = Math.max(0, elapsed) * 7000 / total;
   let distance = 0, velocity = 0;
-  if (t > 350 && t < 850) {
-    const u = (t - 350) / 500;
-    distance = 500 * (u ** 3 - u ** 4 / 2);
+  if (t > 850 && t < 1650) {
+    const u = (t - 850) / 800;
+    distance = 800 * (u ** 3 - u ** 4 / 2);
     velocity = 3 * u ** 2 - 2 * u ** 3;
-  } else if (t >= 850 && t < 1900) {
-    distance = 250 + t - 850;
+  } else if (t >= 1650 && t < 3850) {
+    distance = 400 + t - 1650;
     velocity = 1;
-  } else if (t >= 1900 && t < 2900) {
-    const u = (t - 1900) / 1000;
-    distance = 1300 + 1000 * (u - u ** 3 + u ** 4 / 2);
+  } else if (t >= 3850 && t < 5650) {
+    const u = (t - 3850) / 1800;
+    distance = 2600 + 1800 * (u - u ** 3 + u ** 4 / 2);
     velocity = 1 - (3 * u ** 2 - 2 * u ** 3);
-  } else if (t >= 2900) {
-    distance = 1800;
+  } else if (t >= 5650) {
+    distance = 3500;
   }
-  const phase = t < 120 ? 'press' : t < 350 ? 'charge' : t < 850 ? 'accelerate'
-    : t < 1900 ? 'cruise' : t < 2900 ? 'decelerate' : t < 3040 ? 'settled' : 'reveal';
-  return { progress: distance / 1800, velocity: velocity / 1800 * 3400 / duration, phase };
+  const phase = t < 180 ? 'press' : t < 850 ? 'charge' : t < 1650 ? 'accelerate'
+    : t < 3850 ? 'cruise' : t < 5650 ? 'decelerate' : t < 6000 ? 'settled' : 'reveal';
+  return { progress: distance / 3500, velocity: velocity / 3500 * 7000 / total, phase };
 }
 
 function refreshCanvas(canvas) {
@@ -265,12 +269,13 @@ function makeBlock(ctx, lines) {
 
 /** A measured label rectangle must stay inside its wedge and clear the hub. */
 function fitBlock(block, sweep, radius, innerRadius, orientation) {
-  const radialHalf = (orientation === 'radial' ? block.width : block.height) / 2 + 2;
-  const tangentHalf = (orientation === 'radial' ? block.height : block.width) / 2 + 2;
+  const padding = sweep < .14 ? .8 : 2;
+  const radialHalf = (orientation === 'radial' ? block.width : block.height) / 2 + padding;
+  const tangentHalf = (orientation === 'radial' ? block.height : block.width) / 2 + padding;
   const usableRadius = radius - 12;
   if (tangentHalf >= usableRadius) return null;
   const outer = Math.sqrt(usableRadius ** 2 - tangentHalf ** 2) - radialHalf;
-  const halfAngle = Math.max(.001, sweep / 2 - .008);
+  const halfAngle = Math.max(.001, sweep / 2 - Math.min(.008, sweep * .025));
   const inner = Math.max(innerRadius + radialHalf,
     halfAngle < Math.PI / 2 ? tangentHalf / Math.tan(halfAngle) + radialHalf : innerRadius);
   if (inner > outer) return null;
@@ -317,7 +322,18 @@ function labelLayout(ctx, entry, segment, size, radius) {
       }
     }
   }
-  return null; // The caller's visible grouping/legend must handle a truly dense pool.
+  // V3 keeps every original question/event on the disk. A supplied, traceable
+  // short code can shrink on a dense disk; the pointer readout keeps the full
+  // label large. We never silently merge, remove or invent a numbered entry.
+  const denseText = compact || label;
+  for (const fontSize of [22, 20, 18, 16, 14, 12, 10, 8]) {
+    const block = makeBlock(ctx, [{ text: denseText, size: fontSize, weight: 800 }]);
+    for (const orientation of ['radial', 'tangential']) {
+      const fit = fitBlock(block, segment.sweep, radius, innerRadius, orientation);
+      if (fit) return { ...fit, compact: compact !== label, metadataVisible: false, dense: true };
+    }
+  }
+  return null; // An exceptionally tiny slice remains available in the pointer readout.
 }
 
 function roundRect(ctx, x, y, width, height, radius) {
@@ -369,7 +385,7 @@ function paintDisk(canvas, state) {
   const segments = geometry.segments.length ? geometry.segments : wheelGeometry([
     { label: 'Chưa có mục', sublabel: 'Thêm lớp hoặc câu hỏi', weight: 1 },
   ]).segments;
-  let compactCount = 0, overflowCount = 0, missingMetadataCount = 0;
+  let compactCount = 0, overflowCount = 0, missingMetadataCount = 0, minLabelSize = Infinity;
   for (const segment of segments) {
     const { entry, index } = segment;
     const fill = rgb(entry.color) ? entry.color : WHEEL_PALETTE[((entry.colorIndex ?? index) % WHEEL_PALETTE.length + WHEEL_PALETTE.length) % WHEEL_PALETTE.length];
@@ -404,6 +420,7 @@ function paintDisk(canvas, state) {
     const layout = labelLayout(ctx, entry, segment, size, radius);
     if (layout) {
       drawLabel(ctx, layout, segment, c, ink, layoutRotation);
+      minLabelSize = Math.min(minLabelSize, ...layout.lines.filter(line => !line.secondary).map(line => line.size));
       if (layout.compact) compactCount += 1;
       if ((entry.sublabel || entry.meta || entry.badge) && !layout.metadataVisible) missingMetadataCount += 1;
     } else {
@@ -419,6 +436,8 @@ function paintDisk(canvas, state) {
     canvas.dataset.compactLabels = String(compactCount);
     canvas.dataset.labelOverflow = String(overflowCount);
     canvas.dataset.metadataInLegend = String(missingMetadataCount);
+    canvas.dataset.minLabelPx = Number.isFinite(minLabelSize) ? String(minLabelSize) : '0';
+    canvas.dataset.segmentCount = String(geometry.segments.length);
   }
 }
 
@@ -465,23 +484,18 @@ export function drawWheel(canvas, entries, rotation = 0, options = {}) {
   return { ...geometry, size, overflow: Number(canvas.dataset?.labelOverflow || 0) };
 }
 
-let audio;
 let soundEnabled = true;
-const voices = new Set();
 const soundTimers = new Set();
 
 export function stopAudio() {
+  stopAllAudio();
   soundTimers.forEach(timer => clearTimeout(timer));
   soundTimers.clear();
-  for (const voice of voices) {
-    try { voice.oscillator.stop(); } catch { /* Already stopped or not started. */ }
-    try { voice.oscillator.disconnect(); voice.gain.disconnect(); } catch { /* Already disconnected. */ }
-  }
-  voices.clear();
 }
 
 export function setSoundEnabled(enabled) {
   soundEnabled = Boolean(enabled);
+  configureAudio({ sound: soundEnabled });
   if (!soundEnabled) stopAudio();
 }
 
@@ -498,33 +512,13 @@ function canPlay(enabled) {
 /** Short synthesized cues are local/offline and start only after user action. */
 export function tone(enabled, frequency = 650, duration = .035, options = {}) {
   if (!canPlay(enabled)) return;
-  try {
-    const Audio = globalThis.AudioContext || globalThis.webkitAudioContext;
-    if (!Audio) return;
-    audio = audio && audio.state !== 'closed' ? audio : new Audio();
-    if (audio.state === 'suspended') audio.resume()?.catch?.(() => {});
-    if (voices.size >= 6) return;
-    const oscillator = audio.createOscillator(), gain = audio.createGain();
-    const now = audio.currentTime, length = Math.max(.015, Math.min(.6, duration));
-    oscillator.type = options.type || 'sine';
-    oscillator.frequency.setValueAtTime(frequency, now);
-    if (options.endFrequency) oscillator.frequency.exponentialRampToValueAtTime(options.endFrequency, now + length);
-    gain.gain.setValueAtTime(.0001, now);
-    gain.gain.exponentialRampToValueAtTime(options.volume ?? .038, now + Math.min(.005, length / 3));
-    gain.gain.exponentialRampToValueAtTime(.0001, now + length);
-    oscillator.connect(gain); gain.connect(audio.destination);
-    const voice = { oscillator, gain };
-    voices.add(voice);
-    oscillator.onended = () => {
-      voices.delete(voice);
-      try { oscillator.disconnect(); gain.disconnect(); } catch { /* Muting may already have disconnected it. */ }
-    };
-    oscillator.start(now); oscillator.stop(now + length + .008);
-  } catch { /* Audio must never block a saved result. */ }
+  return playFallbackTone(frequency, duration, options);
 }
 
 export function playCue(kind, enabled = true) {
   if (!canPlay(enabled)) return;
+  if (playAudioCue(kind)) return;
+  if (kind === 'tick') { tone(enabled, 590, .025, { volume: .024, endFrequency: 420 }); return; }
   if (kind === 'click') { tone(enabled, 420, .035, { volume: .025, endFrequency: 260 }); return; }
   if (kind === 'stop') { tone(enabled, 285, .15, { volume: .05, endFrequency: 155 }); return; }
   const notes = kind === 'safe' ? [783.99, 987.77, 1174.66] : [659.25, 987.77, 1318.51];
@@ -546,7 +540,7 @@ function normalizeAnimationOptions(soundOrOptions, extraOptions) {
 }
 
 /**
- * Resolves at the start of the reveal (3040ms normal + a 360ms UI reveal).
+ * Resolves at the start of the reveal (6s cinematic + a 1s UI reveal).
  * Reduced motion resolves with a static result, for the UI's 180ms fade.
  * Skip, abort, detach and cancellation all settle once at the SAME saved target;
  * none reject or draw another random result. The Promise also has skip/cancel.
@@ -563,13 +557,27 @@ export function animateWheel(canvas, entries, pickedIndex, start = 0, soundOrOpt
   let resolvePromise;
   const promise = new Promise(resolve => { resolvePromise = resolve; });
   let raf = 0, done = false, phase = '', stopped = false;
-  let previousAngle = start, lastTickAt = -Infinity;
-  const started = globalThis.performance?.now?.() ?? 0;
+  let previousAngle = start, lastTickAt = -Infinity, lastPointerAt = -Infinity, lastPointerIndex = -1;
+  const delay = Math.max(0, Math.min(1500, Number(options.delay) || 0));
+  const started = (globalThis.performance?.now?.() ?? 0) + delay;
   const sound = options.sound ?? true;
+  const audioOwner = options.audioOwner !== false;
+  let audioRun = null, musicAllowed = false, clicked = false, pointerSettled = false;
+  const updatePointer = (angle, timestamp = Infinity, settled = false) => {
+    if (pointerSettled) return;
+    const index = pointerIndex(geometry, angle);
+    if (index < 0) return;
+    const throttle = phase === 'cruise' || phase === 'accelerate' ? 180 : 80;
+    if (!settled && (index === lastPointerIndex || timestamp - lastPointerAt < throttle)) return;
+    lastPointerIndex = index; lastPointerAt = timestamp;
+    if (settled) pointerSettled = true;
+    try { options.onPointer?.({ entry: entries[index], index, angle, phase, settled }); } catch {}
+  };
   const setPhase = (next, reason = 'complete') => {
     if (phase === next) return;
     phase = next;
     if (canvas?.dataset) canvas.dataset.wheelPhase = next;
+    if (canvas?.parentElement?.dataset) canvas.parentElement.dataset.wheelPhase = next;
     const detail = { reason, angle: resultAngle, duration: timeline.duration,
       revealDuration: reduced || reason !== 'complete' ? 180 : timeline.revealDuration };
     try { options.onPhase?.(next, detail); } catch { /* A visual callback cannot lose the committed outcome. */ }
@@ -583,6 +591,7 @@ export function animateWheel(canvas, entries, pickedIndex, start = 0, soundOrOpt
         if (canvas.dataset) canvas.dataset.wheelRenderError = 'true';
       }
     }
+    updatePointer(finishAngle, Infinity, true);
   };
   const finish = (reason = 'complete') => {
     if (done) return false;
@@ -590,7 +599,10 @@ export function animateWheel(canvas, entries, pickedIndex, start = 0, soundOrOpt
     if (raf) globalThis.cancelAnimationFrame?.(raf);
     options.signal?.removeEventListener?.('abort', abort);
     globalThis.document?.removeEventListener?.('visibilitychange', visibilityChange);
-    if (reason !== 'complete') stopAudio();
+    if (audioOwner) {
+      if (reason !== 'complete') stopAudio();
+      else if (audioRun) endSpinAudio(audioRun);
+    }
     if (canvas?.style) canvas.style.willChange = '';
     if (animations.get(canvas)?.promise === promise) animations.delete(canvas);
     paintFinal();
@@ -605,6 +617,10 @@ export function animateWheel(canvas, entries, pickedIndex, start = 0, soundOrOpt
   promise.skip = () => { finish('skip'); return promise; };
   promise.cancel = () => { finish('cancel'); return promise; };
   if (canvas) animations.set(canvas, { finish, promise });
+  if (canvas?.parentElement?.style?.setProperty) {
+    canvas.parentElement.style.setProperty('--spin-ms', timeline.duration + 'ms');
+    canvas.parentElement.style.setProperty('--charge-ms', timeline.motionStart - timeline.pressEnd + 'ms');
+  }
   if (canvas?.style) canvas.style.willChange = reduced ? '' : 'transform';
   if (options.signal?.aborted) { finish('aborted'); return promise; }
   if (!canvas || canvas.isConnected === false || typeof requestAnimationFrame !== 'function') {
@@ -616,12 +632,16 @@ export function animateWheel(canvas, entries, pickedIndex, start = 0, soundOrOpt
   if (reduced) { finish('reduced'); return promise; }
   try { drawWheel(canvas, entries, start, { layoutRotation: start }); }
   catch { finish('render-unavailable'); return promise; }
-  setPhase('press');
-  playCue('click', sound);
+  setPhase(delay ? 'waiting' : 'press');
+  updatePointer(start, started, false);
+  musicAllowed = audioOwner && canPlay(sound);
+  if (musicAllowed) audioRun = startSpinAudio({ duration: timeline.duration, delay });
   function frame(timestamp) {
     if (done) return;
     if (canvas.isConnected === false) { finish('detached'); return; }
-    const elapsed = Math.max(0, timestamp - started);
+    const elapsed = timestamp - started;
+    if (elapsed < 0) { raf = requestAnimationFrame(frame); return; }
+    if (!clicked) { clicked = true; if (audioOwner) playCue('click', sound); }
     const motion = wheelMotionAt(elapsed, timeline.duration);
     if (elapsed >= timeline.revealAt) {
       if (!stopped) paintFinal();
@@ -631,20 +651,26 @@ export function animateWheel(canvas, entries, pickedIndex, start = 0, soundOrOpt
     setPhase(motion.phase);
     const rotation = start + (finishAngle - start) * motion.progress;
     setRotation(canvas, rotation);
+    updatePointer(rotation, timestamp);
     if (motion.phase === 'settled' && !stopped) {
       stopped = true;
       paintFinal();
-      playCue('stop', sound);
+      if (audioOwner) playCue('stop', sound);
     } else if (motion.progress > 0 && motion.progress < 1) {
       const crossed = boundaryCrossings(geometry, previousAngle, rotation);
       if (crossed && timestamp - lastTickAt >= TICK_INTERVAL) {
-        tone(sound, 590, .025, { volume: .024, endFrequency: 420 });
+        if (audioOwner) playCue('tick', sound);
         lastTickAt = timestamp;
       }
     }
     previousAngle = rotation;
     // The getter is also polled on frames without a seam, so mute is immediate.
-    if (!canPlay(sound)) stopAudio();
+    if (audioOwner) {
+      const allowed = canPlay(sound);
+      if (allowed && !musicAllowed) audioRun = startSpinAudio({ duration: timeline.duration, elapsed });
+      if (!allowed && musicAllowed) stopAudio();
+      musicAllowed = allowed;
+    }
     raf = requestAnimationFrame(frame);
   }
   raf = requestAnimationFrame(frame);

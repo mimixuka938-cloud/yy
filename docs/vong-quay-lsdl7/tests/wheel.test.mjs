@@ -62,7 +62,7 @@ test('ticks use real unequal seams and never a synthetic equal-bin cadence', () 
 });
 
 test('normal, fast and cinematic timing reserve the reveal inside total duration', () => {
-  for (const [speed, total] of [['normal', 3400], ['fast', 2000], ['cinematic', 4200]]) {
+  for (const [speed, total] of [['normal', 4500], ['fast', 3000], ['cinematic', 7000]]) {
     const timeline = wheelTimeline(speed);
     assert.equal(timeline.duration, total);
     close(timeline.revealAt + timeline.revealDuration, total);
@@ -72,21 +72,27 @@ test('normal, fast and cinematic timing reserve the reveal inside total duration
 });
 
 test('wheel angle and velocity are continuous through each motion phase without a bounce', () => {
-  for (const boundary of [350, 850, 1900, 2900]) {
-    const before = wheelMotionAt(boundary - .001), after = wheelMotionAt(boundary + .001);
+  for (const boundary of [850, 1650, 3850, 5650]) {
+    const before = wheelMotionAt(boundary - .001, 7000), after = wheelMotionAt(boundary + .001, 7000);
     close(before.progress, after.progress, .000002);
     close(before.velocity, after.velocity, .00000001);
   }
   let previous = 0;
-  for (let elapsed = 0; elapsed <= 3500; elapsed += 5) {
-    const motion = wheelMotionAt(elapsed);
+  for (let elapsed = 0; elapsed <= 7000; elapsed += 5) {
+    const motion = wheelMotionAt(elapsed, 7000);
     assert.ok(motion.progress >= previous && motion.progress <= 1);
     assert.ok(motion.velocity >= 0);
     previous = motion.progress;
   }
-  assert.equal(wheelMotionAt(0).velocity, 0);
-  assert.equal(wheelMotionAt(2900).velocity, 0);
-  assert.equal(wheelMotionAt(3500).velocity, 0);
+  assert.equal(wheelMotionAt(0, 7000).velocity, 0);
+  assert.equal(wheelMotionAt(5650, 7000).velocity, 0);
+  assert.equal(wheelMotionAt(7000, 7000).velocity, 0);
+});
+
+test('cinematic phases match the approved classroom storyboard', () => {
+  for (const [at, phase] of [[0,'press'],[180,'charge'],[850,'accelerate'],[1650,'cruise'],[3850,'decelerate'],[5650,'settled'],[6000,'reveal']]) {
+    assert.equal(wheelMotionAt(at, 7000).phase, phase);
+  }
 });
 
 test('the specified wheel palette uses its readable dark/light ink pairs', () => {
@@ -188,6 +194,48 @@ test('normal completion, reduced motion, cancellation, abort and detach share on
   assert.equal(frames.pending, 0);
 });
 
+test('two wheels finish 350ms apart and independently settle at their saved names', async t => {
+  const frames = fakeFrames(t), first = fakeCanvas(), second = fakeCanvas();
+  const base = performance.now(), calls = [[], []];
+  const a = animateWheel(first, labelled, 0, 0, { sound: false, speed: 'cinematic', onPointer: d => calls[0].push(d) });
+  const b = animateWheel(second, labelled, 2, 0, { sound: false, speed: 'cinematic', delay: 350, audioOwner: false, onPointer: d => calls[1].push(d) });
+  frames.advance(base + 5700);
+  assert.equal(calls[0].filter(d => d.settled).length, 1);
+  assert.equal(calls[1].filter(d => d.settled).length, 0);
+  frames.advance(base + 6100);
+  assert.equal(pointerIndex(labelled, await a), 0);
+  assert.equal(frames.pending, 1);
+  frames.advance(base + 6500);
+  assert.equal(pointerIndex(labelled, await b), 2);
+  assert.equal(frames.pending, 0);
+  for (const [index, events] of calls.entries()) {
+    assert.equal(events.filter(d => d.settled).length, 1, 'readout announces final name only once');
+    assert.equal(events.at(-1).index, index === 0 ? 0 : 2);
+    assert.ok(events.every(d => d.entry === labelled[d.index]));
+  }
+});
+
+test('all 58 direct question/event sectors retain their weight and a traceable label', () => {
+  const entries = [
+    ...Array.from({length:30}, (_, i) => ({label:'TN Câu '+(i+1),compactLabel:'TN '+(i+1),weight:1,kind:'question'})),
+    ...Array.from({length:4}, (_, i) => ({label:'Tính Câu '+(i+1),compactLabel:'TÍNH '+(i+1),weight:2,kind:'question'})),
+    ...Array.from({length:7}, (_, i) => ({label:'TL Câu '+(i+1),compactLabel:'TL '+(i+1),weight:2,kind:'question'})),
+    {label:'Đúng sai Câu 1',compactLabel:'Đ/S 1',weight:4,kind:'question'},
+    ...['May mắn','×2 tên','×4 tên','×8 tên','Sinh đôi','Hồi sinh','Chọn thay','Tự chọn','Thầy chọn','Đổi câu','Khiên','Gợi ý','Thêm giờ','Sửa lại','Giải thích','Cứu bạn'].map((label,i) => ({label,compactLabel:label,weight:1,kind:'event',id:'event'+i})),
+  ];
+  for (const size of [526,574,700]) {
+    const canvas = fakeCanvas(size), result = drawWheel(canvas, entries);
+    assert.equal(result.total, 72);
+    assert.equal(result.segments.length, 58);
+    assert.equal(canvas.dataset.segmentCount, '58');
+    assert.equal(canvas.dataset.labelOverflow, '0', 'dense sectors must not silently lose their supplied label');
+    assert.ok(Number(canvas.dataset.minLabelPx) >= 8);
+    for (let winner = 0; winner < entries.length; winner += 1) {
+      assert.equal(pointerIndex(entries, targetRotation(entries, winner)), winner);
+    }
+  }
+});
+
 test('resize uses layout size rather than the rotated bounding box and keeps the angle', () => {
   const canvas = fakeCanvas();
   canvas.getBoundingClientRect = () => ({ width: 763.67, height: 763.67 });
@@ -228,7 +276,7 @@ test('muting immediately stops active audio and cancels pending cue notes', asyn
   playCue('safe', true);
   assert.equal(oscillators.length, 2);
   setSoundEnabled(false);
-  oscillators.forEach(oscillator => assert.equal(oscillator.stops.at(-1), undefined));
+  oscillators.forEach(oscillator => assert.ok(oscillator.stops.at(-1) <= .025, 'mute stops the shared mixer voice within its click-free ramp'));
   await new Promise(resolve => setTimeout(resolve, 210));
   assert.equal(oscillators.length, 2, 'no scheduled note starts after mute');
 });

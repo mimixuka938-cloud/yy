@@ -167,3 +167,13 @@ export function projectNameEntries(leaves,{diameter=540,maxGroups=10}={}){
 }
 export function projectedIndex(entries,leafId){return entries.findIndex(e=>e.id===leafId||e.memberIds?.includes(leafId));}
 export function optionsHtml(values,selected){return values.map(function(x){return '<option value="'+esc(x[0])+'"'+(String(x[0])===String(selected)?' selected':'')+'>'+esc(x[1])+'</option>';}).join('');}
+
+/** V3 keeps every eligible source question and event visible as its own sector. */
+export function individualWheelEntries(leaves){return leaves.map(entry=>({...entry,memberIds:[entry.id]}));}
+export function questionCode(q){return ({mcq:'TN',short:'TÍNH',tf:'ĐS',essay:'TL'}[q?.type]||'CÂU')+' '+questionNumber(q,true);}
+export function questionTypeTitle(q){return ({mcq:'TRẮC NGHIỆM',short:'TÍNH TOÁN',tf:'ĐÚNG / SAI',essay:'TỰ LUẬN'}[q?.type]||'CÂU HỎI');}
+export function questionLocation(q){
+ const section=q?.sectionToken?'Phần '+q.sectionToken:questionSection(q);
+ return [SUBJECT_LABELS[q?.subject]||'Cần phân môn',section,q?.sourcePage?'Trang '+q.sourcePage+(q.sourceEndPage>q.sourcePage?'–'+q.sourceEndPage:''):''].filter(Boolean).join(' · ');
+}
+export function questionCriterion(q){return ({mcq:'Nêu phương án và giải thích một lý do ngắn.',short:'Viết công thức, thay số, ghi kết quả và đơn vị.',tf:'Làm đủ 4 ý a–d; giải thích hoặc sửa ý sai. Cả câu tính một nhiệm vụ.',essay:'Trình bày các ý chính theo đề cương; giáo viên đối chiếu và chấm.'}[q?.type]||'Giáo viên đối chiếu đề cương và chấm trực tiếp.');}
