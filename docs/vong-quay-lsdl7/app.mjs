@@ -1,5 +1,5 @@
 import {parseRoster,makePlayers,eligiblePlayers,pickWeighted,advanceDraw,settleTurn,resetPlayers,uid,normalizeWeightsForPool} from './core.mjs?v=5.1.1';
-import {validateState} from './validation.mjs?v=5.1.1';
+import {validateState} from './validation.mjs?v=6.0.0';
 import {parseSyllabus,parsePastedSyllabus} from './parser.mjs?v=5.1.1';
 import {readPdf} from './pdf-reader.mjs?v=5.1.1';
 import {readDocx} from './docx-reader.mjs?v=5.1.1';
@@ -778,7 +778,7 @@ document.addEventListener('click',async function(event){
  if(action==='recover-reset'){if(confirm('Đã tải bản dữ liệu cần khôi phục? Bắt đầu mới sẽ xóa dữ liệu lỗi trên trình duyệt này.')){localStorage.removeItem(KEY);state=undefined;location.reload();}return;}
  if(action==='reload-current'){location.reload();return;}
 
- if(action==='teacher-roster'){openModal({name:'teacher-roster'});return;}
+ if(action==='teacher-roster'){if(spinning){toast('Đang quay; đợi vòng dừng rồi mở can thiệp.');return;}openModal({name:'teacher-roster'});return;}
  if(['teacher-hide','teacher-return','teacher-safe','teacher-add'].includes(action)){
   if(modal?.name!=='teacher-roster')return;
   const game=session(),c=getClass();
