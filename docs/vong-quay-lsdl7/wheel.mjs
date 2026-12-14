@@ -453,7 +453,7 @@ function paintDisk(canvas, state) {
   const segments = geometry.segments.length ? geometry.segments : wheelGeometry([
     { label: 'Chưa có mục', sublabel: 'Thêm lớp hoặc câu hỏi', weight: 1 },
   ]).segments;
-  let compactCount = 0, overflowCount = 0, missingMetadataCount = 0, minLabelSize = Infinity;
+  let compactCount = 0, overflowCount = 0, missingMetadataCount = 0, minLabelSize = Infinity, denseUnreadableCount = 0;
   for (const segment of segments) {
     const { entry, index } = segment;
     const fill = rgb(entry.color) ? entry.color : WHEEL_PALETTE[((entry.colorIndex ?? index) % WHEEL_PALETTE.length + WHEEL_PALETTE.length) % WHEEL_PALETTE.length];
@@ -487,14 +487,22 @@ function paintDisk(canvas, state) {
       ctx.stroke();
       ctx.restore();
     }
-    const layout = labelLayout(ctx, entry, segment, size, radius);
-    if (layout) {
+    // V6: never paint illegible glyphs into very narrow question/event slices.
+    // The complete label stays available in the pointer reader and result card;
+    // colour, weighted sweep and the chosen outcome remain unchanged.
+    const isName = entry.kind === 'name' || entry.kind === 'player' || !!entry.playerId;
+    const arcPixels = segment.sweep * radius;
+    const denseTask = !isName && (segments.length >= 55 || arcPixels < 28);
+    const suppressLabel = denseTask && arcPixels < Math.max(26, size * .036);
+    const layout = suppressLabel ? null : labelLayout(ctx, entry, segment, size, radius);
+    if (layout && (!denseTask || Math.min(...layout.lines.filter(line=>!line.secondary).map(line=>line.size)) >= 16)) {
       drawLabel(ctx, layout, segment, c, ink, layoutRotation);
       minLabelSize = Math.min(minLabelSize, ...layout.lines.filter(line => !line.secondary).map(line => line.size));
       if (layout.compact) compactCount += 1;
       if ((entry.sublabel || entry.meta || entry.badge) && !layout.metadataVisible) missingMetadataCount += 1;
     } else {
       overflowCount += 1;
+      if (!isName) denseUnreadableCount += 1;
     }
   }
   ctx.beginPath(); ctx.arc(c, c, radius, 0, TAU);
@@ -509,6 +517,7 @@ function paintDisk(canvas, state) {
     canvas.dataset.minLabelPx = Number.isFinite(minLabelSize) ? String(minLabelSize) : '0';
     canvas.dataset.segmentCount = String(geometry.segments.length);
     canvas.dataset.denseDisk = String(geometry.segments.length>80);
+    canvas.dataset.denseUnlabeled = String(denseUnreadableCount);
   }
 }
 
