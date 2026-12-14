@@ -90,3 +90,20 @@ body[data-motion="reduced"] .v6-name-reveal .v3-reveal-person {animation:none!im
 @keyframes v6-safe-arrive {from{opacity:0;transform:scale(.96)} 45%{opacity:1} to{opacity:.75;transform:scale(1)}}
 @media (prefers-reduced-motion: reduce){.v6-safe-result::before{animation:none}}
 body[data-motion="reduced"] .v6-safe-result::before {animation:none}
+
+/* V6.1: teach the difference between readable groups and exact task entries. */
+.v61-group-note {
+  margin:2px 0 0; padding:11px 13px; border:1px solid #d4ad698c;
+  border-radius:14px; background:linear-gradient(135deg,#3e2b4cc2,#221a35d9);
+  box-shadow:inset 0 1px 0 #ffebb333; font-size:clamp(14px,1.12vw,19px);
+  font-weight:600; color:#ebd9f4; line-height:1.45; text-wrap:pretty;
+}
+.v61-group-note strong {color:#ffe194;font-weight:850;}
+.v61-group-note ~ .v5-press-hint {font-size:clamp(14px,1.1vw,19px);line-height:1.45;}
+.v6-max-scene[data-kind="tasks"] .v5-max-reading .v4-pointer-preview strong {
+  color:#fff0c1; letter-spacing:-.015em;
+}
+@media (max-height:760px) and (min-width:851px){
+ .v61-group-note {padding:7px 10px;font-size:14px;}
+ .v6-max-scene[data-kind="tasks"] .v5-max-reading>p {font-size:13px;}
+}
