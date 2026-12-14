@@ -4,9 +4,10 @@ import {parseSyllabus,parsePastedSyllabus} from './parser.mjs?v=5.1.1';
 import {readPdf} from './pdf-reader.mjs?v=5.1.1';
 import {readDocx} from './docx-reader.mjs?v=5.1.1';
 import {icon,esc,fold,initials,TYPE_LABELS,SUBJECT_LABELS,qlabel,questionNumber,questionMeta,questionShortMeta,questionScopeKey,groupQuestions,makeNameEntries,projectNameEntries,projectWheelEntries,projectedIndex,optionsHtml} from './ui.mjs?v=5.1.1';
-import {drawWheel,animateWheel,random,skipWheel,setSoundEnabled,stopAudio,loadWheelFonts,playCue} from './wheel.mjs?v=5.1.1';
+import {drawWheel,animateWheel,random,skipWheel,setSoundEnabled,stopAudio,loadWheelFonts,playCue} from './wheel.mjs?v=6.0.0';
 import {clipboardTableText,matchRoster} from './roster-ui.mjs?v=5.1.1';
-import {createV3App,createV3Session} from './v3-app.mjs?v=5.1.1';
+import {createV3App,createV3Session} from './v3-app.mjs?v=6.0.0';
+import {teacherAdjustPlayer,teacherAddPlayer} from './v3-rules.mjs?v=6.0.0';
 import {previewReferenceMerge,mergeReferenceContent} from './bank-v3.mjs?v=5.1.1';
 import {parseWheelSlots,defaultWheelSlots,formatSlotLabel,inspectWheelSlots} from './wheel-slots.mjs?v=5.1.1';
 import {prepareV4Deck,applyV4Defaults,syncIdleV4Settings,questionsForFilters,deckInventory,filterDescription,inventoryHtml,mergeSlotDraft,editorScopeQuestions,slotEditorBody,REFERENCE_DECK_ID} from './admin-v4.mjs?v=5.1.1';
@@ -17,7 +18,7 @@ import {ensureAssessmentBook,createAssessment,setActiveAssessment,configureAsses
 const QA_MODE=new URLSearchParams(location.search).get('qa')==='1';
 const TV_PRESET=new URLSearchParams(location.search).get('tv')==='1';
 const KEY=QA_MODE?'vong-quay-lop-hoc.v2.qa':'vong-quay-lop-hoc.v1';
-const APP_VERSION='V5.1';
+const APP_VERSION='V6.0';
 const $=function(s){return document.querySelector(s);};
 const copy=function(v){return structuredClone(v);};
 let state,modal=null,spinning=false,entries=[],angle=0,toastTimer,storageFailed=false,gradeAt=0,wheelObserver=null,revealDuration=360;
@@ -97,7 +98,7 @@ function render(){
  $('#app').innerHTML=
  '<header class="topbar"><div class="brand"><img src="assets/wheel.svg" alt=""><div><strong>Vòng quay tử thần</strong><small class="version-badge">'+APP_VERSION+(s.rulesVersion===3?((s.turn?.settings?.taskMode||s.settings.taskMode)==='templates'?' · GÓI NGẪU NHIÊN':(s.turn?.settings?.taskMode||s.settings.taskMode)==='slots'?' · Ô CÂU RÕ SỐ':' · GIỮ GÓI CŨ'):' · VÁN CŨ')+(QA_MODE?' · KIỂM THỬ':'')+'</small></div></div>'+
  '<div class="session-context" aria-label="Lớp và bộ câu hỏi đang dùng"><span class="context-class" title="'+esc(c.name)+'">'+esc(c.name)+'</span><span class="context-deck" title="'+esc(deck?.title||'Chưa có đề cương')+'">'+esc(deck?.title||'Chưa có đề cương')+'</span><button data-action="filters" class="context-count" title="Đối chiếu tổng câu, câu đang bật và bộ lọc">'+inventoryHtmlV5(deck,state.settings,{compact:true})+'</button>'+(c.isDemo||demoDeck(deck)?'<span class="demo-badge" title="'+(c.isDemo?'Danh sách lớp minh họa':'')+(c.isDemo&&demoDeck(deck)?' · ':'')+(demoDeck(deck)?'Bộ câu hỏi minh họa':'')+'">MINH HỌA</span>':'')+'</div>'+
- '<nav class="nav" aria-label="Quản lý buổi học"><button data-action="classes">'+icon('users')+'<span>Lớp</span></button><button data-action="bank">'+icon('book')+'<span>Đề</span></button><button data-action="filters">'+icon('filter')+'<span>Lọc</span></button><button data-action="v5-templates">'+icon('wheel')+'<span>Gói</span></button><button data-action="v5-kttx">'+icon('book')+'<span>KTTX</span></button></nav>'+
+ '<nav class="nav" aria-label="Quản lý buổi học"><button data-action="classes">'+icon('users')+'<span>Lớp</span></button><button data-action="bank">'+icon('book')+'<span>Đề</span></button><button data-action="filters">'+icon('filter')+'<span>Lọc</span></button><button data-action="v5-templates">'+icon('wheel')+'<span>Gói</span></button><button data-action="v5-kttx">'+icon('book')+'<span>KTTX</span></button><button data-action="teacher-roster" class="v6-teacher-nav">'+icon('shield')+'<span>Can thiệp</span></button></nav>'+
  '<div class="top-actions">'+
  button('sound',icon(state.settings.sound?'volume':'mute'),'icon-button','aria-label="'+(state.settings.sound?'Tắt âm thanh':'Bật âm thanh')+'" title="'+(state.settings.sound?'Tắt âm thanh':'Bật âm thanh')+'"')+
  button('present',icon('tv')+'<span class="tv-label">TV</span>','icon-button tv-button','aria-label="'+(state.settings.tv?'Tắt chế độ TV':'Bật chế độ TV')+'" aria-pressed="'+!!state.settings.tv+'" title="Chế độ TV: bố cục và chữ lớn"')+
@@ -680,10 +681,41 @@ function settingsModal(){
  '<div class="divider"></div><h3>Giữ lại các lớp và đề cương</h3><p class="help" style="margin-bottom:15px">Dữ liệu được lưu trên trình duyệt đang dùng. Tải bản sao JSON để cất giữ hoặc mang sang thiết bị khác.</p><div class="row wrap">'+button('backup',icon('download')+' Tải bản sao')+button('restore',icon('upload')+' Nhập bản sao')+'</div><input class="hidden" type="file" id="backup-file" accept=".json,application/json">'+button('upgrade-v3','Bắt đầu ván V4 mới','outline-button');
  return modalShell('Cài đặt buổi ôn tập','Bạn điều khiển nhịp chơi; mọi điểm số chỉ nằm trong game.',body,button('close','Đóng')+button('save-settings','Lưu cài đặt','primary-button'));
 }
+
+function teacherRosterModal(){
+ const game=session(),isIdle=!spinning&&game.rulesVersion===3&&game.phase==='idle'&&!game.turn&&!game.pendingDraw;
+ const active=game.players.filter(p=>!p.archived&&!p.absent&&!p.safe&&!p.teacherHidden).length;
+ const safe=game.players.filter(p=>!p.archived&&!p.absent&&p.safe).length;
+ const hidden=game.players.filter(p=>!p.archived&&!p.absent&&p.teacherHidden&&!p.safe).length;
+ const note=isIdle?'<p class="help">Ẩn tên không xóa điểm hoặc lịch sử. Cho quay lại đặt một vé. Bấm Hoàn tác nếu thao tác nhầm.</p>':
+ '<div class="notice amber">Đang có lượt hoặc vòng quay chưa kết thúc. Bạn có thể xem danh sách, nhưng chỉ can thiệp sau khi hoàn thành lượt.</div>';
+ const rows=game.players.filter(p=>!p.archived).map(p=>{
+  const pending=(game.tasks||[]).some(t=>t.playerId===p.id&&t.status==='pending');
+  const status=p.absent?'Vắng':p.safe?'Đã an toàn':p.teacherHidden?'Tạm ẩn':pending?'Đang sửa lỗi':'Đang quay';
+  const blocked=!isIdle||p.absent||pending,attr=blocked?'disabled':'';
+  const action=p.safe||p.teacherHidden?'teacher-return':'teacher-hide';
+  const verb=p.safe||p.teacherHidden?'Cho quay lại':'Ẩn tên';
+  const safeButton=!p.safe&&!pending?button('teacher-safe','Đánh dấu an toàn','text-button',attr+' data-id="'+esc(p.id)+'"'):'';
+  const weights=!p.safe&&!p.teacherHidden&&!pending&&!p.absent?
+   '<select class="select v6-weight" data-id="'+esc(p.id)+'" aria-label="Số vé của '+esc(p.name)+'" '+attr+'>'+
+   [1,2,4,8].map(n=>'<option value="'+n+'" '+(p.weight===n?'selected':'')+'>'+n+' vé</option>').join('')+'</select>':'';
+  return '<article class="v6-roster-row"><div class="v6-roster-info"><strong>'+esc(p.name)+'</strong><small>'+status+' · '+p.score+' điểm game'+(p.safe?' · Không nằm trong vòng':'')+'</small></div>'+
+   '<div class="v6-roster-actions">'+weights+button(action,verb,'outline-button',attr+' data-id="'+esc(p.id)+'"')+safeButton+'</div></article>';
+ }).join('');
+ const body='<div class="v6-roster-totals"><span>'+active+' đang quay</span><span>'+safe+' an toàn</span><span>'+hidden+' tạm ẩn</span></div>'+note+
+ '<div class="v6-roster-list">'+rows+'</div><div class="v6-teacher-add"><label class="field-label" for="v6-student-name">Thêm học sinh mới vào lớp và vòng quay</label>'+
+ '<div class="row"><input class="input" id="v6-student-name" maxlength="200" placeholder="Họ và tên đầy đủ" '+(isIdle?'':'disabled')+'>'+
+ button('teacher-add','+ Thêm học sinh','primary-button',isIdle?'':'disabled')+'</div></div>'+
+ '<p class="help">Thẻ hồi sinh trong game vẫn dùng quy tắc riêng; thao tác “Cho quay lại” là quyền giáo viên và có nhật ký.</p>';
+ return modalShell('Giáo viên can thiệp vòng tên','Chỉnh danh sách trực tiếp · giữ nguyên điểm và tiến độ.',body,
+ button('close','Đóng')+button('history','Xem lịch sử','outline-button'),'wide');
+}
+
 function renderModal(){
  if(!modal){closeModal();return;}
  let html='';
  if(modal.name==='classes')html=classModal();
+ if(modal.name==='teacher-roster')html=teacherRosterModal();
  if(modal.name==='classes-readonly')html=readonlyClassModal();
  if(modal.name==='bank')html=bankModal();
  if(modal.name==='wheel-slots')html=slotsModal();
@@ -723,6 +755,19 @@ async function restoreBackup(file){
  }catch(error){toast(error.message||'Không đọc được bản sao.');}
 }
 
+
+document.addEventListener('change',function(event){
+ const target=event.target;
+ if(!target.matches('.v6-weight')||modal?.name!=='teacher-roster')return;
+ const game=session(),c=getClass(),before=game;
+ if(spinning||game.rulesVersion!==3||game.turn||game.pendingDraw||game.phase!=='idle'){toast('Chỉ chỉnh vé giữa các lượt.');renderModal();return;}
+ try{
+  state.sessions[c.id]=teacherAdjustPlayer(game,{playerId:target.dataset.id,action:'weight',weight:Number(target.value)});
+  if(!save()){state.sessions[c.id]=before;renderModal();return;}
+  render();renderModal();toast('Đã chỉnh số vé và cập nhật xác suất.');
+ }catch(error){toast(error.message||'Không thể chỉnh vé.');renderModal();}
+});
+
 document.addEventListener('click',async function(event){
  const el=event.target.closest('[data-action]');if(!el||el.disabled)return;
  const action=el.dataset.action;
@@ -732,6 +777,32 @@ document.addEventListener('click',async function(event){
  if(action==='recover-download'){const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([localStorage.getItem(KEY)||''],{type:'application/json'}));a.download='du-lieu-can-khoi-phuc.json';a.click();return;}
  if(action==='recover-reset'){if(confirm('Đã tải bản dữ liệu cần khôi phục? Bắt đầu mới sẽ xóa dữ liệu lỗi trên trình duyệt này.')){localStorage.removeItem(KEY);state=undefined;location.reload();}return;}
  if(action==='reload-current'){location.reload();return;}
+
+ if(action==='teacher-roster'){openModal({name:'teacher-roster'});return;}
+ if(['teacher-hide','teacher-return','teacher-safe','teacher-add'].includes(action)){
+  if(modal?.name!=='teacher-roster')return;
+  const game=session(),c=getClass();
+  if(spinning||game.rulesVersion!==3||game.phase!=='idle'||game.turn||game.pendingDraw){
+   toast('Hãy chốt hết lượt chơi trước khi can thiệp.');return;
+  }
+  const previousGame=game,previousStudents=c.students.slice();
+  let next;
+  if(action==='teacher-add'){
+   const name=($('#v6-student-name')?.value||'').normalize('NFC').replace(/\s+/g,' ').trim();
+   if(name.length<2){toast('Hãy nhập họ và tên đầy đủ.');return;}
+   const id=uid();
+   next=teacherAddPlayer(game,{id,name});
+   c.students.push({id,name,archived:false});
+  }else{
+   const id=el.dataset.id;if(!game.players.some(p=>p.id===id)){toast('Không tìm thấy học sinh.');return;}
+   next=teacherAdjustPlayer(game,{playerId:id,action:action==='teacher-hide'?'hide':action==='teacher-safe'?'safe':'return'});
+  }
+  state.sessions[c.id]=next;
+  if(!save()){state.sessions[c.id]=previousGame;c.students=previousStudents;return;}
+  render();renderModal();toast(action==='teacher-hide'?'Đã ẩn tên khỏi vòng quay.':action==='teacher-safe'?'Đã chuyển học sinh sang An toàn.':action==='teacher-add'?'Đã thêm học sinh vào vòng.':'Đã cho học sinh quay lại với 1 vé.');
+  return;
+ }
+
  if(storageConflict&&!['backup','close'].includes(action)){openModal({name:'storage-conflict'});return;}
  if(action==='home'){if(!spinning)closeModal();return;}
  if(action==='close'){if(['edit','wheel-slots','v5-templates','v5-kttx-review'].includes(modal?.name)&&modal.parent){modal=modal.parent;renderModal();}else closeModal();return;}
