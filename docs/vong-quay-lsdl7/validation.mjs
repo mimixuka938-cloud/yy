@@ -552,7 +552,7 @@ function validateSessionV3(s,classroom,bankIds,snapshot=false){
         for(const key of ['safe','awaitingCorrection','shieldUsed','cloneApplied'])boolean(result[key],'Hệ quả lượt');
         number(result.scoreBefore,0,10000000,'Điểm trước');number(result.scoreAfter,0,10000000,'Điểm sau');number(result.reward,0,maxPack*2,'Điểm thưởng',true);number(result.deduction,0,3,'Điểm trừ');number(result.delta,-3,maxPack*2,'Chênh lệch điểm');
         if(result.scoreAfter-result.scoreBefore!==result.delta||result.reward-result.deduction!==result.delta)fail('Điểm của lượt không nhất quán.');
-        if(result.safe&&(!result.passed||result.awaitingCorrection))fail('Kết quả an toàn thiếu điều kiện học bài.');
+        if(result.safe&&!result.passed)fail('Kết quả an toàn thiếu điều kiện học bài.');
       }
       if(p.status==='graded'&&!p.result)fail('Người đã chấm thiếu kết quả riêng.');
       if(p.result&&p.status!=='graded')fail('Kết quả riêng không khớp tiến độ.');
