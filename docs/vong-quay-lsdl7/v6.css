@@ -78,3 +78,15 @@ body[data-motion="reduced"] .v6-energy-ring,
 body[data-motion="reduced"] .v6-reveal-halo,
 body[data-motion="reduced"] .v6-reveal-sparks,
 body[data-motion="reduced"] .v6-name-reveal .v3-reveal-person {animation:none!important;}
+
+/* An earned safe result gets a restrained bright rim, not a flashing screen. */
+.v6-safe-result { position:relative; isolation:isolate; }
+.v6-safe-result::before {
+ content:"";position:absolute;inset:-8px;border-radius:28px;z-index:-1;pointer-events:none;
+ background:radial-gradient(ellipse at 50% 40%,#52ebaa45,transparent 70%);
+ box-shadow:0 0 0 2px #71e7b363,0 0 42px #64eac47a;
+ animation:v6-safe-arrive 900ms cubic-bezier(.22,1,.36,1) both;
+}
+@keyframes v6-safe-arrive {from{opacity:0;transform:scale(.96)} 45%{opacity:1} to{opacity:.75;transform:scale(1)}}
+@media (prefers-reduced-motion: reduce){.v6-safe-result::before{animation:none}}
+body[data-motion="reduced"] .v6-safe-result::before {animation:none}
