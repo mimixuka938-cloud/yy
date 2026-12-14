@@ -25,7 +25,7 @@ test('real app V5 migration preserves old scores, imports worksheet, edits templ
   globalThis.localStorage={getItem:key=>values.get(key)||null,setItem:(key,value)=>values.set(key,value),removeItem:key=>values.delete(key)};
   globalThis.requestAnimationFrame=callback=>setTimeout(()=>callback(Date.now()),0);
   globalThis.cancelAnimationFrame=clearTimeout;
-  globalThis.fetch=async path=>({ok:true,json:async()=>JSON.parse(readFileSync(new URL(String(path).split('?')[0],base),'utf8'))});
+  globalThis.fetch=async path=>({ok:true,json:async()=>{const data=JSON.parse(readFileSync(new URL(String(path).split('?')[0],base),'utf8'));if(String(path).includes('worksheet-calculator-v1.json'))data.questions.find(q=>q.sourceNumber===15).issues.push('Ý A cần đối chiếu nguồn bổ sung.');return data;}});
   globalThis.confirm=()=>true;
   await import('../app.mjs?admin-flow');
   await new Promise(resolve=>setTimeout(resolve,25));
@@ -78,4 +78,16 @@ test('real app V5 migration preserves old scores, imports worksheet, edits templ
   assert.equal(saved().kttx.assessments[0].baseScores['student-a'],6.5);
   await click('v5-kttx-practice');assert.equal(saved().kttx.activeByClass['class-demo'],undefined);
   await click('v5-kttx-activate');assert.equal(saved().kttx.activeByClass['class-demo'],saved().kttx.assessments[0].id);
+  const originalC15=savedDeck().questions.find(q=>q.sourceSetId==='worksheet-calculator-v1'&&q.sourceNumber===15);
+  await click('bank');input('deck-name',deck.title);await click('edit-question',{id:originalC15.id});
+  input('edit-subject',originalC15.subject);input('edit-type',originalC15.type);input('edit-prompt',originalC15.prompt);input('edit-source-number','15');input('edit-section',originalC15.sectionLabel);
+  for(const [index,statement]of originalC15.statements.entries()){input('statement-'+index,statement.text);input('statement-answer-'+index,statement.answer===null?'':String(statement.answer));}
+  await click('v5-clarify-d');input('statement-3',originalC15.suggestedStatementD);input('statement-answer-3','true');await click('save-question');await click('save-bank');
+  const clarified=savedDeck().questions.find(q=>q.id===originalC15.id);
+  assert.equal(clarified.statements[3].answer,true);assert.match(clarified.answerText,/D\) Đúng/);
+  assert.match(clarified.teacherNotes,/Giáo viên đã chủ động chọn bản có điều kiện/);assert.doesNotMatch(clarified.teacherNotes,/Ý D cần giáo viên xem xét/);
+  assert.equal(clarified.sourceOriginalStatementD,originalC15.statements[3].text);assert.equal(clarified.sourceOriginalAnswerText,originalC15.answerText);
+  assert.equal(clarified.sourceOriginalTeacherNotes,originalC15.teacherNotes);assert.deepEqual(clarified.issues,['Ý A cần đối chiếu nguồn bổ sung.']);assert.equal(clarified.needsReview,true);
+  assert.deepEqual(clarified.manualReviewStatements,[]);assert.deepEqual(clarified.manualReviewStatementIds,[]);
+
 });

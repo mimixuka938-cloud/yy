@@ -214,6 +214,24 @@ function slotPool(s,questions,{participantId,deckId,wheelSlots=[]}={}){
 /** A template is a whole promise, even when its members are sampled later.
  * Keep the bank and all template settings frozen for the entire twin turn.
  */
+function swapGroup(q){return [q.type,q.sourceSetId||q.deckId||'',q.exerciseType==='calculation'?q.worksheetKind||'':''].join('::');}
+function templateSwapPossible(entry,scope){
+  const byId=new Map(scope.map(q=>[q.id,q])),groups=new Map();
+  for(const q of uniqueSources(scope)){const group=swapGroup(q);groups.set(group,(groups.get(group)||0)+1);}
+  const first=entry.eligibleComponents[0],firstIds=first.kind==='fixed'?first.questionIds.slice(0,1):first.questionIds;
+  const firstGroups=new Set(firstIds.map(id=>byId.get(id)).filter(Boolean).map(swapGroup));
+  for(const [group,availableCount] of groups){
+    if(!firstGroups.has(group))continue;
+    let upperBound=0,hasSelectedSource=false;
+    for(const part of entry.eligibleComponents){
+      const possible=part.questionIds.map(id=>byId.get(id)).filter(q=>q&&swapGroup(q)===group).length;
+      if(possible)hasSelectedSource=true;
+      upperBound+=part.kind==='fixed'?possible:Math.min(part.count,possible);
+    }
+    if(hasSelectedSource&&availableCount>upperBound)return true;
+  }
+  return false;
+}
 function templatePool(s,questions,{participantId,deckId,taskTemplates}={}){
   const config=turnSettings(s),p=s.turn?getParticipant(s,participantId):null;
   const frozen=s.turn?.templateSnapshot;
@@ -241,7 +259,7 @@ function templatePool(s,questions,{participantId,deckId,taskTemplates}={}){
   }
   const reject=(entry,reason)=>disabledTemplates.push({id:entry.templateId,templateId:entry.templateId,slotId:entry.templateId,label:entry.label,enabled:true,reason});
   let pool=candidates.filter(entry=>{
-    if(p?.effects.swapAvailable&&uniqueSources(availableScope).length<=entry.taskCount){reject(entry,'Thẻ Đổi câu cần một nguồn khác ngoài nguyên gói.');return false;}
+    if(p?.effects.swapAvailable&&!templateSwapPossible(entry,availableScope)){reject(entry,'Thẻ Đổi câu cần một nguồn cùng dạng/phần ngoài nguyên gói.');return false;}
     if(!shared&&waitingOthers&&!candidates.some(other=>templatesCanPair(entry,other,availableScope))){reject(entry,'Gói này không để lại đủ nguồn cho một gói nguyên vẹn của bạn sinh đôi.');return false;}
     return true;
   });
@@ -315,7 +333,7 @@ export function eventEligibility(s,questions,{participantId,deckId,wheelSlots=[]
     if(factor){const m=multiplierEligible(s,p,factor);Object.assign(result,{factor,targetWeight:m.target,eligiblePoolSize:m.poolSize});if(!m.eligible)reject(m.reason);}
     if(def.id==='cleanse'&&!(player(s,p.playerId).weight>1&&player(s,p.playerId).remaining>0))reject('Chưa có hiệu ứng nhân bản còn thời hạn để gỡ.');
     const distinctForPack=uniqueSources(info.packPool).length;
-    if(def.id==='swap'&&(exact?!info.pool.some(entry=>templates?distinctForPack>entry.taskCount:scope.some(q=>!entry.questions.some(first=>first.sourceKey===q.sourceKey))):distinctForPack<=Math.min(config.packSize,distinctForPack)))reject('Cần một câu khác ngoài gói để đổi.');
+    if(def.id==='swap'&&(exact?!info.pool.some(entry=>templates?templateSwapPossible(entry,info.availableScope):scope.some(q=>!entry.questions.some(first=>first.sourceKey===q.sourceKey))):distinctForPack<=Math.min(config.packSize,distinctForPack)))reject('Cần một câu khác ngoài gói, cùng dạng/phần để đổi.');
     if(def.id==='time'&&config.timerSeconds<=0)reject('Đồng hồ chuẩn bị đang tắt.');
     return result;
   });
@@ -684,11 +702,20 @@ export function swapAssignment(session,{participantId,questionId,replacementId,q
   const scope=p.event?.questionPool?.length?p.event.questionPool:questionsInScope(questions,p.pack[index].deckId);
   const currentSources=new Set(p.pack.map(q=>q.sourceKey));
   const otherSources=new Set(s.turn.participants.filter(x=>x!==p).flatMap(x=>x.pack.map(q=>q.sourceKey)));
-  const choices=scope.filter(q=>!currentSources.has(q.sourceKey)&&(!otherSources.has(q.sourceKey)||s.turn.settings.allowSharedQuestion));
+  const previous=p.pack[index];
+  let choices=scope.filter(q=>!currentSources.has(q.sourceKey)&&(!otherSources.has(q.sourceKey)||s.turn.settings.allowSharedQuestion));
+  if(usesTemplates(s)){
+    choices=choices.filter(q=>swapGroup(q)===swapGroup(previous));
+    const waiting=s.turn.participants.find(other=>other!==p&&!other.pack.length&&!other.result);
+    if(waiting&&!s.turn.settings.allowSharedQuestion)choices=choices.filter(q=>{
+      const candidate={...s,turn:{...s.turn,participants:s.turn.participants.map(other=>other===p?{...p,pack:p.pack.map((old,i)=>i===index?q:old)}:other)}};
+      return templatePool(candidate,scope,{participantId:waiting.playerId}).pool.length>0;
+    });
+  }
   invariant(choices.length,'Không còn câu nguồn khác trong phạm vi đã chốt để đổi.');
   const replacement=replacementId?choices.find(q=>q.id===replacementId):pick(choices.map(q=>questionEntry(q,turnSettings(s))),rng).question;
   invariant(replacement,'Câu thay thế không thuộc phạm vi được phép.');
-  const previous=p.pack[index];p.pack[index]=clone(replacement);p.effects.swapAvailable=false;p.effects.swapUsed=true;
+  p.pack[index]=clone(replacement);p.effects.swapAvailable=false;p.effects.swapUsed=true;
   if(p.assignedSlot)p.changedByCard={eventId:'swap',previousQuestionId:previous.id,replacementQuestionId:replacement.id,originalSlot:clone(p.assignedSlot)};
   const key=replacement.sourceKey;
   const stats=s.questionStats[key]||(s.questionStats[key]={asked:0,completed:0,correct:0,wrong:0,lastRound:0,type:replacement.type,questionId:replacement.id});

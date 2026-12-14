@@ -157,3 +157,15 @@ test('uniform single-component source exposure is distinct from template probabi
   assert.ok(templateQuestionExposure([six],d.questions,{conditional:true}).every(item=>item.conditional));
   const concrete=resolveTaskTemplate(six,d.questions,()=>.99999);assert.equal(concrete.questionIds.length,6);assert.equal(new Set(concrete.questionIds).size,6);
 });
+
+test('extended-library swap preserves the announced type and calculation level with an explicit one-source trace',()=>{
+  const d=deck();let s=start(r.createSessionV3(students,{...config,eventPreset:'all'}));
+  s=r.applyEvent(draw(s,d,'event:swap'));
+  const afterCard=r.questionEntriesV3(s,d.questions,opts(d));
+  assert.ok(!afterCard.some(e=>e.templateId==='v5-sheet-dual'));
+  s=draw(s,d,'v5-sheet-levels');const before=part(s).pack.map(q=>q.id),first=part(s).pack[0];
+  const essay=d.questions.find(q=>q.type==='essay');assert.throws(()=>r.swapAssignment(s,{questionId:first.id,replacementId:essay.id,questions:d.questions}),/phạm vi/);
+  s=restore(r.swapAssignment(s,{questionId:first.id,questions:d.questions,rng:()=>0}),d);
+  assert.equal(part(s).pack[0].worksheetKind,'sum');assert.notEqual(part(s).pack[0].id,first.id);
+  assert.deepEqual(part(s).assignedSlot.questionIds,before);assert.equal(part(s).changedByCard.previousQuestionId,first.id);
+});

@@ -74,3 +74,68 @@ test('worksheet retains14source numbers, crosspageC13, conversion results and ma
  assert.deepEqual(by(12).statements.map(s=>s.answer),[false,true,false,true]);
  assert.deepEqual(by(14).statements.map(s=>s.answer),[true,false,true,true]);
 });
+
+test('undo after nextTurn removes that completed turn while preserving an earlier approved turn',async()=>{
+ const r=await import('../v3-rules.mjs');
+ const students=[{id:'a',name:'Bạn A'},{id:'b',name:'Bạn B'}],question=q('undo-source');
+ let game=r.createSessionV3(students,{id:'undo-after-idle',taskMode:'templates',events:false}),book=initial();
+ const templates=[{id:'one-source',label:'1 TN',weight:1,enabled:true,components:[{kind:'fixed',questionIds:[question.id]}]}];
+ const step=next=>{book=syncAssessmentSession(book,{classId:'class',previous:game,next});game=next;};
+ for(let index=0;index<2;index++){
+  step(r.beginNameDraw(game,{rng:()=>0}));step(r.resolvePending(game));step(r.acknowledgeNames(game));
+  step(r.beginQuestionDraw(game,{questions:[question],taskTemplates:templates,deckId:'outline',rng:()=>0}));step(r.resolvePending(game));step(r.acknowledgePack(game));
+  step(r.gradeAssignment(game,{questionId:question.id,correct:true,earnedPoints:1,maxPoints:1}));step(r.settleParticipant(game));
+  book=reviewAssessmentEntry(book,{entryId:book.entries.at(-1).id,action:'approve'});step(r.nextTurn(game));
+ }
+ assert.equal(game.round,3);assert.equal(game.turn,null);
+ step(r.undo(game));assert.equal(game.round,2);
+ assert.equal(assessmentSummary(book,{classId:'class',studentId:'a'}).approved,1);
+ assert.equal(assessmentSummary(book,{classId:'class',studentId:'b'}).approved,0);
+ assert.equal(book.entries.find(e=>e.studentId==='b').status,'void');
+ assert.equal(assessmentSummary(book,{classId:'class',studentId:'b'}).opportunities,0);
+ step(r.undo(game));assert.equal(game.round,1);assert.equal(assessmentSummary(book,{classId:'class',studentId:'a'}).approved,0);
+});
+
+test('reset midpack retires unfinished evidence and opportunities but preserves older finalized credits',()=>{
+ let book=capture(initial(),[q('finished')],[{questionId:'finished',correct:true}],{drawId:'done-draw',turnId:'done-turn'}).book;
+ book=reviewAssessmentEntry(book,{entryId:book.entries[0].id,action:'approve'});
+ const partial=capture(book,[q('unfinished'),q('not-answered')],[{questionId:'unfinished',correct:true}],{drawId:'partial-draw',turnId:'partial-turn',round:2,ready:false});
+ const reset={...copy(partial.before),id:'new-game-after-reset',round:1,turn:null,pendingDraw:null,phase:'idle'};
+ book=syncAssessmentSession(partial.book,{classId:'class',previous:partial.answer,next:reset});
+ assert.equal(book.entries.find(e=>e.questionId==='unfinished').status,'void');
+ assert.equal(book.entries.find(e=>e.questionId==='finished').status,'approved');
+ assert.equal(sum(book).approved,1);assert.equal(sum(book).pending,0);assert.equal(sum(book).opportunities,1);
+ assert.equal(book.audit.at(-1).type,'reset-unfinished');
+});
+
+test('reset in twins preserves the already-settled participant and cancels only the unfinished partner',()=>{
+ let {book,answer,before}=capture(initial(),[q('a-question')],[{questionId:'a-question',correct:true}]);
+ book=reviewAssessmentEntry(book,{entryId:book.entries[0].id,action:'approve'});
+ const withPartner=copy(answer);withPartner.players.push({id:'partner',name:'Bạn B'});
+ withPartner.turn.participants.push({id:'p2',playerId:'partner',pack:[q('b-question')],grades:[{questionId:'b-question',correct:true}],effects:{},result:null});
+ book=syncAssessmentSession(book,{classId:'class',previous:answer,next:withPartner});
+ const reset={...copy(before),id:'reset-twins',round:1,turn:null,pendingDraw:null,phase:'idle'};
+ book=syncAssessmentSession(book,{classId:'class',previous:withPartner,next:reset});
+ assert.equal(book.entries.find(e=>e.studentId==='student').status,'approved');
+ assert.equal(book.entries.find(e=>e.studentId==='partner').status,'void');
+ assert.equal(sum(book).approved,1);assert.equal(sum(book).opportunities,1);
+ assert.equal(assessmentSummary(book,{classId:'class',studentId:'partner'}).pending,0);
+ assert.equal(assessmentSummary(book,{classId:'class',studentId:'partner'}).opportunities,0);
+});
+
+test('TF revision changes explicitly chosen criteria, never redistributes a scalar into invented statement credit',()=>{
+ const whole=q('tf-revision','tf',{statements:['A','B','C','D'].map(label=>({label,text:'x'})),sourceStatementCount:4});
+ let book=capture(initial(),[whole],[{questionId:whole.id,correct:false,earnedPoints:.5,maxPoints:1,criteria:['A','B','C','D'].map((id,index)=>({id,earned:index<2?.25:0,max:.25}))}]).book;
+ const id=book.entries[0].id;
+ assert.throws(()=>reviewAssessmentEntry(book,{entryId:id,action:'revise',points:.25,note:'Chỉ ý B đúng'}),/từng tiêu chí/);
+ const edits=['A','B','C','D'].map(id=>({id,earned:id==='B'?.25:0,max:999}));
+ book=reviewAssessmentEntry(book,{entryId:id,action:'revise',criteria:edits,note:'Ý A được đính chính; chỉ ý B đúng.'});
+ assert.deepEqual(book.entries[0].proposedCriteria.map(c=>[c.id,c.earned,c.max]),[['A',0,.25],['B',.25,.25],['C',0,.25],['D',0,.25]]);
+ assert.equal(book.entries[0].earnedPoints,.5,'Raw original evidence remains available');
+ assert.equal(assessmentRows(book,{classId:'class'})[0].proposedPoints,.25);
+ book=reviewAssessmentEntry(book,{entryId:id,action:'approve'});assert.equal(sum(book).approved,.25);
+ const child=q('tf-revision-a','tf',{parentQuestionId:whole.id,sourceQuestionId:whole.id,statementLabel:'A',sourceStatementCount:4});
+ book=capture(book,[child],[{questionId:child.id,correct:true}],{drawId:'a-retry-draw',turnId:'a-retry-turn',round:2}).book;
+ assert.equal(sum(book).pending,.25,'A has not previously earned a credit after the correction to B');
+ assert.throws(()=>reviewAssessmentEntry(book,{entryId:id,action:'revise',criteria:edits.map(c=>c.id==='D'?{...c,id:'X'}:c),note:'Sai mã'}),/mã tiêu chí/);
+});

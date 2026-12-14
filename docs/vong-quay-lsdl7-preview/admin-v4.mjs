@@ -1,5 +1,5 @@
-import {esc,TYPE_LABELS,SUBJECT_LABELS,questionScopeKey,groupQuestions,optionsHtml} from './ui.mjs?v=5.0.0';
-import {inspectWheelSlots,defaultWheelSlots,formatSlotLabel,questionSlotLabel,MAX_CUSTOM_SLOTS} from './wheel-slots.mjs?v=5.0.0';
+import {esc,TYPE_LABELS,SUBJECT_LABELS,questionScopeKey,groupQuestions,optionsHtml} from './ui.mjs?v=5.0.1';
+import {inspectWheelSlots,defaultWheelSlots,formatSlotLabel,questionSlotLabel,MAX_CUSTOM_SLOTS} from './wheel-slots.mjs?v=5.0.1';
 
 const TYPES=['mcq','tf','short','essay'];
 const copy=value=>structuredClone(value);

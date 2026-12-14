@@ -92,7 +92,7 @@ export function syncAssessmentSession(value,{classId,previous,next}={}) {
   if(next.pendingDraw?.kind==='names' && next.pendingDraw.settings?.taskMode==='templates'){
     const d=next.pendingDraw;
     let binding=book.bindings.find(b=>b.classId===classId&&b.sessionId===sessionId&&b.drawId===d.id&&!b.void);
-    if(!binding){const a=assessmentActive(book,classId);binding={id:allocate(book,'binding'),classId,sessionId,drawId:d.id,turnId:null,assessmentId:a?.id||null,title:a?.title||'',points:clone(a?.points||pointsConfig()),createdAt:Date.now(),void:false};book.bindings.push(binding);}
+    if(!binding){const a=assessmentActive(book,classId);binding={id:allocate(book,'binding'),classId,sessionId,drawId:d.id,turnId:null,round:next.round,assessmentId:a?.id||null,title:a?.title||'',points:clone(a?.points||pointsConfig()),createdAt:Date.now(),void:false};book.bindings.push(binding);}
     d.assessmentContext=context(binding);
   }
   const turn=next.turn;
@@ -102,16 +102,40 @@ export function syncAssessmentSession(value,{classId,previous,next}={}) {
     binding=book.bindings.find(b=>b.classId===classId&&b.sessionId===sessionId&&!b.turnId&&!b.void&&b.drawId===drawId);
     if(binding)binding.turnId=turn.id;
   }
-  if(binding&&turn)turn.assessmentContext=context(binding);
-  // A normal nextTurn increments round. Undo restores the same/earlier round and history.
-  const undone=previous?.id===next.id && (previous.turn||previous.pendingDraw?.kind==='names') && !next.turn && !next.pendingDraw && next.round<=previous.round && next.phase==='idle';
+  if(binding&&turn){binding.round??=turn.round??next.round;turn.assessmentContext=context(binding);}
+  // A completed turn may be undone from the next idle screen. Compare the
+  // round/history as well as the live turn; an idle screen still has evidence.
+  const sameSession=previous?.id===next.id;
+  const previousHistory=previous?.history||[],nextHistory=next.history||[];
+  const historyRemoved=previousHistory.some(item=>!nextHistory.some(after=>after.id===item.id));
+  const undone=sameSession&&!next.turn&&!next.pendingDraw&&next.phase==='idle'&&next.round<=previous.round&&
+    (!!previous.turn||previous.pendingDraw?.kind==='names'||next.round<previous.round||historyRemoved);
   if(undone){
-    const ids=book.bindings.filter(b=>b.classId===classId&&b.sessionId===sessionId&&!b.void&&((previous.turn&&b.turnId===previous.turn.id)||b.drawId===previous.pendingDraw?.id)).map(b=>b.id);
+    const remainingLogs=new Set((next.log||[]).map(item=>item.id));
+    const removedTurns=new Set((previous.log||[]).filter(item=>!remainingLogs.has(item.id)&&['names','settlement'].includes(item.type)).map(item=>item.turnId).filter(Boolean));
+    if(previous.turn?.id)removedTurns.add(previous.turn.id);
+    const ids=book.bindings.filter(b=>b.classId===classId&&b.sessionId===sessionId&&!b.void&&
+      (removedTurns.has(b.turnId)||b.drawId===previous.pendingDraw?.id||Number.isInteger(b.round)&&b.round>=next.round&&b.round<=previous.round)).map(b=>b.id);
     for(const b of book.bindings)if(ids.includes(b.id))b.void=true;
     const affected=[];
     for(const e of book.entries)if(ids.includes(e.bindingId)&&e.status!=='void'){e.previousStatus=e.status;e.status='void';e.note='Đã hoàn tác lượt trong sổ nội bộ.';e.updatedAt=Date.now();affected.push(e.id);}
     for(const o of book.opportunities)if(ids.includes(o.bindingId))o.void=true;
     if(ids.length)audit(book,'undo',{classId,entryIds:affected,bindingIds:ids});
+  }
+  // Starting a new game retires only the unfinished part of its active turn.
+  // In twins, a participant already settled keeps their reviewed evidence.
+  if(previous?.rulesVersion===3&&previous.id!==next.id){
+    const oldTurn=previous.turn,oldDraw=previous.pendingDraw;
+    const ids=book.bindings.filter(b=>b.classId===classId&&b.sessionId===previous.id&&!b.void&&
+      (oldTurn?.id&&b.turnId===oldTurn.id||oldDraw?.kind==='names'&&b.drawId===oldDraw.id)).map(b=>b.id);
+    const unfinishedStudents=new Set((oldTurn?.participants||[]).filter(p=>!p.result).map(p=>p.playerId));
+    const affected=[];
+    for(const b of book.bindings)if(ids.includes(b.id)){b.void=true;b.closedReason='reset';b.closedAt=Date.now();}
+    for(const e of book.entries)if(ids.includes(e.bindingId)&&!e.ready&&e.status!=='void'){
+      e.previousStatus=e.status;e.status='void';e.note='Đã bắt đầu ván mới trước khi chốt bài; giữ nguyên các bài đã chốt.';e.updatedAt=Date.now();affected.push(e.id);
+    }
+    for(const o of book.opportunities)if(ids.includes(o.bindingId)&&unfinishedStudents.has(o.studentId))o.void=true;
+    if(ids.length)audit(book,'reset-unfinished',{classId,sessionId:previous.id,entryIds:affected,bindingIds:ids});
   }
   if(!binding?.assessmentId||binding.void||!turn)return book;
   for(const p of turn.participants||[]){
@@ -130,7 +154,7 @@ export function syncAssessmentSession(value,{classId,previous,next}={}) {
       } else {
         if(JSON.stringify(entry.criteria)!==JSON.stringify(evidence.criteria)){
           Object.assign(entry,evidence,{status:'pending',updatedAt:Date.now(),note:'Bài được chấm lại; cần duyệt lại.'});
-          delete entry.reviewedCriteria;delete entry.reviewedPoints;delete entry.reviewedAt;delete entry.reviewer;
+          delete entry.reviewedCriteria;delete entry.reviewedPoints;delete entry.reviewedAt;delete entry.reviewer;delete entry.proposedCriteria;
           audit(book,'regrade',{entryId:entry.id});
         }
         entry.ready=!!p.result;
@@ -172,12 +196,16 @@ export function assessmentRows(book,{classId,assessmentId}={}) {
     return {...clone(e),proposedPoints:e.proposedCriteria?round(e.proposedCriteria.reduce((n,c)=>n+c.earned,0)):e.earnedPoints,creditEligible,typeLabel:LABELS[e.type]||e.type};
   }).reverse();
 }
-function distributeReview(criteria,points) {
-  let remaining=points;const ordered=criteria.map((c,index)=>({...c,index})).sort((a,b)=>b.earned-a.earned||a.index-b.index);
-  for(const c of ordered){c.earned=round(Math.min(c.max,remaining));remaining=round(Math.max(0,remaining-c.earned));}
-  return ordered.sort((a,b)=>a.index-b.index).map(({index,...c})=>c);
+function explicitReviewCriteria(original,edits){
+  assert(Array.isArray(edits)&&edits.length===original.length,'Chấm đủ từng tiêu chí khi điều chỉnh bài có nhiều ý.');
+  const ids=new Set(edits.map(c=>c?.id));assert(ids.size===original.length&&original.every(c=>ids.has(c.id)),'Các mã tiêu chí phải khớp bài đã chấm.');
+  return original.map(c=>{
+    const edit=edits.find(item=>item.id===c.id),earned=Number(edit.earned);
+    assert(edit.earned!==''&&Number.isFinite(earned)&&earned>=0&&earned<=c.max,'Điểm tiêu chí phải từ 0 đến điểm tối đa đã công bố.');
+    return {...clone(c),earned:round(earned)};
+  });
 }
-export function reviewAssessmentEntry(value,{entryId,action,points,note='',reviewer='Giáo viên'}={}) {
+export function reviewAssessmentEntry(value,{entryId,action,points,criteria,note='',reviewer='Giáo viên'}={}) {
   const book=ensureAssessmentBook(value),e=book.entries.find(e=>e.id===entryId);assert(e,'Không tìm thấy bài chấm.');assert(e.status!=='void','Lượt đã hoàn tác; không thể duyệt lại bài này.');
   assert(['approve','reject','revise','reopen'].includes(action),'Thao tác duyệt không hợp lệ.');
   if(action==='approve'){
@@ -188,11 +216,13 @@ export function reviewAssessmentEntry(value,{entryId,action,points,note='',revie
   }else if(action==='reject'){e.status='rejected';e.reviewedAt=Date.now();e.reviewer=clean(reviewer)||'Giáo viên';}
   else if(action==='reopen'){e.status='pending';delete e.reviewedCriteria;delete e.reviewedPoints;delete e.reviewedAt;delete e.proposedCriteria;}
   else {
-    const n=Number(points);assert(Number.isFinite(n)&&n>=0&&n<=e.maxPoints,'Điểm sửa phải từ 0 đến điểm tối đa của nhiệm vụ.');assert(clean(note),'Ghi lý do điều chỉnh điểm để lưu lịch sử.');
-    e.proposedCriteria=distributeReview(e.criteria,n);e.status='pending';delete e.reviewedCriteria;delete e.reviewedPoints;delete e.reviewedAt;
+    assert(clean(note),'Ghi lý do điều chỉnh điểm để lưu lịch sử.');
+    if(criteria!==undefined||e.criteria.length>1)e.proposedCriteria=explicitReviewCriteria(e.criteria,criteria);
+    else {const n=Number(points);assert(points!==''&&Number.isFinite(n)&&n>=0&&n<=e.maxPoints,'Điểm sửa phải từ 0 đến điểm tối đa của nhiệm vụ.');e.proposedCriteria=[{...clone(e.criteria[0]),earned:round(n)}];}
+    e.status='pending';delete e.reviewedCriteria;delete e.reviewedPoints;delete e.reviewedAt;
   }
   if(clean(note))e.note=clean(note).slice(0,2000);e.updatedAt=Date.now();
-  audit(book,'review',{entryId,action,points:points??null,note:e.note,reviewer:clean(reviewer)||'Giáo viên'});return book;
+  audit(book,'review',{entryId,action,points:action==='revise'?round(e.proposedCriteria.reduce((n,c)=>n+c.earned,0)):points??null,...(action==='revise'?{criteria:clone(e.proposedCriteria)}:{}),note:e.note,reviewer:clean(reviewer)||'Giáo viên'});return book;
 }
 export function exportAssessmentCSV(book,{classId,assessmentId,students=[]}={}) {
   const a=book?.assessments?.find(a=>a.id===(assessmentId||book.activeByClass?.[classId])&&a.classId===classId);assert(a,'Chọn cột KTTX trước khi xuất.');
