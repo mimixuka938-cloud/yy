@@ -402,6 +402,7 @@ export function validateState(input) {
   optional(state.settings, 'events', true, value => boolean(value, 'Cài đặt biến cố'));
   optional(state.settings, 'sound', true, value => boolean(value, 'Cài đặt âm thanh'));
   optional(state.settings, 'tv', true, value => boolean(value, 'Chế độ TV'));
+  optional(state.settings, 'tvPresetVersion', 0, value => number(value, 0, 1, 'Cấu hình TV', true));
   optional(state.settings, 'textSize', 'large', value => enumeration(value, new Set(['large', 'very-large']), 'Cỡ chữ'));
   const reducedMotion = typeof globalThis.matchMedia === 'function' && globalThis.matchMedia('(prefers-reduced-motion: reduce)').matches;
   optional(state.settings, 'motion', reducedMotion ? 'reduced' : 'full', value => enumeration(value, new Set(['full', 'light', 'reduced']), 'Mức hiệu ứng'));

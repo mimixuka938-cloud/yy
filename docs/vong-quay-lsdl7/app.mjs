@@ -1,16 +1,18 @@
 import {parseRoster,makePlayers,eligiblePlayers,pickWeighted,advanceDraw,settleTurn,resetPlayers,uid,normalizeWeightsForPool} from './core.mjs?v=2.1.0';
-import {validateState} from './validation.mjs?v=2.1.0';
+import {validateState} from './validation.mjs?v=2.3.0';
 import {parseSyllabus,parsePastedSyllabus} from './parser.mjs?v=2.1.0';
 import {readPdf} from './pdf-reader.mjs?v=2.1.0';
 import {icon,esc,fold,initials,TYPE_LABELS,SUBJECT_LABELS,qlabel,questionNumber,questionMeta,questionShortMeta,questionScopeKey,groupQuestions,makeNameEntries,projectNameEntries,projectWheelEntries,projectedIndex,optionsHtml} from './ui.mjs?v=2.1.0';
 import {drawWheel,animateWheel,random,skipWheel,setSoundEnabled,stopAudio,loadWheelFonts,playCue} from './wheel.mjs?v=2.1.0';
 
 const QA_MODE=new URLSearchParams(location.search).get('qa')==='1';
+const TV_PRESET=new URLSearchParams(location.search).get('tv')==='1';
 const KEY=QA_MODE?'vong-quay-lop-hoc.v2.qa':'vong-quay-lop-hoc.v1';
-const APP_VERSION='V2.2';
+const APP_VERSION='V2.3';
 const $=function(s){return document.querySelector(s);};
 const copy=function(v){return structuredClone(v);};
 let state,modal=null,spinning=false,entries=[],angle=0,toastTimer,storageFailed=false,gradeAt=0,wheelObserver=null,revealDuration=360;
+let autoFullscreenTried=false;
 const sourceUrls=new Map();
 const EVENTS=[
  {id:'double',label:'Nhân tên ×2',compactLabel:'×2',weight:7,colorIndex:0,title:'Hai cái bóng!',description:'Tên bạn nhân đôi nếu chưa vượt qua gói câu hỏi. Trả lời đạt để hóa giải.',multiplier:2},
@@ -52,7 +54,7 @@ function prepareDeck(deck){
 }
 function applyPresentation(){
  document.body.classList.toggle('presenting',state.settings.tv??true);
- document.body.dataset.textSize=state.settings.textSize||'large';
+ document.body.dataset.textSize=state.settings.textSize||'very-large';
  document.body.dataset.motion=state.settings.motion||'full';
  setSoundEnabled(state.settings.sound);
 }
@@ -174,6 +176,12 @@ function renderResult(){
  button('next-turn','Lượt tiếp theo','primary-button wide')+'</div>';
 }
 
+function tryTVFullscreen(){
+ if(autoFullscreenTried||QA_MODE||!state.settings.tv)return;
+ autoFullscreenTried=true;
+ if(document.fullscreenElement||!document.fullscreenEnabled||!document.documentElement.requestFullscreen)return;
+ try{document.documentElement.requestFullscreen().catch(function(){});}catch{}
+}
 async function spin(){
  if(spinning||modal)return;
  const s=session();
@@ -203,6 +211,7 @@ async function spin(){
  const skipButton=$('[data-action="skip-effect"]');if(skipButton)skipButton.hidden=false;
  $('#class-select')?.setAttribute('disabled','');$('#subject-filter')?.setAttribute('disabled','');$('#type-filter')?.setAttribute('disabled','');
  try{
+  tryTVFullscreen();
   angle=await animateWheel(canvas,displayed,winningIndex,angle,{motion:state.settings.motion,speed:state.settings.spinSpeed,sound:function(){return state.settings.sound;},onPhase:function(phase,detail){
    const stage=$('#stage');if(stage)stage.dataset.motionPhase=phase;
    const mascot=$('#stage .mascot');if(mascot){const status=['press','charge','accelerate'].includes(phase)?'activate':phase==='reveal'?'celebrate':'suspense';mascot.dataset.state=status;mascot.src=mascotSource(status);}
@@ -541,6 +550,7 @@ document.addEventListener('click',async function(event){
  if(action==='sound'){state.settings.sound=!state.settings.sound;setSoundEnabled(state.settings.sound);save();if(!spinning)render();else{el.innerHTML=icon(state.settings.sound?'volume':'mute');el.setAttribute('aria-label',state.settings.sound?'Tắt âm thanh':'Bật âm thanh');el.title=state.settings.sound?'Tắt âm thanh':'Bật âm thanh';}return;}
  if(action==='present'){state.settings.tv=!state.settings.tv;save();applyPresentation();if(!spinning)render();else{el.setAttribute('aria-pressed',String(state.settings.tv));requestAnimationFrame(measureWheel);}return;}
  if(action==='fullscreen'){
+  autoFullscreenTried=true;
   try{if(document.fullscreenElement)await document.exitFullscreen();else if(document.documentElement.requestFullscreen)await document.documentElement.requestFullscreen();else toast('Trình duyệt này không hỗ trợ nút toàn màn hình. Bạn có thể dùng F11 trên máy tính.');}catch{toast('Chưa bật được toàn màn hình. Bạn có thể dùng F11 trên máy tính.');}return;
  }
  if(action==='settings'){if(spinning){toast('Bạn có thể bỏ qua hiệu ứng để mở cài đặt. Kết quả quay vẫn được giữ nguyên.');return;}openModal({name:'settings'});return;}
@@ -618,8 +628,9 @@ async function init(){
    const res=await fetch('assets/sample-deck.json');if(!res.ok)throw new Error('Chưa mở được đề cương mẫu.');
    const deck=prepareDeck(await res.json()),id=uid();
    const students=['Nguyễn Minh An','Trần Ngọc Bình','Lê Ngọc Chi','Phạm Hoàng Duy','Võ Thanh Hà','Đỗ Gia Minh','Bùi Khánh Ngọc','Lê Minh Phong'].map(function(name){return {id:uid(),name};});
-   state={version:1,classes:[{id,name:'Lớp 7A · minh họa',students,isDemo:true}],selectedClassId:id,decks:[deck],selectedDeckId:deck.id,sessions:{},settings:{subject:'all',type:'all',section:'all',packSize:1,events:true,sound:true,tv:true,textSize:'large',motion:matchMedia('(prefers-reduced-motion: reduce)').matches?'reduced':'full',spinSpeed:'normal'}};
+   state={version:1,classes:[{id,name:'Lớp 7A · minh họa',students,isDemo:true}],selectedClassId:id,decks:[deck],selectedDeckId:deck.id,sessions:{},settings:{subject:'all',type:'all',section:'all',packSize:1,events:true,sound:true,tv:true,textSize:'very-large',motion:matchMedia('(prefers-reduced-motion: reduce)').matches?'reduced':'full',spinSpeed:'normal'}};
   }
+  if(TV_PRESET||state.settings.tvPresetVersion!==1){state.settings.tv=true;state.settings.textSize='very-large';state.settings.tvPresetVersion=1;}
   state.decks.forEach(prepareDeck);session();const recovered=!!session().pendingDraw;completePendingDraw(session());await loadWheelFonts();save();render();
   for(const status of ['activate','suspense','celebrate','encourage']){const img=new Image();img.src=mascotSource(status);}
   if(recovered)toast('Đã khôi phục đúng kết quả đã lưu. Giáo viên bấm tiếp tục khi sẵn sàng.');
