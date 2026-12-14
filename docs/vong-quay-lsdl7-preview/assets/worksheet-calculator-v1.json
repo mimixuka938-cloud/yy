@@ -1,0 +1,773 @@
+{
+  "id": "worksheet-calculator-v1",
+  "title": "Phiếu rèn máy tính & tư liệu · Lịch sử – Địa lí 7",
+  "filename": "Phieu_ren_bam_may_tinh_Dia_li_7_A5_ban_sua.pdf",
+  "pages": 2,
+  "mode": "full-content",
+  "isSample": false,
+  "sourceIdentity": "worksheet-calculator-v1",
+  "warnings": [
+    "Giữ đúng số nguồn: C01–C10, C12–C15; phiếu không có C11.",
+    "C13 nối tiêu đề cuối trang 1 với tư liệu và nhận định ở trang 2.",
+    "Ý D câu 15 cần giáo viên duyệt; các câu tính toán chấm theo quy ước làm tròn đã công bố."
+  ],
+  "questions": [
+    {
+      "id": "worksheet-calculator-v1-c01",
+      "deckId": "worksheet-calculator-v1",
+      "sourceSetId": "worksheet-calculator-v1",
+      "sourceSetLabel": "Phiếu máy tính",
+      "sourceQuestionId": "c01",
+      "type": "short",
+      "subject": "geography",
+      "number": 1,
+      "sourceNumber": 1,
+      "sourcePage": 1,
+      "sourceEndPage": 1,
+      "sectionLabel": "Phiếu · Tính toán",
+      "sectionTitle": "PHIẾU RÈN MÁY TÍNH & TƯ LIỆU",
+      "sectionToken": "PHIEU",
+      "sectionOrdinal": 1,
+      "referenceOnly": false,
+      "prompt": "Myanmar, Malaysia và Philippines lần lượt có 57,5; 34,2 và 114,4 triệu người. Tính tổng dân số.",
+      "options": [],
+      "statements": [],
+      "correctOption": null,
+      "answerText": "57,5 + 34,2 + 114,4 = 206,1 triệu người.",
+      "enabled": true,
+      "needsReview": false,
+      "issues": [],
+      "exerciseType": "calculation",
+      "worksheetKind": "sum",
+      "answerValue": 206.1,
+      "answerUnit": "triệu người",
+      "roundingRule": "Giữ một chữ số thập phân; chấp nhận cách viết tương đương.",
+      "teacherNotes": "Dữ kiện giữ nguyên theo phiếu (Niên giám thống kê 2024), không phải dân số hiện tại.",
+      "rubric": [
+        {
+          "id": "formula",
+          "label": "Chọn phép tính/công thức đúng",
+          "max": 0.25
+        },
+        {
+          "id": "conversion",
+          "label": "Đổi đơn vị/thay số đúng",
+          "max": 0.25
+        },
+        {
+          "id": "calculation",
+          "label": "Tính và làm tròn đúng",
+          "max": 0.25
+        },
+        {
+          "id": "unit",
+          "label": "Ghi đúng đơn vị",
+          "max": 0.25
+        }
+      ]
+    },
+    {
+      "id": "worksheet-calculator-v1-c02",
+      "deckId": "worksheet-calculator-v1",
+      "sourceSetId": "worksheet-calculator-v1",
+      "sourceSetLabel": "Phiếu máy tính",
+      "sourceQuestionId": "c02",
+      "type": "short",
+      "subject": "geography",
+      "number": 2,
+      "sourceNumber": 2,
+      "sourcePage": 1,
+      "sourceEndPage": 1,
+      "sectionLabel": "Phiếu · Tính toán",
+      "sectionTitle": "PHIẾU RÈN MÁY TÍNH & TƯ LIỆU",
+      "sectionToken": "PHIEU",
+      "sectionOrdinal": 1,
+      "referenceOnly": false,
+      "prompt": "Indonesia có 281,6; Thái Lan 71,7 và Lào 7,7 triệu người. Tính tổng dân số.",
+      "options": [],
+      "statements": [],
+      "correctOption": null,
+      "answerText": "281,6 + 71,7 + 7,7 = 361,0 triệu người. 361 và 361,0 là hai cách viết tương đương.",
+      "enabled": true,
+      "needsReview": false,
+      "issues": [],
+      "exerciseType": "calculation",
+      "worksheetKind": "sum",
+      "answerValue": 361.0,
+      "answerUnit": "triệu người",
+      "roundingRule": "Giữ một chữ số thập phân; chấp nhận cách viết tương đương.",
+      "teacherNotes": "Dữ kiện giữ nguyên theo phiếu (Niên giám thống kê 2024), không phải dân số hiện tại.",
+      "rubric": [
+        {
+          "id": "formula",
+          "label": "Chọn phép tính/công thức đúng",
+          "max": 0.25
+        },
+        {
+          "id": "conversion",
+          "label": "Đổi đơn vị/thay số đúng",
+          "max": 0.25
+        },
+        {
+          "id": "calculation",
+          "label": "Tính và làm tròn đúng",
+          "max": 0.25
+        },
+        {
+          "id": "unit",
+          "label": "Ghi đúng đơn vị",
+          "max": 0.25
+        }
+      ]
+    },
+    {
+      "id": "worksheet-calculator-v1-c03",
+      "deckId": "worksheet-calculator-v1",
+      "sourceSetId": "worksheet-calculator-v1",
+      "sourceSetLabel": "Phiếu máy tính",
+      "sourceQuestionId": "c03",
+      "type": "short",
+      "subject": "geography",
+      "number": 3,
+      "sourceNumber": 3,
+      "sourcePage": 1,
+      "sourceEndPage": 1,
+      "sectionLabel": "Phiếu · Tính toán",
+      "sectionTitle": "PHIẾU RÈN MÁY TÍNH & TƯ LIỆU",
+      "sectionToken": "PHIEU",
+      "sectionOrdinal": 1,
+      "referenceOnly": false,
+      "prompt": "Việt Nam có 101,1; Campuchia 16,6 và Lào 7,7 triệu người. Tính tổng dân số.",
+      "options": [],
+      "statements": [],
+      "correctOption": null,
+      "answerText": "101,1 + 16,6 + 7,7 = 125,4 triệu người.",
+      "enabled": true,
+      "needsReview": false,
+      "issues": [],
+      "exerciseType": "calculation",
+      "worksheetKind": "sum",
+      "answerValue": 125.4,
+      "answerUnit": "triệu người",
+      "roundingRule": "Giữ một chữ số thập phân; chấp nhận cách viết tương đương.",
+      "teacherNotes": "Dữ kiện giữ nguyên theo phiếu (Niên giám thống kê 2024), không phải dân số hiện tại.",
+      "rubric": [
+        {
+          "id": "formula",
+          "label": "Chọn phép tính/công thức đúng",
+          "max": 0.25
+        },
+        {
+          "id": "conversion",
+          "label": "Đổi đơn vị/thay số đúng",
+          "max": 0.25
+        },
+        {
+          "id": "calculation",
+          "label": "Tính và làm tròn đúng",
+          "max": 0.25
+        },
+        {
+          "id": "unit",
+          "label": "Ghi đúng đơn vị",
+          "max": 0.25
+        }
+      ]
+    },
+    {
+      "id": "worksheet-calculator-v1-c04",
+      "deckId": "worksheet-calculator-v1",
+      "sourceSetId": "worksheet-calculator-v1",
+      "sourceSetLabel": "Phiếu máy tính",
+      "sourceQuestionId": "c04",
+      "type": "short",
+      "subject": "geography",
+      "number": 4,
+      "sourceNumber": 4,
+      "sourcePage": 1,
+      "sourceEndPage": 1,
+      "sectionLabel": "Phiếu · Tính toán",
+      "sectionTitle": "PHIẾU RÈN MÁY TÍNH & TƯ LIỆU",
+      "sectionToken": "PHIEU",
+      "sectionOrdinal": 1,
+      "referenceOnly": false,
+      "prompt": "Singapore có 6,2; Brunei 0,5 và Timor-Leste 1,4 triệu người. Tính tổng dân số.",
+      "options": [],
+      "statements": [],
+      "correctOption": null,
+      "answerText": "6,2 + 0,5 + 1,4 = 8,1 triệu người.",
+      "enabled": true,
+      "needsReview": false,
+      "issues": [],
+      "exerciseType": "calculation",
+      "worksheetKind": "sum",
+      "answerValue": 8.1,
+      "answerUnit": "triệu người",
+      "roundingRule": "Giữ một chữ số thập phân; chấp nhận cách viết tương đương.",
+      "teacherNotes": "Dữ kiện giữ nguyên theo phiếu (Niên giám thống kê 2024), không phải dân số hiện tại.",
+      "rubric": [
+        {
+          "id": "formula",
+          "label": "Chọn phép tính/công thức đúng",
+          "max": 0.25
+        },
+        {
+          "id": "conversion",
+          "label": "Đổi đơn vị/thay số đúng",
+          "max": 0.25
+        },
+        {
+          "id": "calculation",
+          "label": "Tính và làm tròn đúng",
+          "max": 0.25
+        },
+        {
+          "id": "unit",
+          "label": "Ghi đúng đơn vị",
+          "max": 0.25
+        }
+      ]
+    },
+    {
+      "id": "worksheet-calculator-v1-c05",
+      "deckId": "worksheet-calculator-v1",
+      "sourceSetId": "worksheet-calculator-v1",
+      "sourceSetLabel": "Phiếu máy tính",
+      "sourceQuestionId": "c05",
+      "type": "short",
+      "subject": "geography",
+      "number": 5,
+      "sourceNumber": 5,
+      "sourcePage": 1,
+      "sourceEndPage": 1,
+      "sectionLabel": "Phiếu · Tính toán",
+      "sectionTitle": "PHIẾU RÈN MÁY TÍNH & TƯ LIỆU",
+      "sectionToken": "PHIEU",
+      "sectionOrdinal": 1,
+      "referenceOnly": false,
+      "prompt": "Campuchia có 16 600 000 người, diện tích 176 500 km². Tính mật độ dân số.",
+      "options": [],
+      "statements": [],
+      "correctOption": null,
+      "answerText": "16 600 000 ÷ 176 500 = 94,050991… người/km²; nếu làm tròn đến hàng đơn vị: 94 người/km².",
+      "enabled": true,
+      "needsReview": false,
+      "issues": [],
+      "exerciseType": "calculation",
+      "worksheetKind": "density-direct",
+      "answerValue": 94.05099150141643,
+      "answerUnit": "người/km²",
+      "roundingRule": "Quy ước của lượt này: làm tròn kết quả cuối cùng đến hàng đơn vị (người/km²).",
+      "teacherNotes": "Phiếu gốc không chỉ rõ hàng làm tròn. Web công bố quy ước hàng đơn vị trước khi làm bài; giáo viên chấm tay và có thể chấp nhận số chưa làm tròn nếu có cách làm đúng. Không tự chấm sai chỉ vì định dạng số.",
+      "rubric": [
+        {
+          "id": "formula",
+          "label": "Chọn phép tính/công thức đúng",
+          "max": 0.25
+        },
+        {
+          "id": "conversion",
+          "label": "Đổi đơn vị/thay số đúng",
+          "max": 0.25
+        },
+        {
+          "id": "calculation",
+          "label": "Tính và làm tròn đúng",
+          "max": 0.25
+        },
+        {
+          "id": "unit",
+          "label": "Ghi đúng đơn vị",
+          "max": 0.25
+        }
+      ]
+    },
+    {
+      "id": "worksheet-calculator-v1-c06",
+      "deckId": "worksheet-calculator-v1",
+      "sourceSetId": "worksheet-calculator-v1",
+      "sourceSetLabel": "Phiếu máy tính",
+      "sourceQuestionId": "c06",
+      "type": "short",
+      "subject": "geography",
+      "number": 6,
+      "sourceNumber": 6,
+      "sourcePage": 1,
+      "sourceEndPage": 1,
+      "sectionLabel": "Phiếu · Tính toán",
+      "sectionTitle": "PHIẾU RÈN MÁY TÍNH & TƯ LIỆU",
+      "sectionToken": "PHIEU",
+      "sectionOrdinal": 1,
+      "referenceOnly": false,
+      "prompt": "Thái Lan có 71 700 000 người, diện tích 510 900 km². Tính mật độ dân số.",
+      "options": [],
+      "statements": [],
+      "correctOption": null,
+      "answerText": "71 700 000 ÷ 510 900 = 140,340575… người/km²; nếu làm tròn đến hàng đơn vị: 140 người/km².",
+      "enabled": true,
+      "needsReview": false,
+      "issues": [],
+      "exerciseType": "calculation",
+      "worksheetKind": "density-direct",
+      "answerValue": 140.34057545507926,
+      "answerUnit": "người/km²",
+      "roundingRule": "Quy ước của lượt này: làm tròn kết quả cuối cùng đến hàng đơn vị (người/km²).",
+      "teacherNotes": "Phiếu gốc không chỉ rõ hàng làm tròn. Web công bố quy ước hàng đơn vị trước khi làm bài; giáo viên chấm tay và có thể chấp nhận số chưa làm tròn nếu có cách làm đúng. Không tự chấm sai chỉ vì định dạng số.",
+      "rubric": [
+        {
+          "id": "formula",
+          "label": "Chọn phép tính/công thức đúng",
+          "max": 0.25
+        },
+        {
+          "id": "conversion",
+          "label": "Đổi đơn vị/thay số đúng",
+          "max": 0.25
+        },
+        {
+          "id": "calculation",
+          "label": "Tính và làm tròn đúng",
+          "max": 0.25
+        },
+        {
+          "id": "unit",
+          "label": "Ghi đúng đơn vị",
+          "max": 0.25
+        }
+      ]
+    },
+    {
+      "id": "worksheet-calculator-v1-c07",
+      "deckId": "worksheet-calculator-v1",
+      "sourceSetId": "worksheet-calculator-v1",
+      "sourceSetLabel": "Phiếu máy tính",
+      "sourceQuestionId": "c07",
+      "type": "short",
+      "subject": "geography",
+      "number": 7,
+      "sourceNumber": 7,
+      "sourcePage": 1,
+      "sourceEndPage": 1,
+      "sectionLabel": "Phiếu · Tính toán",
+      "sectionTitle": "PHIẾU RÈN MÁY TÍNH & TƯ LIỆU",
+      "sectionToken": "PHIEU",
+      "sectionOrdinal": 1,
+      "referenceOnly": false,
+      "prompt": "Lào có 7,7 triệu người, diện tích 230 800 km². Tính mật độ dân số.",
+      "options": [],
+      "statements": [],
+      "correctOption": null,
+      "answerText": "7,7 triệu người = 7 700 000 người. 7 700 000 ÷ 230 800 = 33,362218…; nếu làm tròn đến hàng đơn vị: 33 người/km².",
+      "enabled": true,
+      "needsReview": false,
+      "issues": [],
+      "exerciseType": "calculation",
+      "worksheetKind": "density-million",
+      "answerValue": 33.36221837088388,
+      "answerUnit": "người/km²",
+      "roundingRule": "Quy ước của lượt này: làm tròn kết quả cuối cùng đến hàng đơn vị (người/km²).",
+      "teacherNotes": "Phiếu gốc không chỉ rõ hàng làm tròn. Web công bố quy ước hàng đơn vị trước khi làm bài; giáo viên chấm tay và có thể chấp nhận số chưa làm tròn nếu có cách làm đúng. Không tự chấm sai chỉ vì định dạng số.",
+      "rubric": [
+        {
+          "id": "formula",
+          "label": "Chọn phép tính/công thức đúng",
+          "max": 0.25
+        },
+        {
+          "id": "conversion",
+          "label": "Đổi đơn vị/thay số đúng",
+          "max": 0.25
+        },
+        {
+          "id": "calculation",
+          "label": "Tính và làm tròn đúng",
+          "max": 0.25
+        },
+        {
+          "id": "unit",
+          "label": "Ghi đúng đơn vị",
+          "max": 0.25
+        }
+      ]
+    },
+    {
+      "id": "worksheet-calculator-v1-c08",
+      "deckId": "worksheet-calculator-v1",
+      "sourceSetId": "worksheet-calculator-v1",
+      "sourceSetLabel": "Phiếu máy tính",
+      "sourceQuestionId": "c08",
+      "type": "short",
+      "subject": "geography",
+      "number": 8,
+      "sourceNumber": 8,
+      "sourcePage": 1,
+      "sourceEndPage": 1,
+      "sectionLabel": "Phiếu · Tính toán",
+      "sectionTitle": "PHIẾU RÈN MÁY TÍNH & TƯ LIỆU",
+      "sectionToken": "PHIEU",
+      "sectionOrdinal": 1,
+      "referenceOnly": false,
+      "prompt": "Indonesia có 281,6 triệu người, diện tích 1 892 600 km². Tính mật độ dân số.",
+      "options": [],
+      "statements": [],
+      "correctOption": null,
+      "answerText": "281,6 triệu người = 281 600 000 người. 281 600 000 ÷ 1 892 600 = 148,790024…; nếu làm tròn đến hàng đơn vị: 149 người/km².",
+      "enabled": true,
+      "needsReview": false,
+      "issues": [],
+      "exerciseType": "calculation",
+      "worksheetKind": "density-million",
+      "answerValue": 148.79002430518864,
+      "answerUnit": "người/km²",
+      "roundingRule": "Quy ước của lượt này: làm tròn kết quả cuối cùng đến hàng đơn vị (người/km²).",
+      "teacherNotes": "Phiếu gốc không chỉ rõ hàng làm tròn. Web công bố quy ước hàng đơn vị trước khi làm bài; giáo viên chấm tay và có thể chấp nhận số chưa làm tròn nếu có cách làm đúng. Không tự chấm sai chỉ vì định dạng số.",
+      "rubric": [
+        {
+          "id": "formula",
+          "label": "Chọn phép tính/công thức đúng",
+          "max": 0.25
+        },
+        {
+          "id": "conversion",
+          "label": "Đổi đơn vị/thay số đúng",
+          "max": 0.25
+        },
+        {
+          "id": "calculation",
+          "label": "Tính và làm tròn đúng",
+          "max": 0.25
+        },
+        {
+          "id": "unit",
+          "label": "Ghi đúng đơn vị",
+          "max": 0.25
+        }
+      ]
+    },
+    {
+      "id": "worksheet-calculator-v1-c09",
+      "deckId": "worksheet-calculator-v1",
+      "sourceSetId": "worksheet-calculator-v1",
+      "sourceSetLabel": "Phiếu máy tính",
+      "sourceQuestionId": "c09",
+      "type": "short",
+      "subject": "geography",
+      "number": 9,
+      "sourceNumber": 9,
+      "sourcePage": 1,
+      "sourceEndPage": 1,
+      "sectionLabel": "Phiếu · Tính toán",
+      "sectionTitle": "PHIẾU RÈN MÁY TÍNH & TƯ LIỆU",
+      "sectionToken": "PHIEU",
+      "sectionOrdinal": 1,
+      "referenceOnly": false,
+      "prompt": "Malaysia có 34,2 triệu người, diện tích 328,6 nghìn km². Tính mật độ dân số.",
+      "options": [],
+      "statements": [],
+      "correctOption": null,
+      "answerText": "34,2 triệu người = 34 200 000 người; 328,6 nghìn km² = 328 600 km². 34 200 000 ÷ 328 600 = 104,077906…; nếu làm tròn đến hàng đơn vị: 104 người/km².",
+      "enabled": true,
+      "needsReview": false,
+      "issues": [],
+      "exerciseType": "calculation",
+      "worksheetKind": "density-dual",
+      "answerValue": 104.07790626902009,
+      "answerUnit": "người/km²",
+      "roundingRule": "Quy ước của lượt này: làm tròn kết quả cuối cùng đến hàng đơn vị (người/km²).",
+      "teacherNotes": "Phiếu gốc không chỉ rõ hàng làm tròn. Web công bố quy ước hàng đơn vị trước khi làm bài; giáo viên chấm tay và có thể chấp nhận số chưa làm tròn nếu có cách làm đúng. Không tự chấm sai chỉ vì định dạng số.",
+      "rubric": [
+        {
+          "id": "formula",
+          "label": "Chọn phép tính/công thức đúng",
+          "max": 0.25
+        },
+        {
+          "id": "conversion",
+          "label": "Đổi đơn vị/thay số đúng",
+          "max": 0.25
+        },
+        {
+          "id": "calculation",
+          "label": "Tính và làm tròn đúng",
+          "max": 0.25
+        },
+        {
+          "id": "unit",
+          "label": "Ghi đúng đơn vị",
+          "max": 0.25
+        }
+      ]
+    },
+    {
+      "id": "worksheet-calculator-v1-c10",
+      "deckId": "worksheet-calculator-v1",
+      "sourceSetId": "worksheet-calculator-v1",
+      "sourceSetLabel": "Phiếu máy tính",
+      "sourceQuestionId": "c10",
+      "type": "short",
+      "subject": "geography",
+      "number": 10,
+      "sourceNumber": 10,
+      "sourcePage": 1,
+      "sourceEndPage": 1,
+      "sectionLabel": "Phiếu · Tính toán",
+      "sectionTitle": "PHIẾU RÈN MÁY TÍNH & TƯ LIỆU",
+      "sectionToken": "PHIEU",
+      "sectionOrdinal": 1,
+      "referenceOnly": false,
+      "prompt": "Philippines có 114,4 triệu người, diện tích 298,2 nghìn km². Tính mật độ dân số.",
+      "options": [],
+      "statements": [],
+      "correctOption": null,
+      "answerText": "114,4 triệu người = 114 400 000 người; 298,2 nghìn km² = 298 200 km². 114 400 000 ÷ 298 200 = 383,635144…; nếu làm tròn đến hàng đơn vị: 384 người/km².",
+      "enabled": true,
+      "needsReview": false,
+      "issues": [],
+      "exerciseType": "calculation",
+      "worksheetKind": "density-dual",
+      "answerValue": 383.6351441985245,
+      "answerUnit": "người/km²",
+      "roundingRule": "Quy ước của lượt này: làm tròn kết quả cuối cùng đến hàng đơn vị (người/km²).",
+      "teacherNotes": "Phiếu gốc không chỉ rõ hàng làm tròn. Web công bố quy ước hàng đơn vị trước khi làm bài; giáo viên chấm tay và có thể chấp nhận số chưa làm tròn nếu có cách làm đúng. Không tự chấm sai chỉ vì định dạng số.",
+      "rubric": [
+        {
+          "id": "formula",
+          "label": "Chọn phép tính/công thức đúng",
+          "max": 0.25
+        },
+        {
+          "id": "conversion",
+          "label": "Đổi đơn vị/thay số đúng",
+          "max": 0.25
+        },
+        {
+          "id": "calculation",
+          "label": "Tính và làm tròn đúng",
+          "max": 0.25
+        },
+        {
+          "id": "unit",
+          "label": "Ghi đúng đơn vị",
+          "max": 0.25
+        }
+      ]
+    },
+    {
+      "id": "worksheet-calculator-v1-c12",
+      "deckId": "worksheet-calculator-v1",
+      "sourceSetId": "worksheet-calculator-v1",
+      "sourceSetLabel": "Phiếu máy tính",
+      "sourceQuestionId": "c12",
+      "type": "tf",
+      "subject": "history",
+      "number": 12,
+      "sourceNumber": 12,
+      "sourcePage": 1,
+      "sourceEndPage": 1,
+      "sectionLabel": "Phiếu · Tư liệu Đúng–Sai",
+      "sectionTitle": "PHIẾU RÈN MÁY TÍNH & TƯ LIỆU",
+      "sectionToken": "PHIEU",
+      "sectionOrdinal": 2,
+      "referenceOnly": false,
+      "prompt": "MALACCA – Đọc tư liệu và xác định Đúng/Sai. “Sự bành trướng của Malacca đã diễn ra đặc biệt nhanh chóng. Malacca có một vị trí thuận lợi hơn Palembang hay Jambi để kiểm soát tàu bè qua lại Eo biển Malacca. Do vậy, Malacca đã được thừa hưởng thế lực thương mại mà Srivijaya đã từng có. Malacca trở thành một trung tâm buôn bán, còn những hải cảng của Sumatra chỉ là những nơi xuất khẩu hồ tiêu. Malacca đã xâm nhập vào con đường buôn bán các loại hương liệu (đinh hương, hạt nhục đậu khấu và nhân hạt nhục đậu khấu) từ Malacca sang Ấn Độ.” (Nguồn: Lịch sử Đông Nam Á, tr. 355.)",
+      "options": [],
+      "statements": [
+        {
+          "label": "A",
+          "text": "Malacca có vị trí kém thuận lợi hơn Palembang và Jambi trong việc kiểm soát tàu bè qua lại Eo biển Malacca.",
+          "answer": false
+        },
+        {
+          "label": "B",
+          "text": "Sự bành trướng của Malacca đã diễn ra đặc biệt nhanh chóng.",
+          "answer": true
+        },
+        {
+          "label": "C",
+          "text": "Theo tư liệu, các hải cảng của Sumatra là những trung tâm buôn bán hương liệu, còn Malacca chỉ chuyên xuất khẩu hồ tiêu.",
+          "answer": false
+        },
+        {
+          "label": "D",
+          "text": "Vị trí thuận lợi giúp Malacca kiểm soát hoạt động qua lại trên Eo biển Malacca, qua đó thừa hưởng thế lực thương mại của Srivijaya.",
+          "answer": true
+        }
+      ],
+      "correctOption": null,
+      "answerText": "A: Sai · B: Đúng · C: Sai · D: Đúng\nA sai vì tư liệu nói vị trí thuận lợi hơn; C đã đảo vai trò giữa Malacca và các cảng Sumatra.",
+      "enabled": true,
+      "needsReview": false,
+      "issues": [],
+      "worksheetKind": "malacca",
+      "sourceTitle": "Malacca",
+      "statementCount": 4,
+      "sourceStatementCount": 4,
+      "teacherNotes": "A sai vì tư liệu nói vị trí thuận lợi hơn; C đã đảo vai trò giữa Malacca và các cảng Sumatra."
+    },
+    {
+      "id": "worksheet-calculator-v1-c13",
+      "deckId": "worksheet-calculator-v1",
+      "sourceSetId": "worksheet-calculator-v1",
+      "sourceSetLabel": "Phiếu máy tính",
+      "sourceQuestionId": "c13",
+      "type": "tf",
+      "subject": "geography",
+      "number": 13,
+      "sourceNumber": 13,
+      "sourcePage": 1,
+      "sourceEndPage": 2,
+      "sectionLabel": "Phiếu · Tư liệu Đúng–Sai",
+      "sectionTitle": "PHIẾU RÈN MÁY TÍNH & TƯ LIỆU",
+      "sectionToken": "PHIEU",
+      "sectionOrdinal": 2,
+      "referenceOnly": false,
+      "prompt": "ĐỊA HÌNH CHÂU Á – Đọc tư liệu và xác định Đúng/Sai. “Địa hình của châu Á rất phức tạp và đa dạng, 3/4 diện tích bề mặt châu lục là các núi, sơn nguyên và cao nguyên cao, chỉ có 1/4 diện tích là các đồng bằng thấp và bằng phẳng. Nhìn chung, các miền đồng bằng, các sơn nguyên rộng và bằng phẳng được hình thành trên các vùng nền hoặc các nền bị lún xuống, được bao phủ trầm tích và có chế độ kiến tạo tương đối yên tĩnh. Các vùng núi được hình thành trong các đới uốn nếp và được nâng lên mạnh nhất là vào giai đoạn cuối Tân sinh.” (Nguồn: Địa lí các châu lục, tập 2, tr. 41.)",
+      "options": [],
+      "statements": [
+        {
+          "label": "A",
+          "text": "Địa hình châu Á rất phức tạp và đa dạng.",
+          "answer": true
+        },
+        {
+          "label": "B",
+          "text": "Các đồng bằng thấp và bằng phẳng chiếm 1/4 diện tích bề mặt châu Á.",
+          "answer": true
+        },
+        {
+          "label": "C",
+          "text": "Núi, sơn nguyên và cao nguyên cao chỉ chiếm 1/4 diện tích bề mặt châu Á.",
+          "answer": false
+        },
+        {
+          "label": "D",
+          "text": "Các vùng núi của châu Á được hình thành trên những vùng nền tương đối yên tĩnh, được bao phủ trầm tích.",
+          "answer": false
+        }
+      ],
+      "correctOption": null,
+      "answerText": "A: Đúng · B: Đúng · C: Sai · D: Sai\nC sai: núi, sơn nguyên và cao nguyên chiếm 3/4; D sai: các vùng núi thuộc đới uốn nếp được nâng lên.",
+      "enabled": true,
+      "needsReview": false,
+      "issues": [],
+      "worksheetKind": "terrain",
+      "sourceTitle": "Địa hình châu Á",
+      "statementCount": 4,
+      "sourceStatementCount": 4,
+      "teacherNotes": "C sai: núi, sơn nguyên và cao nguyên chiếm 3/4; D sai: các vùng núi thuộc đới uốn nếp được nâng lên."
+    },
+    {
+      "id": "worksheet-calculator-v1-c14",
+      "deckId": "worksheet-calculator-v1",
+      "sourceSetId": "worksheet-calculator-v1",
+      "sourceSetLabel": "Phiếu máy tính",
+      "sourceQuestionId": "c14",
+      "type": "tf",
+      "subject": "history",
+      "number": 14,
+      "sourceNumber": 14,
+      "sourcePage": 2,
+      "sourceEndPage": 2,
+      "sectionLabel": "Phiếu · Tư liệu Đúng–Sai",
+      "sectionTitle": "PHIẾU RÈN MÁY TÍNH & TƯ LIỆU",
+      "sectionToken": "PHIEU",
+      "sectionOrdinal": 2,
+      "referenceOnly": false,
+      "prompt": "ẤN ĐỘ THỜI GUPTA – Đọc tư liệu và xác định Đúng/Sai. “Trong thời kì Gupta, văn học tiếng Phạn được khuyến khích phát triển, chủ yếu nhờ sự bảo trợ của hoàng gia. Nhà thơ Kalidasa nổi tiếng với các tác phẩm thơ và kịch. Toán học phát triển mạnh, thúc đẩy thiên văn học trở thành một ngành khoa học chính xác. Aryabhata biên soạn tác phẩm Āryabhaṭīya năm 499, sử dụng hệ thống giá trị theo vị trí thập phân và nghiên cứu nhiều vấn đề về toán học, thiên văn học.” (Nguồn: K. Chakrabarti, “The Gupta Kingdom”, History of Civilizations of Central Asia, tập III, UNESCO, 1996, tr. 201–202;)",
+      "options": [],
+      "statements": [
+        {
+          "label": "A",
+          "text": "Văn học tiếng Phạn được khuyến khích phát triển dưới sự bảo trợ của hoàng gia thời Gupta.",
+          "answer": true
+        },
+        {
+          "label": "B",
+          "text": "Aryabhata biên soạn tác phẩm Āryabhaṭīya vào năm 599.",
+          "answer": false
+        },
+        {
+          "label": "C",
+          "text": "Kalidasa gắn với thành tựu thơ ca và sân khấu tiếng Phạn, còn Aryabhata gắn với thành tựu toán học và thiên văn học.",
+          "answer": true
+        },
+        {
+          "label": "D",
+          "text": "Việc Aryabhata sử dụng hệ thống giá trị theo vị trí thập phân và nghiên cứu thiên văn học cho thấy khoa học thời Gupta có thành tựu trong nhiều lĩnh vực.",
+          "answer": true
+        }
+      ],
+      "correctOption": null,
+      "answerText": "A: Đúng · B: Sai · C: Đúng · D: Đúng\nB sai: tác phẩm được biên soạn năm 499 theo tư liệu, không phải năm 599.",
+      "enabled": true,
+      "needsReview": false,
+      "issues": [],
+      "worksheetKind": "gupta",
+      "sourceTitle": "Ấn Độ thời Gupta",
+      "statementCount": 4,
+      "sourceStatementCount": 4,
+      "teacherNotes": "B sai: tác phẩm được biên soạn năm 499 theo tư liệu, không phải năm 599."
+    },
+    {
+      "id": "worksheet-calculator-v1-c15",
+      "deckId": "worksheet-calculator-v1",
+      "sourceSetId": "worksheet-calculator-v1",
+      "sourceSetLabel": "Phiếu máy tính",
+      "sourceQuestionId": "c15",
+      "type": "tf",
+      "subject": "geography",
+      "number": 15,
+      "sourceNumber": 15,
+      "sourcePage": 2,
+      "sourceEndPage": 2,
+      "sectionLabel": "Phiếu · Tư liệu Đúng–Sai",
+      "sectionTitle": "PHIẾU RÈN MÁY TÍNH & TƯ LIỆU",
+      "sectionToken": "PHIEU",
+      "sectionOrdinal": 2,
+      "referenceOnly": false,
+      "prompt": "ĐẶC ĐIỂM TỰ NHIÊN CHÂU Á – Đọc tư liệu và xác định Đúng/Sai. “Châu Á có nhiều cao nguyên với đặc điểm địa hình và độ cao khác nhau. Cao nguyên Đê-can chiếm phần lớn khu vực phía nam Ấn Độ, có độ cao trung bình khoảng 600 m. Cao nguyên Tây Tạng được xem là cao nguyên rộng lớn và cao nhất thế giới, có độ cao trung bình trên 5.000 m. Băng hà và tuyết trên cao nguyên Tây Tạng cung cấp nước cho nhiều con sông lớn của châu Á. Khoảng 2 tỉ người phụ thuộc vào những con sông được bổ sung nguồn nước từ băng hà của cao nguyên này.” (Nguồn: National Geographic Society, “Asia: Physical Geography”, 2022;)",
+      "options": [],
+      "statements": [
+        {
+          "label": "A",
+          "text": "Cao nguyên Đê-can chiếm phần lớn khu vực phía nam Ấn Độ.",
+          "answer": true
+        },
+        {
+          "label": "B",
+          "text": "Độ cao trung bình của cao nguyên Tây Tạng khoảng 600 m.",
+          "answer": false
+        },
+        {
+          "label": "C",
+          "text": "Băng hà và tuyết trên cao nguyên Tây Tạng có vai trò quan trọng đối với nguồn cung cấp nước của nhiều con sông lớn ở châu Á.",
+          "answer": true
+        },
+        {
+          "label": "D",
+          "text": "Chênh lệch độ cao trung bình giữa cao nguyên Tây Tạng và cao nguyên Đê-can là trên 4.400 m.",
+          "answer": null
+        }
+      ],
+      "correctOption": null,
+      "answerText": "A: Đúng · B: Sai · C: Đúng · D: Giáo viên duyệt\nÝ D cần giáo viên xem xét: tư liệu dùng “khoảng 600 m”, nên không đủ để suy ra một bất đẳng thức tuyệt đối “trên 4.400 m”. Giữ nguyên câu gốc và chấm tay.",
+      "enabled": true,
+      "needsReview": true,
+      "issues": [
+        "Ý D giữ nguyên theo phiếu và cần giáo viên xác nhận cách hiểu."
+      ],
+      "worksheetKind": "natural-asia",
+      "sourceTitle": "Đặc điểm tự nhiên châu Á",
+      "statementCount": 4,
+      "sourceStatementCount": 4,
+      "teacherNotes": "Ý D cần giáo viên xem xét: tư liệu dùng “khoảng 600 m”, nên không đủ để suy ra một bất đẳng thức tuyệt đối “trên 4.400 m”. Giữ nguyên câu gốc và chấm tay.",
+      "manualReviewStatements": [
+        "D"
+      ],
+      "manualReviewStatementIds": [
+        "D"
+      ],
+      "suggestedStatementD": "Nếu lấy 600 m làm độ cao trung bình của Đê-can, chênh lệch với độ cao trung bình của Tây Tạng là trên 4.400 m."
+    }
+  ]
+}

@@ -1,4 +1,4 @@
-import { configureAudio, playAudioCue, playFallbackTone, startSpinAudio, endSpinAudio, stopAllAudio } from './audio.mjs?v=4.0.2';
+import { configureAudio, playAudioCue, playFallbackTone, startSpinAudio, endSpinAudio, stopAllAudio } from './audio.mjs?v=5.0.0';
 
 /**
  * Presentation only: the caller picks and persists a result before animating.
