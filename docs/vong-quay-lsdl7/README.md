@@ -12,9 +12,19 @@ Bản công khai gồm mã nguồn ứng dụng và dữ liệu minh họa chung
 2. Mở **Đề cương**, chọn PDF có thể bôi chọn chữ, tệp TXT hoặc **Dán nội dung** từ tài liệu của bạn.
 3. Kiểm tra câu hỏi, môn học và đáp án. Các mục chưa rõ được đánh dấu **Cần kiểm tra**; có thể sửa hoặc bỏ chọn trước khi bấm **Lưu và dùng bộ câu hỏi**.
 4. Trong **Cài đặt**, chọn một đến ba câu mỗi lượt, bật/tắt biến cố và âm thanh.
-5. Bấm **Quay chọn bạn**, rồi **Quay câu hỏi**. Giáo viên dùng **Đúng / Chưa đúng** để chấm; đáp án chỉ hiện khi bấm **Xem đáp án**.
+5. Bấm **Quay chọn bạn**, xem thẻ công bố tên, rồi **Quay câu hỏi**. Gói câu hỏi được công bố trước khi trả lời. Giáo viên dùng **Đúng / Chưa đúng** để chấm; đáp án chỉ hiện khi bấm **Xem đáp án**.
 
-**TV chữ lớn** bật mặc định cho dữ liệu mới. Nút **Thoát TV / TV chữ lớn** đổi bố cục và ghi nhớ lựa chọn. Chế độ toàn màn hình riêng có thể được bật bằng trình duyệt.
+**TV chữ lớn** bật mặc định cho dữ liệu mới. Nút **TV** đổi bố cục và ghi nhớ lựa chọn; **Toàn màn hình** là một nút riêng. Có chữ **Lớn / Rất lớn** và ba mức hiệu ứng; chế độ giảm chuyển động giữ nguyên kết quả.
+
+## Giao diện V2
+
+- Sân khấu tím–vàng, viền bánh xe có chiều sâu, năm tư thế mascot và font tiếng Việt được tải cùng ứng dụng.
+- Vòng quay tận dụng khung thực tế. Số câu gốc, môn/phần và tiến trình của lượt là ba thông tin riêng.
+- Nhóm câu trên vòng chỉ là cách hiển thị: kết quả vẫn được chọn một lần theo trọng số mục gốc. Với nhiều người, mã hiển thị đối chiếu với bảng danh sách; thẻ công bố giữ tên đầy đủ.
+- Khi quay, có thể bỏ qua diễn hoạt để tới cùng kết quả đã lưu. Tắt âm có hiệu lực ngay. Lựa chọn giảm chuyển động của thiết bị được tôn trọng.
+- Giữ khóa dữ liệu V1 và đọc lại các lớp, bộ đề, nhiệm vụ, điểm và lượt đang dở. Hiệu ứng không thay điểm môn học.
+
+Phần nhận diện đề vẫn lấy chữ và quy tắc từ PDF/TXT; thay đổi đồ họa không bổ sung OCR hoặc tự động chấm tự luận.
 
 ## Đọc đề cương như thế nào?
 

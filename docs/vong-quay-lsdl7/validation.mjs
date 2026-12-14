@@ -6,7 +6,7 @@
 const BAD_KEYS = new Set([...Object.getOwnPropertyNames(Object.prototype), 'prototype']);
 const TYPES = new Set(['mcq', 'short', 'tf', 'essay']);
 const SUBJECTS = new Set(['history', 'geography', 'mixed']);
-const PHASES = new Set(['idle', 'namesDone', 'event', 'question', 'result']);
+const PHASES = new Set(['idle', 'nameReveal', 'namesDone', 'packReveal', 'event', 'question', 'result']);
 const EVENTS = new Set(['double', 'quad', 'oct', 'lucky', 'choose', 'shield', 'revive', 'repair']);
 const own = (object, key) => Object.prototype.hasOwnProperty.call(object, key);
 const fail = message => { throw new Error(message); };
@@ -121,6 +121,12 @@ function question(q, index = 0) {
   }
   unique(q.statements.map(statement => statement.label), 'Nhãn nhận định');
   optional(q, 'number', index + 1, value => number(value, 1, 1000000, 'Số câu', true));
+  optional(q, 'sourceNumber', q.number, value => number(value, 1, 1000000, 'Số câu nguồn', true));
+  optional(q, 'sectionLabel', '', value => text(value, 300, 'Tên phần', true));
+  optional(q, 'sectionTitle', '', value => text(value, 500, 'Tiêu đề phần nguồn', true));
+  optional(q, 'sectionToken', '', value => text(value, 80, 'Ký hiệu phần', true));
+  optional(q, 'sectionOrdinal', 0, value => number(value, 0, 10000, 'Thứ tự phần trong tài liệu', true));
+  if (own(q, 'deckId')) id(q.deckId, 'Mã bộ câu hỏi nguồn');
   optional(q, 'sourcePage', 1, value => number(value, 1, 10000, 'Trang nguồn', true));
   optional(q, 'sourceEndPage', q.sourcePage, value => number(value, q.sourcePage, 10000, 'Trang cuối', true));
   optional(q, 'answerText', '', value => text(value, 30000, 'Đáp án', true));
@@ -185,6 +191,53 @@ function pendingDraw(draw, session, playerIds, bankIds) {
   text(entry.label, 300, 'Tên ô quay');
   number(entry.weight, 0.000000001, 100, 'Trọng số ô quay');
   if (own(entry, 'colorIndex')) number(entry.colorIndex, 0, 1000, 'Màu ô quay', true);
+  // V1 draws did not save their complete wheel. They remain recoverable;
+  // V2 snapshots additionally prove that the visual projection is a partition
+  // of the same leaves with the same weights, never a second random choice.
+  if (own(draw, 'frozenEntries')) {
+    const leaves = list(draw.frozenEntries, 800, 'Tập đủ điều kiện đã lưu', 1);
+    for (const leaf of leaves) {
+      record(leaf, 'Mục trong tập đã lưu');
+      id(leaf.id, 'Mã mục trong tập đã lưu');
+      text(leaf.label, 300, 'Nhãn mục trong tập đã lưu');
+      number(leaf.weight, 0.000000001, 100, 'Trọng số đã lưu');
+      if (draw.kind === 'names') {
+        if (!playerIds.has(id(leaf.playerId)) || !draw.eligibleIds.includes(leaf.playerId)) fail('Tập vé đã lưu không khớp học sinh đủ điều kiện.');
+      } else {
+        enumeration(leaf.kind, new Set(['question', 'event']), 'Loại mục đã lưu');
+        if (leaf.kind === 'question' && !bankIds.has(leaf.id)) fail('Tập đã lưu chứa câu hỏi không thuộc bộ đang chọn.');
+        if (leaf.kind === 'event') enumeration(leaf.id, EVENTS, 'Biến cố trong tập đã lưu');
+      }
+    }
+    unique(leaves.map(leaf => leaf.id), 'Các mục trong tập đã lưu');
+    const selectedLeaf = leaves.find(leaf => leaf.id === entry.id);
+    if (!selectedLeaf || Math.abs(selectedLeaf.weight - entry.weight) > 1e-9 || (draw.kind === 'names' && selectedLeaf.playerId !== entry.playerId)) fail('Kết quả không khớp tập và trọng số đã lưu.');
+    if (draw.kind === 'names') {
+      const savedPlayers = new Set(leaves.map(leaf => leaf.playerId));
+      if (savedPlayers.size !== draw.eligibleIds.length) fail('Tập vé đã lưu thiếu học sinh đủ điều kiện.');
+    }
+    if (own(draw, 'displayEntries')) {
+      const display = list(draw.displayEntries, 800, 'Các vùng hiển thị đã lưu', 1);
+      const used = [], byId = new Map(leaves.map(leaf => [leaf.id, leaf]));
+      for (const region of display) {
+        record(region, 'Vùng hiển thị');
+        id(region.id, 'Mã vùng hiển thị');
+        text(region.label, 300, 'Nhãn vùng hiển thị');
+        number(region.weight, 0.000000001, 800, 'Trọng số vùng hiển thị');
+        const members = own(region, 'memberIds') ? ids(region.memberIds, 800, 'Thành viên vùng hiển thị') : [region.id];
+        if (!members.length || members.some(member => !byId.has(member))) fail('Vùng hiển thị chứa mục ngoài tập đủ điều kiện.');
+        const sum = members.reduce((total, member) => total + byId.get(member).weight, 0);
+        if (Math.abs(sum - region.weight) > 1e-8 * Math.max(1, sum)) fail('Diện tích vùng hiển thị không khớp tổng trọng số.');
+        used.push(...members);
+      }
+      unique(display.map(region => region.id), 'Các vùng hiển thị');
+      if (used.length !== leaves.length || new Set(used).size !== leaves.length) fail('Mỗi mục đủ điều kiện phải xuất hiện đúng một lần trên vòng.');
+    }
+  } else if (own(draw, 'displayEntries')) fail('Các vùng hiển thị đang thiếu tập đủ điều kiện.');
+  if (own(draw, 'queue')) {
+    list(draw.queue, 3, 'Nội dung gói đã lưu').forEach(question);
+    if (draw.queue.length !== draw.queueIds.length || draw.queue.some((q, index) => q.id !== draw.queueIds[index])) fail('Nội dung gói không khớp các câu đã chọn.');
+  }
   if (draw.kind === 'names') {
     if (session.phase !== 'idle' || !playerIds.has(id(entry.playerId)) || !draw.eligibleIds.includes(entry.playerId)) fail('Lượt quay tên không khớp lượt chơi.');
     const selected = session.players.find(p => p.id === entry.playerId);
@@ -223,6 +276,8 @@ function validateSession(s, classroom, bankIds, snapshot = false) {
   });
   number(s.questionIndex, 0, 3, 'Vị trí câu hỏi', true);
   if (s.phase === 'question' && (!s.queue.length || s.questionIndex >= s.queue.length || s.grades.length !== s.questionIndex)) fail('Tiến độ trả lời câu hỏi không hợp lệ.');
+  if (s.phase === 'packReveal' && (!s.queue.length || s.questionIndex !== 0 || s.grades.length)) fail('Gói công bố phải được giữ nguyên trước khi bắt đầu trả lời.');
+  if (s.phase === 'nameReveal' && (s.queue.length || s.questionIndex !== 0 || s.grades.length)) fail('Công bố tên chưa được bắt đầu gói câu hỏi.');
   optional(s, 'multiplier', 1, value => number(value, 1, 8, 'Hệ số lượt chơi', true));
   optional(s, 'repair', false, value => boolean(value, 'Nhiệm vụ sửa lỗi'));
   optional(s, 'waiveWrongPenalty', false, value => boolean(value, 'Miễn trừ điểm sai'));
@@ -231,6 +286,19 @@ function validateSession(s, classroom, bankIds, snapshot = false) {
   optional(s, 'revivalCount', 0, value => number(value, 0, 3, 'Số lượt hồi sinh', true));
   optional(s, 'event', null, value => { if (value !== null) event(value); });
   optional(s, 'eventMessage', '', value => text(value, 3000, 'Thông báo biến cố', true));
+  optional(s, 'choiceId', null, value => { if (value !== null) id(value, 'Câu tự chọn'); });
+  optional(s, 'lastDraw', null, value => {
+    if (value === null) return;
+    record(value, 'Kết quả quay gần nhất');
+    id(value.id, 'Mã kết quả quay');
+    enumeration(value.kind, new Set(['names', 'questions']), 'Loại kết quả quay');
+    number(value.poolSize, 0, 800, 'Số mục trong tập đã quay', true);
+    const entry = record(value.entry, 'Mục được chọn');
+    id(entry.id, 'Mã mục được chọn');
+    text(entry.label, 300, 'Nhãn mục được chọn');
+    number(entry.weight, 0.000000001, 100, 'Trọng số mục được chọn');
+    if (value.kind === 'names' && !playerIds.has(id(entry.playerId))) fail('Kết quả quay tên không thuộc lớp.');
+  });
   if (s.phase === 'event' && s.event === null) fail('Lượt chơi đang thiếu biến cố.');
   optional(s, 'result', null, value => {
     if (value === null) return;
@@ -312,7 +380,7 @@ export function validateState(input) {
     record(deck, 'Bộ câu hỏi');
     id(deck.id, 'Mã bộ câu hỏi');
     text(deck.title, 300, 'Tên bộ câu hỏi');
-    list(deck.questions, 500, 'Câu hỏi trong bộ').forEach(question);
+    list(deck.questions, 500, 'Câu hỏi trong bộ').forEach((q, index) => { question(q, index); if (!own(q, 'deckId')) q.deckId = deck.id; });
     unique(deck.questions.map(q => q.id), 'Câu hỏi trong bộ');
     optional(deck, 'warnings', [], value => strings(value, 500, 3000, 'Ghi chú bộ câu hỏi'));
     if (own(deck, 'filename')) text(deck.filename, 500, 'Tên tệp', true);
@@ -329,9 +397,15 @@ export function validateState(input) {
   record(state.settings, 'Cài đặt');
   optional(state.settings, 'subject', 'all', value => enumeration(value, new Set(['all', ...SUBJECTS]), 'Bộ lọc môn'));
   optional(state.settings, 'type', 'all', value => enumeration(value, new Set(['all', ...TYPES]), 'Bộ lọc dạng câu'));
+  optional(state.settings, 'section', 'all', value => text(value, 800, 'Bộ lọc phần'));
   optional(state.settings, 'packSize', 1, value => number(value, 1, 3, 'Số câu mỗi lượt', true));
   optional(state.settings, 'events', true, value => boolean(value, 'Cài đặt biến cố'));
   optional(state.settings, 'sound', true, value => boolean(value, 'Cài đặt âm thanh'));
+  optional(state.settings, 'tv', true, value => boolean(value, 'Chế độ TV'));
+  optional(state.settings, 'textSize', 'large', value => enumeration(value, new Set(['large', 'very-large']), 'Cỡ chữ'));
+  const reducedMotion = typeof globalThis.matchMedia === 'function' && globalThis.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  optional(state.settings, 'motion', reducedMotion ? 'reduced' : 'full', value => enumeration(value, new Set(['full', 'light', 'reduced']), 'Mức hiệu ứng'));
+  optional(state.settings, 'spinSpeed', 'normal', value => enumeration(value, new Set(['fast', 'normal', 'cinematic']), 'Nhịp quay'));
   record(state.sessions, 'Các lượt chơi');
   const classMap = new Map(state.classes.map(classroom => [classroom.id, classroom]));
   const bankIds = new Set(selectedDeck.questions.map(q => q.id));

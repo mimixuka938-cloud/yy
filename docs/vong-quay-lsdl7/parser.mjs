@@ -62,7 +62,8 @@ function romanNumber(token) {
 
 function sectionHeading(line) {
   if (!line || line.length > 180 || /%/.test(line) || /^c[âa]u\s*\d/iu.test(line)) return null;
-  const prefix = line.match(/^\s*([IVXLCDM]+|\d+|[A-Z])\s*[.):\-]\s*/i);
+  const prefix = line.match(/^\s*(?:(?:phần|mục)\s+)?([IVXLCDM]+|\d+|[A-Z])\s*[.):\-–—]\s*/iu)
+    || line.match(/^\s*(?:phần|mục)\s+([IVXLCDM]+|\d+|[A-Z])\s+/iu);
   const body = prefix ? line.slice(prefix[0].length) : line;
   const key = compact(body);
   if (!prefix && !/^(phan|muc|tracnghiem|tuluan|traloi|dapan|dungsai|multiplechoice|shortanswer)/.test(key)) return null;
@@ -76,6 +77,9 @@ function sectionHeading(line) {
   return {
     type,
     token: prefix ? romanNumber(prefix[1]) : null,
+    sourceToken: prefix ? prefix[1].toUpperCase() : null,
+    label: prefix ? 'Phần ' + prefix[1].toUpperCase() : '',
+    title: cleanLine(line),
     expectedOptions: optionCount ? Number(optionCount[1]) : null,
     answers: /dapan|huongdancham|answerkey/.test(key),
     subject: /lichsu/.test(key) && !/diali|dialy/.test(key) ? 'history'
@@ -262,7 +266,11 @@ function parseQuestion(record, fallbackSubject) {
   if (subject === 'mixed') issues.push('Chưa xác định chắc chắn môn học; cần chọn Lịch sử hoặc Địa lí.');
   const lastContent = [...record.lines].reverse().find(entry => entry.text);
   return {
-    id: '', type, number: record.number, subject, prompt: promptText,
+    id: '', type, number: record.number, sourceNumber: record.number, subject, prompt: promptText,
+    sectionLabel: record.section.label || '',
+    sectionTitle: record.section.title || '',
+    sectionToken: record.section.sourceToken || '',
+    sectionOrdinal: record.section.ordinal,
     options, statements, answerText: joinLines(answer), correctOption: null,
     sourcePage: record.sourcePage, sourceEndPage: lastContent?.page ?? record.sourcePage,
     needsReview: false, issues, enabled: true,
@@ -487,7 +495,7 @@ export function parseSyllabus(pages, metadata = {}) {
       if (!sameSection) {
         flush();
         section = { ...heading, ordinal: ++sectionCount };
-        subject = heading.subject;
+        subject = heading.subject || subject;
       }
       continue;
     }
@@ -510,15 +518,19 @@ export function parseSyllabus(pages, metadata = {}) {
   attachAnswers(questions, answers, warnings);
   const fingerprint = documentHash(entries.map(entry => entry.text).join('\n'));
   const usedIds = new Map();
+  const usedSourceScopes = new Set();
   for (const question of questions) {
     const base = `q-${fingerprint}-${question.type}-${question._section.ordinal}-${question.number}`;
     const count = (usedIds.get(base) || 0) + 1;
     usedIds.set(base, count);
     question.id = count === 1 ? base : `${base}-${count}`;
-    if (count > 1) {
+    const sourceScope = [question.subject, question._section.ordinal, question.type, question.number].join(':');
+    if (usedSourceScopes.has(sourceScope)) {
       addUnique(question.issues, 'Số câu bị lặp trong cùng mục; cần kiểm tra tên mục hoặc số câu.');
       question.needsReview = true;
     }
+    usedSourceScopes.add(sourceScope);
+    if (metadata.deckId) question.deckId = String(metadata.deckId);
     delete question._section;
     delete question._explicitSubject;
   }
