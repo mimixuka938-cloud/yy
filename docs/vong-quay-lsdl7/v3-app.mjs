@@ -1,4 +1,5 @@
 import * as rules from './v3-rules.mjs?v=6.0.0';
+import {projectTaskWheel} from './task-wheel-view.mjs?v=6.1.0';
 import {slotQuestionExposure} from './wheel-slots.mjs?v=5.1.1';
 import {drawWheel,animateWheel,skipWheel,random} from './wheel.mjs?v=6.0.0';
 import {configureAudio,unlockAudio,setAudioScene,playAudioCue,previewAudio,stopAllAudio} from './audio.mjs?v=5.1.1';
@@ -48,6 +49,7 @@ export function wheelReadout(entry,{settled=false}={}){
  if(!entry)return {label:'',meta:''};
  if(entry.kind==='name'||entry.kind==='player')return {label:entry.fullName||entry.label||entry.fullLabel,meta:'HS '+entry.code+(entry.weight>1?' · '+entry.weight+' vé':'')};
  if(entry.kind==='event')return {label:entry.fullLabel||entry.label,meta:eventInfo(entry).description};
+ if(entry.kind==='task-group')return {label:entry.label,meta:entry.count+' ô nhiệm vụ thuộc nhóm này · số câu chính xác sẽ công bố sau khi dừng.'};
  const label=String(entry.label||entry.fullLabel||'Gói câu hỏi').replace(/\s*\+\s*/gu,' + ');
  if(entry.slotKind==='template'){
   const count=entry.taskCount||entry.questionIds?.length||entry.questions?.length||1;
@@ -113,9 +115,18 @@ export function createV3App(ctx){
  function needsSharedQuestion(){if(s().phase!=='namesDone'||s().turn?.participants.length<2||s().turn?.settings.allowSharedQuestion)return false;const status=rules.questionPoolStatus(s(),ctx.questions(),deckOptions());return status.sharedRequired||(status.sourceCount<2&&s().turn.participants.every(p=>!p.pack.length));}
  function displayWheels(){
   const pending=s().pendingDraw;
-  if(pending?.wheels?.length)return pending.wheels.map(w=>({...w,entries:individualWheelEntries(w.entries.map(presentEntry))}));
+  if(pending?.wheels?.length){
+   return pending.wheels.map(w=>{
+    const entries=individualWheelEntries(w.entries.map(presentEntry));
+    if(pending.kind==='names')return {...w,entries};
+    // Projection is visual only. The winner was already selected and saved
+    // from the entire original task bank by beginQuestionDraw.
+    const projected=projectTaskWheel(entries,w.winningId||w.entries[w.winningIndex]?.id);
+    return {...w,...projected,sourceWinnerId:w.winningId};
+   });
+  }
   if(s().phase==='idle'){const entries=individualWheelEntries(nameLeaves());return [{entries},...(s().settings.nameMode==='twins'?[{entries}]:[])];}
-  return [{entries:individualWheelEntries(questionLeaves())}];
+  return [projectTaskWheel(individualWheelEntries(questionLeaves()))];
  }
  function measure(){
   const wheels=displayWheels(),stage=$('#stage'),max=$('.v5-max-scene');
@@ -158,9 +169,13 @@ export function createV3App(ctx){
  function participantsStrip(){const turn=s().turn;if(!turn||turn.participants.length<2)return '';return '<div class="v3-participants" role="group" aria-label="Hai học sinh trong lượt">'+turn.participants.map((p,i)=>{const student=person(s(),p.playerId);return '<button class="v3-participant '+(turn.activeParticipantId===p.playerId?'active':'')+' '+(p.status==='graded'?'graded':'')+'" data-action="v3-participant" data-id="'+esc(p.playerId)+'"><span class="participant-number">'+(i+1)+'</span><span><strong>'+esc(student?.name)+'</strong><small>'+(p.result?p.result.correct+'/'+p.result.total+' đúng':p.pack.length?p.grades.length+'/'+p.pack.length+' đã chấm':'Chờ nhận gói')+'</small></span></button>';}).join('')+'</div>';}
  function wheelMarkup(index,names,disabled=false){return '<div class="wheel-zone" data-wheel-index="'+index+'"><div class="wheel-wrap" data-wheel-kind="'+(names?'names':'questions')+'"><div class="v6-energy-ring" aria-hidden="true"></div><div class="wheel-pointer"><svg viewBox="0 0 30 36" aria-hidden="true"><path d="M2 3h26L15 32z"/></svg></div><canvas id="wheel-canvas'+(index?'-2':'')+'" aria-label="'+(names?'Vòng họ và tên học sinh '+(index+1):'Mỗi câu, tổ hợp và thẻ hợp lệ có một ô riêng')+'" role="img"></canvas><button class="wheel-hub" data-action="spin" '+(ctx.spinning()||disabled||ui().maxMenu?'disabled':'')+' aria-label="Quay vòng">'+icon(names&&s().settings.nameMode==='twins'?'users':'wheel')+'<span>QUAY</span></button></div></div>';}
  function pointerPreview(index,names,twins=false){
-  const suffix=index?'-2':'',detail=pointerReadouts[index],entry=detail?.entry?presentEntry(detail.entry):null;
-  const copy=entry?wheelReadout(entry,{settled:detail?.settled}):{label:names?'Sẵn sàng gọi tên':templateMode()?'Gói nào đang chờ?':'Từng ô · đúng từng câu',meta:names?'Họ và tên đầy đủ':templateMode()?'Gói ngẫu nhiên · tổ hợp số cố định':'Trúng số nào, làm đúng số đó'};
-  return '<div class="v3-pointer-preview v4-pointer-preview '+(twins?'v4-twin-readout':'')+'" data-pointer-index="'+index+'" data-kind="'+(names?'names':'tasks')+'" data-long="'+(copy.label.length>24)+'" data-settled="'+!!detail?.settled+'" aria-live="off"><div class="v4-reader-state">'+(twins?'<b>BẠN '+(index?'B':'A')+'</b>':'')+'<span class="pointer-status">'+(detail?.settled?'ĐÃ CHỌN':'ĐANG ĐI QUA')+'</span></div><strong id="v3-pointer-label'+suffix+'">'+esc(copy.label)+'</strong><small id="v3-pointer-meta'+suffix+'">'+esc(copy.meta)+'</small></div>';
+  const suffix=index?'-2':'',last=pointerReadouts[index];
+  // The name-wheel result must NEVER leak into the question-wheel reader.
+  const detail=!names&&last?.entry?.kind==='name'?null:last;
+  const entry=detail?.entry?(detail.entry.kind==='task-group'?detail.entry:presentEntry(detail.entry)):null;
+  const copy=entry?wheelReadout(entry,{settled:detail?.settled}):{label:names?'Sẵn sàng gọi tên':'Sẵn sàng quay nhiệm vụ',meta:names?'Họ và tên đầy đủ':templateMode()?'Quay nhóm nhiệm vụ · số câu thật công bố sau khi dừng':'Ô nào trúng, làm đúng câu số đó'};
+  const status=detail?.settled?'ĐÃ CHỌN':detail?'ĐANG ĐI QUA':'CHƯA QUAY';
+  return '<div class="v3-pointer-preview v4-pointer-preview '+(twins?'v4-twin-readout':'')+'" data-pointer-index="'+index+'" data-kind="'+(names?'names':'tasks')+'" data-long="'+(copy.label.length>24)+'" data-settled="'+!!detail?.settled+'" aria-live="off"><div class="v4-reader-state">'+(twins?'<b>BẠN '+(index?'B':'A')+'</b>':'')+'<span class="pointer-status">'+status+'</span></div><strong id="v3-pointer-label'+suffix+'">'+esc(copy.label)+'</strong><small id="v3-pointer-meta'+suffix+'">'+esc(copy.meta)+'</small></div>';
  }
  function focusControls(){const focus=String(settings().twinFocus||'both');return '<div class="v4-focus-switch" role="group" aria-label="Phóng to vòng sinh đôi">'+[['both','Hai vòng'],['sequence','A → B'],['0','Phóng A'],['1','Phóng B']].map(([value,label])=>B('v4-wheel-focus',label,'text-button','data-focus="'+value+'" aria-pressed="'+(focus===value)+'" '+(ctx.spinning()?'disabled':''))).join('')+'</div>';}
  function maxWheelScene(names,twins,pool,eligible,disabled){
@@ -269,7 +284,7 @@ export function createV3App(ctx){
  }
  function handlePointer(detail,index=0){
   pointerReadouts[index]=detail;const suffix=index?'-2':'',label=$('#v3-pointer-label'+suffix),meta=$('#v3-pointer-meta'+suffix);if(!label)return;
-  const entry=presentEntry(detail.entry||{}),names=entry.kind==='name',copy=wheelReadout(entry,{settled:detail.settled});if(names)updateNameHint();label.textContent=copy.label;
+  const entry=detail.entry?.kind==='task-group'?detail.entry:presentEntry(detail.entry||{}),names=entry.kind==='name',copy=wheelReadout(entry,{settled:detail.settled});if(names)updateNameHint();label.textContent=copy.label;
   if(meta)meta.textContent=copy.meta;
   const root=label.closest('.v4-pointer-preview');if(root){root.dataset.long=String(copy.label.length>24);root.dataset.settled=detail.settled?'true':'false';const status=root.querySelector('.pointer-status');if(status)status.textContent=detail.settled?'ĐÃ CHỌN':'ĐANG ĐI QUA';}
  }
@@ -367,7 +382,7 @@ export function createV3App(ctx){
   if(action==='v4-reading-page'){const reading=$('#v4-question-pages');if(reading){const stride=Math.max(80,reading.clientHeight-46);const top=Math.max(0,Math.min(reading.scrollHeight-reading.clientHeight,reading.scrollTop+stride*Number(el.dataset.direction)));ui().readingTop=top;ctx.save();reading.scrollTo({top,behavior:settings().motion==='reduced'?'auto':'smooth'});}return true;}
   if(action==='spin'){await spin();return true;}
   if(action==='skip-effect'){skip();return true;}
-  if(action==='ack-name'){resetUi();persist(rules.acknowledgeNames(s()));return true;}
+  if(action==='ack-name'){pointerReadouts=[null,null];resetUi();persist(rules.acknowledgeNames(s()));return true;}
   if(action==='ack-pack'){resetUi();persist(rules.acknowledgePack(s()));playAudioCue('page');return true;}
   if(action==='v3-mode'){if(s().phase!=='idle'||ctx.spinning())return true;pointerReadouts=[null,null];const mode=el.dataset.mode;s().settings.nameMode=mode;settings().nameMode=mode;ctx.save();ctx.render();return true;}
   if(action==='v3-participant'){if(ctx.spinning())return true;persist(rememberParticipantUi(rules.setActiveParticipant(s(),el.dataset.id)));return true;}
