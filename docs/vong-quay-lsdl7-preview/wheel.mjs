@@ -1,4 +1,4 @@
-import { configureAudio, playAudioCue, playFallbackTone, startSpinAudio, endSpinAudio, stopAllAudio } from './audio.mjs?v=4.0.1';
+import { configureAudio, playAudioCue, playFallbackTone, startSpinAudio, endSpinAudio, stopAllAudio } from './audio.mjs?v=4.0.2';
 
 /**
  * Presentation only: the caller picks and persists a result before animating.
@@ -323,6 +323,19 @@ function labelLayout(ctx, entry, segment, size, radius) {
             if (fit) return { ...fit, horizontalScale, compact: false, metadataVisible: false,
               dense: fontSize < preferredMinimum, fullName: true };
           }
+        }
+      }
+    }
+    // Some five-syllable names need a final condensed fit on 720p twins.
+    // Keep the 14px text height and every syllable; do not replace the name
+    // with an ID or shrink it to the tiny question-label fallback.
+    for (const horizontalScale of [.55, .5]) {
+      for (const lines of variants) {
+        const block = makeBlock(ctx, lines.map(text => ({ text, size: floor, weight: 700 })));
+        const measured = { ...block, width: block.width * horizontalScale };
+        for (const orientation of ['radial', 'tangential']) {
+          const fit = fitBlock(measured, segment.sweep, radius, innerRadius, orientation);
+          if (fit) return { ...fit, horizontalScale, compact: false, metadataVisible: false, dense: true, fullName: true };
         }
       }
     }

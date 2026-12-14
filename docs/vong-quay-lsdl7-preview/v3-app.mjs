@@ -1,8 +1,8 @@
-import * as rules from './v3-rules.mjs?v=4.0.1';
-import {slotQuestionExposure} from './wheel-slots.mjs?v=4.0.1';
-import {drawWheel,animateWheel,skipWheel,random} from './wheel.mjs?v=4.0.1';
-import {configureAudio,unlockAudio,setAudioScene,playAudioCue,previewAudio,stopAllAudio} from './audio.mjs?v=4.0.1';
-import {esc,icon,questionNumber,questionCode,questionTypeTitle,questionLocation,questionCriterion,questionMeta,individualWheelEntries,optionsHtml} from './ui.mjs?v=4.0.1';
+import * as rules from './v3-rules.mjs?v=4.0.2';
+import {slotQuestionExposure} from './wheel-slots.mjs?v=4.0.2';
+import {drawWheel,animateWheel,skipWheel,random} from './wheel.mjs?v=4.0.2';
+import {configureAudio,unlockAudio,setAudioScene,playAudioCue,previewAudio,stopAllAudio} from './audio.mjs?v=4.0.2';
+import {esc,icon,questionNumber,questionCode,questionTypeTitle,questionLocation,questionCriterion,questionMeta,individualWheelEntries,optionsHtml} from './ui.mjs?v=4.0.2';
 
 const COPY=value=>structuredClone(value);
 const $=selector=>document.querySelector(selector);

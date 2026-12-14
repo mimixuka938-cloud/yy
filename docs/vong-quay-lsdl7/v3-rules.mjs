@@ -1,4 +1,6 @@
-/** V3 classroom game. All public commands return a detached, serializable session.
+import {inspectWheelSlots, slotQuestionExposure, MAX_SLOT_QUESTIONS} from './wheel-slots.mjs';
+
+/** V3/V4 classroom game. All public commands return a detached, serializable session.
  * Draws are chosen and persisted BEFORE animation; committing a draw never draws again.
  * This module has no DOM, clock, storage, network, or generated educational content.
  */
@@ -33,6 +35,8 @@ const unique = values => [...new Set(values)];
 
 function settings(config={}){
   return {packSize:int(config.packSize,2,1,3),mixedPack:config.mixedPack!==false,
+    taskMode:config.taskMode==='slots'?'slots':'legacy',
+    eventShare:typeof config.eventShare==='number'&&Number.isFinite(config.eventShare)&&config.eventShare>=0&&config.eventShare<=.8?config.eventShare:.18,
     nameMode:config.nameMode==='twins'?'twins':'single',
     preset:['study','dramatic','uniform'].includes(config.preset)?config.preset:'study',
     events:config.events!==false,timerSeconds:int(config.timerSeconds,0,0,3600),
@@ -95,6 +99,7 @@ function participant(s,playerId){return {id:allocate(s,'participant'),playerId,o
 export function activeParticipant(s){return s.turn?.participants.find(p=>p.playerId===s.turn.activeParticipantId)||null;}
 function getParticipant(s,id){const p=s.turn?.participants.find(p=>p.playerId===(id||s.turn.activeParticipantId)||p.id===id);invariant(p,'Chưa có học sinh đang nhận nhiệm vụ.');return p;}
 function turnSettings(s){return s.turn?.settings||s.settings;}
+function usesSlots(s){return turnSettings(s).taskMode==='slots';}
 function setPhase(s,p){
   if(p.result)s.phase='result';
   else if(p.event&&!p.event.resolved)s.phase='event';
@@ -113,7 +118,12 @@ function questionsInScope(questions,deckId){
 }
 function questionEntry(q,config){return {id:q.id,kind:'question',questionId:q.id,label:q.label||`${q.type} ${q.sourceNumber??q.number??''}`,
   compactLabel:q.code||'',weight:weightFor(q,config),question:clone(q)};}
-function checkpoint(s){const snapshot=clone(s);snapshot.history=[];snapshot.pendingDraw=null;s.history.push({id:allocate(s,'undo'),snapshot});if(s.history.length>30)s.history.shift();}
+function checkpoint(s){
+  // Only idle name draws create checkpoints. Undo needs the pre-turn state,
+  // not a previous animation's repeated question payload or nested history.
+  const snapshot=clone({...s,history:[],pendingDraw:null,lastDraw:null});
+  s.history.push({id:allocate(s,'undo'),snapshot});if(s.history.length>30)s.history.shift();
+}
 
 export function beginNameDraw(session,{mode,rng=Math.random}={}){
   const s=edit(session);invariant(!s.pendingDraw,'Kết quả quay trước đang chờ công bố.');invariant(!s.turn&&s.phase==='idle','Hãy hoàn tất lượt hiện tại trước.');
@@ -150,6 +160,50 @@ function questionPool(s,questions,{participantId,deckId,allowSharedQuestion}={})
   if(config.prioritizeUnseen){const unseen=pool.filter(q=>!s.questionStats[q.sourceKey]?.asked);if(unseen.length)pool=unseen;}
   return {scope,pool,packPool,warnings,sharedRequired:false,cycleReset};
 }
+
+/** V4 builds whole slots before applying scope, overlap, and cooldown rules.
+ * An ineligible member disables its entire bundle. No filtering may silently
+ * shrink an announced bundle into a different package.
+ */
+function slotPool(s,questions,{participantId,deckId,wheelSlots=[]}={}){
+  const config=turnSettings(s),p=s.turn?getParticipant(s,participantId):null;
+  const scope=questionsInScope(questions,deckId);
+  const prepared=inspectWheelSlots(scope,wheelSlots);
+  const all=prepared.entries.map(entry=>({...entry,
+    weight:entry.slotKind==='single'&&!entry.configuredWeight?weightFor(entry.question,config):entry.weight}));
+  const otherSources=new Set((s.turn?.participants||[]).filter(x=>x!==p).flatMap(x=>x.pack.map(q=>q.sourceKey||sourceKey(q))));
+  const waitingOthers=(s.turn?.participants||[]).filter(x=>x!==p&&!x.pack.length&&!x.result).length;
+  const shared=config.allowSharedQuestion===true,warnings=[],disabledSlots=clone(prepared.disabledSlots);
+  const reject=(entry,reason)=>disabledSlots.push({slotId:entry.slotId,label:entry.label,questionIds:entry.questionIds.slice(),enabled:true,reason});
+  const disjoint=[];
+  for(const entry of all){
+    if(!shared&&entry.questions.some(q=>otherSources.has(q.sourceKey))){reject(entry,'Tổ hợp có câu nguồn đã giao cho bạn còn lại.');continue;}
+    if(p?.effects.swapAvailable&&!scope.some(q=>!entry.questions.some(first=>first.sourceKey===q.sourceKey)&&(shared||!otherSources.has(q.sourceKey)))){
+      reject(entry,'Thẻ Đổi câu cần một câu khác ngoài tổ hợp này.');continue;
+    }
+    // Before the first twin package lands, leave at least one complete slot
+    // for the waiting partner, rather than shortening the winning bundle.
+    if(!shared&&waitingOthers&& !all.some(other=>other.id!==entry.id&&other.questions.every(q=>!otherSources.has(q.sourceKey)&&!entry.questions.some(chosen=>chosen.sourceKey===q.sourceKey)))){
+      reject(entry,'Ô này không để lại ô nhiệm vụ riêng cho bạn sinh đôi.');continue;
+    }
+    disjoint.push(entry);
+  }
+  const sharedRequired=!shared&&!disjoint.length&&all.length>0&&(otherSources.size>0||waitingOthers>0);
+  if(sharedRequired)warnings.push('Không còn hai ô nhiệm vụ riêng phù hợp. Hãy công bố dùng chung câu hoặc đổi phạm vi trước khi quay.');
+  if(shared&&otherSources.size)warnings.push('Đã công bố dùng chung câu: hai bạn trả lời độc lập; từng ô vẫn giữ nguyên danh sách.');
+  const cycle=config.questionCooldown||0;
+  let pool=disjoint.filter(entry=>entry.questions.every(q=>!cycle||!s.questionStats[q.sourceKey]||s.round-s.questionStats[q.sourceKey].lastRound>cycle));
+  let cycleReset=false;
+  if(!pool.length&&disjoint.length){pool=disjoint;cycleReset=true;warnings.push('Các ô trong phạm vi đều có câu đang nghỉ: bắt đầu vòng ôn mới.');}
+  else if(cycle)for(const entry of disjoint)if(!pool.some(e=>e.id===entry.id))reject(entry,'Tổ hợp có câu đang trong thời hạn nghỉ.');
+  if(config.prioritizeUnseen){
+    const unseen=pool.filter(entry=>entry.questions.every(q=>!s.questionStats[q.sourceKey]?.asked));
+    if(unseen.length){for(const entry of pool)if(!unseen.some(e=>e.id===entry.id))reject(entry,'Đang ưu tiên ô gồm các câu chưa được hỏi.');pool=unseen;}
+  }
+  const used=new Set(pool.flatMap(entry=>entry.questionIds));
+  return {scope,pool,packPool:scope.filter(q=>used.has(q.id)),warnings,sharedRequired,cycleReset,disabledSlots,
+    questionCount:used.size,sourceCount:uniqueSources(scope.filter(q=>used.has(q.id))).length};
+}
 function multiplierEligible(s,p,factor){
   const owner=player(s,p.playerId),target=Math.min(8,owner.weight*factor);
   const poolSize=s.players.filter(x=>available(s,x,{allowOnBoard:true})).length;
@@ -168,12 +222,15 @@ function twinEntries(s){
   const used=new Set(s.turn.participants.map(p=>p.playerId));
   return (s.turn.nameSnapshot.entries||[]).filter(e=>!used.has(e.id)&&available(s,player(s,e.id)));
 }
-export function eventEligibility(s,questions,{participantId,deckId}={}){
+export function eventEligibility(s,questions,{participantId,deckId,wheelSlots=[]}={}){
   assertSession(s);const p=s.turn?getParticipant(s,participantId):null;
-  const info=questionPool(s,questions,{participantId,deckId}),scope=info.pool;
+  const exact=usesSlots(s),info=exact?slotPool(s,questions,{participantId,deckId,wheelSlots}):questionPool(s,questions,{participantId,deckId}),scope=exact?info.packPool:info.pool;
   const distinct=uniqueSources(scope).length,config=turnSettings(s);
   return EVENT_DEFINITIONS.map(def=>{
     const result={...def,eventId:def.id,eligible:true,reason:'',targetIds:[]};
+    if(exact&&def.id==='lucky')result.description='Chọn một trong hai ô nhiệm vụ đã công bố; làm đúng các câu trong ô được chọn.';
+    if(exact&&def.id==='choose')result.description='Tự chọn một ô nhiệm vụ hoàn chỉnh trong phạm vi đang bật.';
+    if(exact&&def.id==='teacher')result.description='Thầy/cô chọn một ô nhiệm vụ hoàn chỉnh; không tự thêm câu.';
     const reject=reason=>{result.eligible=false;result.reason=reason;};
     if(!p)reject('Cần gọi học sinh trước.');
     else if(!config.events)reject('Biến cố đang tắt.');
@@ -182,12 +239,13 @@ export function eventEligibility(s,questions,{participantId,deckId}={}){
     else if(!distinct)reject('Chưa có câu trong phạm vi để tiếp tục học bài.');
     else if(scope.some(q=>q.id==='event:'+def.id))reject('Mã câu trùng mã thẻ này; hãy đổi mã câu để bật thẻ.');
     if(!result.eligible)return result;
-    if(def.id==='lucky'&&distinct<2)reject('Cần hai câu nguồn khác nhau để lựa chọn.');
+    if(def.id==='lucky'&&(exact?info.pool.length<2:distinct<2))reject(exact?'Cần hai ô nhiệm vụ hợp lệ để lựa chọn.':'Cần hai câu nguồn khác nhau để lựa chọn.');
     if(def.id==='twin'){
       result.targetIds=twinEntries(s).map(e=>e.id);
       if(s.turn.participants.length>=2)reject('Lượt đã có hai học sinh.');
       else if(!result.targetIds.length)reject('Không còn bạn khác trong danh sách tên đã chốt.');
       else if(distinct<2&&!config.allowSharedQuestion)reject('Cần hai câu khác nhau hoặc công bố cho phép dùng chung câu.');
+      else if(exact&&!config.allowSharedQuestion&&!info.pool.some(entry=>info.pool.some(other=>other.id!==entry.id&&other.questions.every(q=>!entry.questions.some(first=>first.sourceKey===q.sourceKey)))))reject('Cần hai ô nhiệm vụ không trùng câu, hoặc công bố dùng chung câu.');
     }
     if(def.id==='substitute'){
       result.targetIds=substituteCandidates(s,p).map(x=>x.id);
@@ -203,16 +261,31 @@ export function eventEligibility(s,questions,{participantId,deckId}={}){
     if(factor){const m=multiplierEligible(s,p,factor);Object.assign(result,{factor,targetWeight:m.target,eligiblePoolSize:m.poolSize});if(!m.eligible)reject(m.reason);}
     if(def.id==='cleanse'&&!(player(s,p.playerId).weight>1&&player(s,p.playerId).remaining>0))reject('Chưa có hiệu ứng nhân bản còn thời hạn để gỡ.');
     const distinctForPack=uniqueSources(info.packPool).length;
-    if(def.id==='swap'&&distinctForPack<=Math.min(config.packSize,distinctForPack))reject('Cần một câu khác ngoài gói để đổi.');
+    if(def.id==='swap'&&(exact?!info.pool.some(entry=>scope.some(q=>!entry.questions.some(first=>first.sourceKey===q.sourceKey))):distinctForPack<=Math.min(config.packSize,distinctForPack)))reject('Cần một câu khác ngoài gói để đổi.');
     if(def.id==='time'&&config.timerSeconds<=0)reject('Đồng hồ chuẩn bị đang tắt.');
     return result;
   });
 }
-export function questionEntriesV3(s,questions,{participantId,deckId}={}){
+export function questionEntriesV3(s,questions,{participantId,deckId,wheelSlots=[]}={}){
+  if(usesSlots(s)){
+    const info=slotPool(s,questions,{participantId,deckId,wheelSlots});
+    const events=eventEligibility(s,questions,{participantId,deckId,wheelSlots}).filter(e=>e.eligible).map(e=>({...e,id:'event:'+e.id,eventId:e.id,kind:'event',weight:1}));
+    const requested=turnSettings(s).eventShare??.18,share=events.length&&info.pool.length?requested:0;
+    const total=info.pool.reduce((sum,e)=>sum+e.weight,0);
+    const tasks=info.pool.map(entry=>({...entry,sourceWeight:entry.weight,weight:total?entry.weight/total*(1-share)*100:0}));
+    return [...tasks,...(share>0?events.map(entry=>({...entry,sourceWeight:1,weight:share*100/events.length})):[])];
+  }
   const config=turnSettings(s),pool=questionPool(s,questions,{participantId,deckId}).pool;
   return [...pool.map(q=>questionEntry(q,config)),...eventEligibility(s,questions,{participantId,deckId}).filter(e=>e.eligible).map(e=>({...e,id:'event:'+e.id,eventId:e.id,kind:'event',weight:1}))];
 }
 export function questionPoolStatus(s,questions,options={}){
+  if(usesSlots(s)){
+    const info=slotPool(s,questions,options),entries=questionEntriesV3(s,questions,options);
+    return {questionCount:info.questionCount,sourceCount:info.sourceCount,slotCount:info.pool.length,
+      singleCount:info.pool.filter(entry=>entry.slotKind==='single').length,bundleCount:info.pool.filter(entry=>entry.slotKind==='bundle').length,
+      eventCount:entries.filter(entry=>entry.kind==='event').length,disabledSlots:clone(info.disabledSlots),
+      questionExposure:slotQuestionExposure(entries),sharedRequired:info.sharedRequired,cycleReset:info.cycleReset,warnings:clone(info.warnings)};
+  }
   const info=questionPool(s,questions,options);return {questionCount:info.pool.length,sourceCount:uniqueSources(info.packPool).length,
     sharedRequired:info.sharedRequired,cycleReset:info.cycleReset,warnings:clone(info.warnings)};
 }
@@ -237,47 +310,64 @@ function makePack(s,p,first,scope,rng,{allowSharedQuestion=false}={}){
   if(pack.some(q=>otherSources.has(q.sourceKey)))warnings.push('Có câu dùng chung với bạn còn lại; hai bạn trả lời và được chấm độc lập theo lựa chọn đã công bố.');
   return {pack,warnings};
 }
-function eventOutcome(s,p,entry,scope,rng,choicePool=scope){
+function eventOutcome(s,p,entry,scope,rng,choicePool=scope,slotChoices=[]){
   const definition=EVENT_DEFINITIONS.find(e=>e.id===entry.eventId);
-  const ev={...definition,resolved:false,choices:[],targetIds:clone(entry.targetIds||[]),chosenId:null,
+  const ev={...definition,description:entry.description||definition.description,resolved:false,choices:[],targetIds:clone(entry.targetIds||[]),chosenId:null,
     questionPool:clone(scope),targetId:null};
   if(['lucky','choose','teacher'].includes(ev.id)){
-    const candidates=uniqueSources(choicePool);
-    if(ev.id==='lucky'){
-      const first=pick(candidates.map(q=>questionEntry(q,turnSettings(s))),rng).question;
-      const second=pick(candidates.filter(q=>q.sourceKey!==first.sourceKey).map(q=>questionEntry(q,turnSettings(s))),rng).question;
-      ev.choices=[clone(first),clone(second)];
-    }else ev.choices=clone(candidates);
+    if(usesSlots(s)){
+      ev.choiceMode='slots';
+      if(ev.id==='lucky'){
+        const first=pick(slotChoices,rng),second=pick(slotChoices.filter(option=>option.id!==first.id),rng);
+        ev.choices=clone([first,second]);
+      }else ev.choices=clone(slotChoices);
+    }else{
+      const candidates=uniqueSources(choicePool);
+      if(ev.id==='lucky'){
+        const first=pick(candidates.map(q=>questionEntry(q,turnSettings(s))),rng).question;
+        const second=pick(candidates.filter(q=>q.sourceKey!==first.sourceKey).map(q=>questionEntry(q,turnSettings(s))),rng).question;
+        ev.choices=[clone(first),clone(second)];
+      }else ev.choices=clone(candidates);
+    }
   }
   if(ev.id==='twin')ev.targetId=pick(twinEntries(s),rng).id;
   if(entry.factor){ev.factor=entry.factor;ev.targetWeight=entry.targetWeight;ev.eligiblePoolSize=entry.eligiblePoolSize;}
   return ev;
 }
-export function beginQuestionDraw(session,{questions,deckId,rng=Math.random,participantId,allowSharedQuestion}={}){
+export function beginQuestionDraw(session,{questions,deckId,wheelSlots=[],rng=Math.random,participantId,allowSharedQuestion}={}){
   const s=edit(session);invariant(!s.pendingDraw,'Kết quả quay trước đang chờ công bố.');
   const p=getParticipant(s,participantId);invariant(!p.result&&!p.pack.length,'Học sinh đã có gói câu.');
   invariant(!p.event||p.event.resolved,'Hãy công bố và xử lý biến cố trước.');
   if(allowSharedQuestion===true)s.turn.settings.allowSharedQuestion=true;
-  const info=questionPool(s,questions,{participantId:p.playerId,deckId,allowSharedQuestion});
+  const exact=usesSlots(s),info=exact?slotPool(s,questions,{participantId:p.playerId,deckId,wheelSlots}):questionPool(s,questions,{participantId:p.playerId,deckId,allowSharedQuestion});
   invariant(!info.sharedRequired,info.warnings[0]);
   invariant(info.pool.length,'Không còn câu hỏi trong phạm vi đang bật.');
   if(s.turn.participants.length>1&&uniqueSources(info.scope).length<2&&!s.turn.settings.allowSharedQuestion)
     throw new Error('Chỉ có một câu nguồn: cần công bố dùng chung câu để hai bạn trả lời độc lập, hoặc chuyển sang cá nhân.');
   s.turn.activeParticipantId=p.playerId;
-  const entries=questionEntriesV3(s,questions,{participantId:p.playerId,deckId});
+  const entries=questionEntriesV3(s,questions,{participantId:p.playerId,deckId,wheelSlots});
   const entry=pick(entries,rng);
   const drawn={id:allocate(s,'draw'),kind:'questions',participantId:p.playerId,entries:clone(entries),entry:clone(entry),
-    wheels:[wheel(entries,entry)],pack:[],eventOutcome:null,warnings:clone(info.warnings),cycleReset:info.cycleReset};
+    wheels:[wheel(entries,entry)],pack:[],eventOutcome:null,warnings:clone(info.warnings),cycleReset:info.cycleReset,taskMode:exact?'slots':'legacy'};
   if(entry.kind==='question'){
-    const built=makePack(s,p,entry.question,info.packPool,rng,{allowSharedQuestion});
-    drawn.pack=built.pack;drawn.warnings.push(...built.warnings);
-  }else drawn.eventOutcome=eventOutcome(s,p,entry,info.packPool,rng,info.pool);
+    if(exact)drawn.pack=clone(entry.questions);
+    else{
+      const built=makePack(s,p,entry.question,info.packPool,rng,{allowSharedQuestion});
+      drawn.pack=built.pack;drawn.warnings.push(...built.warnings);
+    }
+  }else drawn.eventOutcome=eventOutcome(s,p,entry,info.packPool,rng,exact?info.packPool:info.pool,exact?info.pool:[]);
   s.pendingDraw=drawn;return s;
 }
-function assignPack(s,p,pack,warnings=[]){
+function assignPack(s,p,pack,warnings=[],slot=null){
   invariant(pack.length>0,'Gói câu cần ít nhất một nhiệm vụ.');
+  invariant(pack.length<=(usesSlots(s)?MAX_SLOT_QUESTIONS:3),'Gói câu vượt giới hạn nhiệm vụ đã công bố.');
   invariant(uniqueSources(pack).length===pack.length,'Một gói không được lặp câu nguồn.');
+  if(usesSlots(s)&&!turnSettings(s).allowSharedQuestion){
+    const otherSources=new Set(s.turn.participants.filter(other=>other!==p).flatMap(other=>other.pack.map(q=>q.sourceKey||sourceKey(q))));
+    invariant(!pack.some(q=>otherSources.has(q.sourceKey||sourceKey(q))),'Ô nhiệm vụ có câu đã giao cho bạn còn lại; cần chọn ô riêng hoặc công bố dùng chung câu.');
+  }
   p.pack=clone(pack);p.packWarnings=clone(warnings);p.status='assigned';p.questionIndex=0;
+  if(slot)p.assignedSlot={id:slot.id,slotId:slot.slotId,slotKind:slot.slotKind,label:slot.label,fullLabel:slot.fullLabel,questionIds:pack.map(q=>q.id)};
   for(const q of p.pack){
     const key=q.sourceKey||sourceKey(q);
     const stats=s.questionStats[key]||(s.questionStats[key]={asked:0,completed:0,correct:0,wrong:0,lastRound:0,type:q.type,questionId:q.id});
@@ -311,7 +401,7 @@ export function resolvePending(session,drawId){
       invariant(!s.turn.eventUsed,'Lượt đã nhận đủ một biến cố.');
       p.event=clone(draw.eventOutcome);s.turn.eventUsed=true;s.phase='event';
       addLog(s,'event',{turnId:s.turn.id,playerId:p.playerId,eventId:p.event.id});
-    }else assignPack(s,p,draw.pack,draw.warnings);
+    }else assignPack(s,p,draw.pack,draw.warnings,draw.taskMode==='slots'?draw.entry:null);
     if(draw.cycleReset)addLog(s,'question-cycle',{turnId:s.turn.id,notice:'Bắt đầu vòng ôn mới trong phạm vi đang bật.'});
   }
   s.lastDraw=clone(draw);s.pendingDraw=null;return s;
@@ -330,6 +420,10 @@ export function applyEvent(session,{participantId,choiceId,targetId,consent=fals
   s.turn.activeParticipantId=p.playerId;const owner=player(s,p.playerId);
   if(['lucky','choose','teacher'].includes(ev.id)){
     const chosen=ev.choices.find(q=>q.id===choiceId);invariant(chosen,'Hãy chọn một câu thuộc các lựa chọn đã công bố.');
+    if(ev.choiceMode==='slots'){
+      invariant(Array.isArray(chosen.questions)&&chosen.questions.length,'Ô nhiệm vụ đã chọn không có câu cụ thể.');
+      ev.chosenId=chosen.id;ev.resolved=true;assignPack(s,p,chosen.questions,[],chosen);return s;
+    }
     const built=makePack(s,p,chosen,ev.questionPool,rng);ev.chosenId=chosen.id;ev.resolved=true;
     assignPack(s,p,built.pack,built.warnings);return s;
   }
@@ -493,6 +587,7 @@ export function swapAssignment(session,{participantId,questionId,replacementId,q
   const replacement=replacementId?choices.find(q=>q.id===replacementId):pick(choices.map(q=>questionEntry(q,turnSettings(s))),rng).question;
   invariant(replacement,'Câu thay thế không thuộc phạm vi được phép.');
   const previous=p.pack[index];p.pack[index]=clone(replacement);p.effects.swapAvailable=false;p.effects.swapUsed=true;
+  if(p.assignedSlot)p.changedByCard={eventId:'swap',previousQuestionId:previous.id,replacementQuestionId:replacement.id,originalSlot:clone(p.assignedSlot)};
   const key=replacement.sourceKey;
   const stats=s.questionStats[key]||(s.questionStats[key]={asked:0,completed:0,correct:0,wrong:0,lastRound:0,type:replacement.type,questionId:replacement.id});
   stats.asked+=1;stats.lastRound=s.round;

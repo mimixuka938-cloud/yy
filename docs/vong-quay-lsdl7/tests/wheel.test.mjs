@@ -102,7 +102,7 @@ test('the specified wheel palette uses its readable dark/light ink pairs', () =>
 });
 
 function fakeCanvas(size = 540) {
-  const calls = { labels: 0 };
+  const calls = { labels: 0, text: [] };
   const context = new Proxy({
     font: '',
     measureText(text) {
@@ -110,7 +110,7 @@ function fakeCanvas(size = 540) {
       return { width: text.length * fontSize * .55, actualBoundingBoxAscent: fontSize * .75, actualBoundingBoxDescent: fontSize * .08 };
     },
     createRadialGradient() { return { addColorStop() {} }; },
-    fillText() { calls.labels += 1; },
+    fillText(text) { calls.labels += 1; calls.text.push(text); },
   }, { get(target, name) { return name in target ? target[name] : () => {}; } });
   return {
     width: 0, height: 0, clientWidth: size, clientHeight: size, style: {}, dataset: {}, isConnected: true, calls,
@@ -279,4 +279,30 @@ test('muting immediately stops active audio and cancels pending cue notes', asyn
   oscillators.forEach(oscillator => assert.ok(oscillator.stops.at(-1) <= .025, 'mute stops the shared mixer voice within its click-free ramp'));
   await new Promise(resolve => setTimeout(resolve, 210));
   assert.equal(oscillators.length, 2, 'no scheduled note starts after mute');
+});
+
+
+test('V4 keeps full Vietnamese names at 24 students and never uses numeric aliases', () => {
+  const names = ['Lê Nguyễn Trà My', 'Trần Hoàng Gia Hân', 'Nguyễn Thị Thùy Dương', 'Phạm Nhật Minh', 'Trần Ngọc Bình', 'Vũ Minh Anh'];
+  for (const size of [450, 700, 820]) {
+    const canvas = fakeCanvas(size);
+    const entries = Array.from({length:24}, (_,i) => ({id:'p'+i, kind:'name', playerId:'p'+i, label:names[i%names.length], compactLabel:String(i+1).padStart(2,'0'), weight:1}));
+    drawWheel(canvas, entries, 0);
+    assert.equal(canvas.dataset.compactLabels, '0');
+    assert.equal(canvas.dataset.labelOverflow, '0', 'all 24 complete names fit at '+size+'px');
+    assert.equal(canvas.calls.text.some(text => /^\d+$/.test(text)), false);
+    const expected = entries.map(e => e.label).join(' ').split(/\s+/).sort();
+    const actual = canvas.calls.text.join(' ').split(/\s+/).sort();
+    assert.deepEqual(actual, expected, 'every syllable is drawn, preserving each full name');
+  }
+});
+
+test('dense full-name sectors never fall back to an ID or tiny 8px text', () => {
+  const canvas = fakeCanvas(440);
+  const entries = Array.from({length:45}, (_,i) => ({kind:'player', label:'Nguyễn Thị Hoàng Ngọc Minh Châu', compactLabel:String(i+1), weight:i===2?8:1}));
+  drawWheel(canvas, entries);
+  assert.equal(canvas.dataset.compactLabels, '0');
+  assert.equal(canvas.calls.text.some(text => /^\d+$/.test(text)), false);
+  assert.ok(Number(canvas.dataset.minLabelPx)>=14);
+  assert.ok(Number(canvas.dataset.labelOverflow)>0, 'focus/readout is signalled instead of inventing aliases');
 });

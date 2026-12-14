@@ -1,4 +1,4 @@
-import { configureAudio, playAudioCue, playFallbackTone, startSpinAudio, endSpinAudio, stopAllAudio } from './audio.mjs?v=3.0.0';
+import { configureAudio, playAudioCue, playFallbackTone, startSpinAudio, endSpinAudio, stopAllAudio } from './audio.mjs?v=4.0.2';
 
 /**
  * Presentation only: the caller picks and persists a result before animating.
@@ -248,6 +248,22 @@ function lineVariants(label) {
   return variants;
 }
 
+// A person's name is an identity, never a replaceable numeric alias. Try word
+// boundaries at different lengths because a balanced character split alone can
+// be a poor fit for the measured Vietnamese font.
+function nameVariants(label) {
+  const words = label.split(' '), result = [[label]];
+  const pairs = [];
+  for (let at = 1; at < words.length; at += 1) pairs.push([words.slice(0, at).join(' '), words.slice(at).join(' ')]);
+  pairs.sort((a, b) => Math.max(...a.map(x => x.length)) - Math.max(...b.map(x => x.length)));
+  result.push(...pairs);
+  if (words.length >= 5) {
+    const one = Math.ceil(words.length / 3), two = Math.ceil(words.length * 2 / 3);
+    result.push([words.slice(0, one).join(' '), words.slice(one, two).join(' '), words.slice(two).join(' ')]);
+  }
+  return result;
+}
+
 function makeBlock(ctx, lines) {
   let height = 0, width = 0;
   const measured = lines.map((line, index) => {
@@ -284,6 +300,47 @@ function fitBlock(block, sweep, radius, innerRadius, orientation) {
 
 function labelLayout(ctx, entry, segment, size, radius) {
   const label = cleanLabel(entry.label);
+  const isName = entry.kind === 'name' || entry.kind === 'player' || !!entry.playerId;
+  if (isName) {
+    const fullName = cleanLabel(entry.fullName || label);
+    const variants = nameVariants(fullName);
+    const target = Math.round(Math.max(22, Math.min(34, size * .042)));
+    // Small twin wheels have large independent name readouts. Keep their disk
+    // labels complete as well; never fall back to a code or an ellipsis.
+    const preferredMinimum = size >= 600 ? 20 : 18;
+    const floor = 14;
+    const innerRadius = size * .119;
+    const sizes = [];
+    for (let fontSize = target; fontSize >= preferredMinimum; fontSize -= 2) sizes.push(fontSize);
+    for (const fontSize of [18, 16, floor]) if (!sizes.includes(fontSize) && fontSize < preferredMinimum) sizes.push(fontSize);
+    for (const fontSize of sizes) {
+      for (const horizontalScale of [1, .9, .8, .7, .6]) {
+        for (const lines of variants) {
+          const block = makeBlock(ctx, lines.map(text => ({ text, size: fontSize, weight: 700 })));
+          const measured = { ...block, width: block.width * horizontalScale };
+          for (const orientation of ['radial', 'tangential']) {
+            const fit = fitBlock(measured, segment.sweep, radius, innerRadius, orientation);
+            if (fit) return { ...fit, horizontalScale, compact: false, metadataVisible: false,
+              dense: fontSize < preferredMinimum, fullName: true };
+          }
+        }
+      }
+    }
+    // Some five-syllable names need a final condensed fit on 720p twins.
+    // Keep the 14px text height and every syllable; do not replace the name
+    // with an ID or shrink it to the tiny question-label fallback.
+    for (const horizontalScale of [.55, .5]) {
+      for (const lines of variants) {
+        const block = makeBlock(ctx, lines.map(text => ({ text, size: floor, weight: 700 })));
+        const measured = { ...block, width: block.width * horizontalScale };
+        for (const orientation of ['radial', 'tangential']) {
+          const fit = fitBlock(measured, segment.sweep, radius, innerRadius, orientation);
+          if (fit) return { ...fit, horizontalScale, compact: false, metadataVisible: false, dense: true, fullName: true };
+        }
+      }
+    }
+    return null; // The independent full-name reader and focus view remain usable.
+  }
   const compact = cleanLabel(entry.compactLabel || entry.code || entry.shortLabel);
   const sublabel = cleanLabel(entry.sublabel || entry.meta);
   const badge = cleanLabel(entry.badge);
@@ -326,11 +383,19 @@ function labelLayout(ctx, entry, segment, size, radius) {
   // short code can shrink on a dense disk; the pointer readout keeps the full
   // label large. We never silently merge, remove or invent a numbered entry.
   const denseText = compact || label;
+  // Long exact bundles keep every question number. Tighten only the spacing
+  // around + and the horizontal glyph width before reducing text height.
+  const denseVariants = [...new Set([denseText, denseText.replace(/\s*\+\s*/gu, '+')])];
   for (const fontSize of [22, 20, 18, 16, 14, 12, 10, 8]) {
-    const block = makeBlock(ctx, [{ text: denseText, size: fontSize, weight: 800 }]);
-    for (const orientation of ['radial', 'tangential']) {
-      const fit = fitBlock(block, segment.sweep, radius, innerRadius, orientation);
-      if (fit) return { ...fit, compact: compact !== label, metadataVisible: false, dense: true };
+    for (const horizontalScale of [1, .9, .8, .7, .6]) {
+      for (const text of denseVariants) {
+        const block = makeBlock(ctx, [{ text, size: fontSize, weight: 800 }]);
+        const measured = { ...block, width: block.width * horizontalScale };
+        for (const orientation of ['radial', 'tangential']) {
+          const fit = fitBlock(measured, segment.sweep, radius, innerRadius, orientation);
+          if (fit) return { ...fit, horizontalScale, compact: !!compact && compact !== label, metadataVisible: false, dense: true };
+        }
+      }
     }
   }
   return null; // An exceptionally tiny slice remains available in the pointer readout.
@@ -353,6 +418,7 @@ function drawLabel(ctx, layout, segment, c, color, layoutRotation) {
   ctx.save();
   ctx.translate(c + Math.cos(mid) * layout.radius, c + Math.sin(mid) * layout.radius);
   ctx.rotate(direction);
+  if (layout.horizontalScale && layout.horizontalScale !== 1) ctx.scale(layout.horizontalScale, 1);
   ctx.textAlign = 'center';
   ctx.textBaseline = 'alphabetic';
   for (const line of layout.lines) {
@@ -466,7 +532,7 @@ export function drawWheel(canvas, entries, rotation = 0, options = {}) {
   const pixelSize = Math.round(size * dpr);
   const layoutRotation = options.layoutRotation ?? rotation;
   const highlightIndex = options.highlightIndex ?? -1;
-  const signature = JSON.stringify(entries.map(entry => [entry.id, entry.weight, entry.label, entry.compactLabel, entry.code, entry.shortLabel, entry.sublabel, entry.meta, entry.badge, entry.color, entry.colorIndex]));
+  const signature = JSON.stringify(entries.map(entry => [entry.id, entry.kind, entry.playerId, entry.weight, entry.label, entry.fullName, entry.compactLabel, entry.code, entry.shortLabel, entry.sublabel, entry.meta, entry.badge, entry.color, entry.colorIndex]));
   const previous = canvasStates.get(canvas);
   const repaint = !previous || previous.signature !== signature || previous.pixelSize !== pixelSize
     || previous.fontRevision !== fontRevision || previous.highlightIndex !== highlightIndex

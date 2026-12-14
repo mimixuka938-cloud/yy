@@ -129,6 +129,7 @@ function question(q, index = 0) {
   optional(q, 'sectionToken', '', value => text(value, 80, 'Ký hiệu phần', true));
   optional(q, 'sectionOrdinal', 0, value => number(value, 0, 10000, 'Thứ tự phần trong tài liệu', true));
   if (own(q, 'deckId')) id(q.deckId, 'Mã bộ câu hỏi nguồn');
+  for (const key of ['sourceQuestionId','parentQuestionId','sourceId']) if (own(q,key)&&q[key]!==null&&q[key]!=='') id(q[key],'Mã câu nguồn');
   if (own(q, 'aliasIds')) ids(q.aliasIds, 100, 'Các mã nguồn đã ghép');
   if (own(q, 'sourceKey')) text(q.sourceKey, 1000, 'Khóa câu nguồn');
   optional(q, 'sourcePage', 1, value => number(value, 1, 10000, 'Trang nguồn', true));
@@ -268,6 +269,8 @@ const V3_EVENTS = new Set(['lucky','choose','teacher','twin','substitute','reviv
 function v3Settings(settings) {
   record(settings, 'Luật V3');
   number(settings.packSize, 1, 3, 'Số nhiệm vụ', true);
+  optional(settings,'taskMode','legacy',value=>enumeration(value,new Set(['legacy','slots']),'Chế độ ô nhiệm vụ'));
+  optional(settings,'eventShare',.18,value=>number(value,0,.8,'Tỷ lệ biến cố'));
   enumeration(settings.nameMode, new Set(['single','twins']), 'Chế độ gọi tên');
   enumeration(settings.preset, new Set(['study','dramatic','uniform']), 'Phân bố câu hỏi');
   for (const key of ['mixedPack','events','prioritizeUnseen','allowSharedQuestion']) boolean(settings[key], 'Cài đặt '+key);
@@ -277,22 +280,52 @@ function v3Settings(settings) {
   if (settings.passThreshold === 1) fail('Ngưỡng đạt phải nhỏ hơn 100%.');
 }
 function v3SourceIds(value, label) { strings(value,10000,1000,label); unique(value,label); }
+function v4SourceKey(q) { return `${q.deckId||''}::${q.sourceQuestionId||q.parentQuestionId||q.sourceId||q.id}`; }
+function v4SlotEntry(entry,bankIds=null) {
+  record(entry,'Ô nhiệm vụ cụ thể');id(entry.id,'Mã ô');text(entry.label,300,'Nhãn ô');
+  enumeration(entry.kind,new Set(['question']),'Loại ô câu');enumeration(entry.slotKind,new Set(['single','bundle']),'Kiểu ô câu');
+  number(entry.weight,0.000000001,100,'Trọng số ô');
+  ids(entry.questionIds,10,'Các câu trong ô');
+  if(!entry.questionIds.length)fail('Ô nhiệm vụ chưa có câu.');
+  list(entry.questions,10,'Nội dung các câu trong ô',1).forEach(question);
+  if(entry.questions.length!==entry.questionIds.length||entry.questions.some((q,index)=>q.id!==entry.questionIds[index]))fail('Danh sách câu không khớp ô nhiệm vụ.');
+  unique(entry.questions.map(v4SourceKey),'Nguồn câu trong ô');
+  if(bankIds&&entry.questionIds.some(value=>!bankIds.has(value)))fail('Ô nhiệm vụ chứa câu không thuộc ngân hàng đã lưu.');
+  if(entry.questionId!==entry.questionIds[0])fail('Câu đầu không khớp ô nhiệm vụ.');
+  question(entry.question);if(entry.question.id!==entry.questionIds[0])fail('Nội dung câu đầu không khớp ô nhiệm vụ.');
+  if(entry.slotKind==='single'&&(entry.questionIds.length!==1||entry.id!==entry.questionIds[0]))fail('Ô câu đơn không khớp câu đã chọn.');
+  if(entry.slotKind==='bundle'&&(entry.questionIds.length<2||entry.id!=='slot:'+id(entry.slotId,'Mã tổ hợp')))fail('Mã hoặc số câu của ô tổ hợp không hợp lệ.');
+  if(own(entry,'fullLabel'))text(entry.fullLabel,10000,'Nhãn nhiệm vụ đầy đủ');
+  if(own(entry,'sourceWeight'))number(entry.sourceWeight,0.000000001,100,'Trọng số gốc');
+}
 function v3Event(value, playerIds) {
   record(value,'Thẻ V3'); enumeration(value.id,V3_EVENTS,'Mã thẻ V3');
   text(value.label,200,'Tên thẻ'); text(value.description,3000,'Luật thẻ',true);
   boolean(value.resolved,'Trạng thái thẻ');
-  list(value.choices,500,'Các lựa chọn câu').forEach(question);
+  if(value.choiceMode==='slots'){
+    list(value.choices,800,'Các ô để lựa chọn').forEach(entry=>v4SlotEntry(entry));
+    unique(value.choices.map(entry=>entry.id),'Các ô để lựa chọn');
+  }else{
+    if(own(value,'choiceMode'))enumeration(value.choiceMode,new Set(['legacy']),'Chế độ lựa chọn câu');
+    list(value.choices,500,'Các lựa chọn câu').forEach(question);
+  }
   list(value.questionPool,500,'Phạm vi đã chốt').forEach(question);
+  if(value.choiceMode==='slots'){
+    const scopeIds=new Set(value.questionPool.map(q=>q.id));
+    if(value.choices.some(entry=>entry.questionIds.some(qid=>!scopeIds.has(qid))))fail('Ô lựa chọn nằm ngoài phạm vi thẻ đã chốt.');
+  }
   ids(value.targetIds,100,'Mục tiêu thẻ');
   for(const target of value.targetIds) if(!playerIds.has(target)) fail('Thẻ có mục tiêu ngoài lớp.');
   if(value.targetId!==null&&value.targetId!==undefined&&!playerIds.has(id(value.targetId))) fail('Mục tiêu đã chọn không thuộc lớp.');
-  if(value.chosenId!==null&&value.chosenId!==undefined) id(value.chosenId,'Câu đã chọn');
+  if(value.chosenId!==null&&value.chosenId!==undefined){id(value.chosenId,'Câu đã chọn');if(!value.choices.some(choice=>choice.id===value.chosenId))fail('Lựa chọn đã chốt không thuộc thẻ.');}
   for(const key of ['factor','targetWeight'])if(own(value,key))number(value[key],1,8,'Hệ số thẻ',true);
   if(own(value,'eligiblePoolSize'))number(value.eligiblePoolSize,0,100,'Số người đủ điều kiện',true);
 }
-function v3Draw(draw, playerIds, bankIds) {
+function v3Draw(draw, playerIds, bankIds, taskMode='legacy') {
   record(draw,'Kết quả quay V3'); id(draw.id,'Mã quay');
   enumeration(draw.kind,new Set(['names','questions']),'Loại vòng');
+  const exact=draw.kind==='questions'&&taskMode==='slots';
+  if(draw.kind==='questions'&&(draw.taskMode||'legacy')!==taskMode)fail('Chế độ của kết quả quay không khớp luật đã chốt.');
   const byId=new Map();
   for(const entry of list(draw.entries,800,'Tập quay đã chốt',1)){
     record(entry,'Ô quay');id(entry.id,'Mã ô');text(entry.label,300,'Nhãn ô');number(entry.weight,0.000000001,100,'Số vé ô');
@@ -302,17 +335,25 @@ function v3Draw(draw, playerIds, bankIds) {
     }else{
       enumeration(entry.kind,new Set(['question','event']),'Loại ô nhiệm vụ');
       if(entry.kind==='question'){
-        if(!bankIds.has(entry.id))fail('Câu trong lượt quay không thuộc ngân hàng đã lưu.');
-        question(entry.question);if(entry.question.id!==entry.id)fail('Mã câu không khớp ô quay.');
+        if(exact)v4SlotEntry(entry,bankIds);
+        else{
+          if(!bankIds.has(entry.id))fail('Câu trong lượt quay không thuộc ngân hàng đã lưu.');
+          question(entry.question);if(entry.question.id!==entry.id)fail('Mã câu không khớp ô quay.');
+        }
       }else enumeration(entry.eventId,V3_EVENTS,'Biến cố trong tập quay');
     }
   }
   const wheels=list(draw.wheels,draw.kind==='names'?2:1,'Các vòng đã chốt',1);
-  for(const wheel of wheels){
+  for(const [wheelIndex,wheel] of wheels.entries()){
     record(wheel,'Vòng đã lưu');id(wheel.winningId,'Ô trúng');
     const entries=list(wheel.entries,800,'Các ô đã vẽ',1);
     unique(entries.map(e=>e.id),'Các ô đã vẽ');
-    for(const entry of entries){const base=byId.get(entry.id);if(!base||entry.weight!==base.weight)fail('Diện tích vòng không khớp trọng số đã chọn.');}
+    const expectedSize=byId.size-(draw.kind==='names'&&wheelIndex===1?1:0);
+    if(entries.length!==expectedSize)fail('Vòng hiển thị thiếu ô trong tập đã chọn.');
+    for(const entry of entries){
+      const base=byId.get(entry.id);if(!base||entry.weight!==base.weight)fail('Diện tích vòng không khớp trọng số đã chọn.');
+      if(exact&&(entry.label!==base.label||entry.kind!==base.kind||JSON.stringify(entry.questionIds)!==JSON.stringify(base.questionIds)))fail('Nhãn hoặc danh sách câu trên vòng không khớp tập đã chọn.');
+    }
     number(wheel.winningIndex,0,entries.length-1,'Vị trí trúng',true);
     if(entries[wheel.winningIndex].id!==wheel.winningId)fail('Kim chỉ không khớp kết quả đã lưu.');
   }
@@ -328,11 +369,19 @@ function v3Draw(draw, playerIds, bankIds) {
     if(!playerIds.has(id(draw.participantId)))fail('Người nhận câu không thuộc lớp.');
     record(draw.entry,'Ô nhiệm vụ đã chọn');
     if(!byId.has(draw.entry.id)||wheels[0].winningId!==draw.entry.id||draw.entry.weight!==byId.get(draw.entry.id).weight)fail('Kết quả nhiệm vụ không khớp tập đã lưu.');
-    list(draw.pack,3,'Gói đang chờ').forEach(question);
-    if(draw.entry.kind==='question'&&draw.pack[0]?.id!==draw.entry.id)fail('Gói câu không bắt đầu bằng ô đã trúng.');
+    list(draw.pack,exact?10:3,'Gói đang chờ').forEach(question);
+    if(draw.entry.kind==='question'){
+      if(exact){
+        v4SlotEntry(draw.entry,bankIds);
+        const base=byId.get(draw.entry.id);
+        if(JSON.stringify(draw.entry.questionIds)!==JSON.stringify(base.questionIds)||draw.entry.label!==base.label)fail('Ô đã chọn không khớp danh sách đã vẽ.');
+        if(JSON.stringify(draw.pack.map(q=>q.id))!==JSON.stringify(base.questionIds))fail('Gói phải khớp chính xác các câu trên ô đã trúng.');
+      }else if(draw.pack[0]?.id!==draw.entry.id)fail('Gói câu không bắt đầu bằng ô đã trúng.');
+    }
     if(draw.entry.kind==='event'){
       v3Event(draw.eventOutcome,playerIds);
       if(draw.eventOutcome.id!==draw.entry.eventId||draw.pack.length)fail('Thẻ đang chờ không khớp kết quả.');
+      if(exact&&['lucky','choose','teacher'].includes(draw.entry.eventId)&&draw.eventOutcome.choiceMode!=='slots')fail('Thẻ V4 phải chọn nguyên ô nhiệm vụ.');
     }
   }
 }
@@ -377,6 +426,7 @@ function validateSessionV3(s,classroom,bankIds,snapshot=false){
   for(const p of s.players){if(p.safe&&waiting.has(p.id))fail('Học sinh còn nhiệm vụ sửa chưa được an toàn.');if(p.awaitingSafety&&!waiting.has(p.id))fail('Trạng thái chờ sửa thiếu nhiệm vụ.');}
   if(s.turn!==null){
     const turn=record(s.turn,'Lượt đang chơi');id(turn.id);number(turn.round,1,s.round,'Số lượt đã chốt',true);v3Settings(turn.settings);
+    const maxPack=turn.settings.taskMode==='slots'?10:3;
     enumeration(turn.mode,new Set(['single','twins']),'Kiểu lượt');boolean(turn.eventUsed,'Biến cố đã dùng');
     const participants=list(turn.participants,2,'Người trong lượt',1);unique(participants.map(p=>p.playerId),'Người trong lượt');
     ids(turn.participantIds,2,'Mã người trong lượt');
@@ -386,28 +436,46 @@ function validateSessionV3(s,classroom,bankIds,snapshot=false){
       record(p,'Người nhận nhiệm vụ');id(p.id);if(!playerIds.has(id(p.playerId)))fail('Người nhận nhiệm vụ không thuộc lớp.');
       if(p.originalPlayerId!==null&&!playerIds.has(id(p.originalPlayerId)))fail('Chủ lượt làm thay không hợp lệ.');
       enumeration(p.status,new Set(['waiting','assigned','answering','graded']),'Tiến độ người chơi');
-      list(p.pack,3,'Gói của học sinh').forEach(question);unique(p.pack.map(q=>q.id),'Gói của học sinh');
+      list(p.pack,maxPack,'Gói của học sinh').forEach(question);unique(p.pack.map(q=>q.id),'Gói của học sinh');unique(p.pack.map(v4SourceKey),'Nguồn trong gói của học sinh');
       const grades=list(p.grades,p.pack.length,'Các câu đã chấm');unique(grades.map(g=>g.questionId),'Các câu đã chấm');
       for(const grade of grades){record(grade,'Kết quả câu');id(grade.questionId);boolean(grade.correct,'Đúng sai');if(!p.pack.some(q=>q.id===grade.questionId))fail('Kết quả chấm nằm ngoài gói.');if(grade.operationId!==null&&grade.operationId!==undefined)text(grade.operationId,1000,'Mã chấm');if(own(grade,'revised'))boolean(grade.revised,'Đã sửa đáp án');}
       number(p.questionIndex,0,p.pack.length,'Câu đang làm',true);
       const effects=record(p.effects,'Thẻ của người chơi');number(effects.multiplier,1,8,'Hệ số mới',true);number(effects.extraSeconds,0,15,'Giây thêm',true);
       for(const key of ['swapAvailable','swapUsed','retryAvailable','retryUsed','hintAvailable','hintUsed','requireExplanation'])boolean(effects[key],'Hiệu lực thẻ');
       text(effects.hintText,160,'Gợi ý',true);
-      if(p.event!==null)v3Event(p.event,playerIds);
+      if(p.event!==null){
+        v3Event(p.event,playerIds);
+        if(turn.settings.taskMode==='slots'&&['lucky','choose','teacher'].includes(p.event.id)&&p.event.choiceMode!=='slots')fail('Thẻ V4 phải chọn nguyên ô nhiệm vụ.');
+      }
+      if(own(p,'assignedSlot')){
+        const slot=record(p.assignedSlot,'Ô đã giao');id(slot.id,'Mã ô đã giao');text(slot.label,300,'Nhãn ô đã giao');
+        ids(slot.questionIds,10,'Các câu đã công bố');
+        if(!effects.swapUsed&&JSON.stringify(slot.questionIds)!==JSON.stringify(p.pack.map(q=>q.id)))fail('Gói của học sinh đã thay đổi so với ô công bố.');
+        if(effects.swapUsed){
+          const change=record(p.changedByCard,'Quyền đổi câu đã dùng');
+          if(change.eventId!=='swap'||!slot.questionIds.includes(change.previousQuestionId)||!p.pack.some(q=>q.id===change.replacementQuestionId)||p.pack.length!==slot.questionIds.length)fail('Danh sách đổi câu không khớp quyền đã dùng.');
+          const expected=slot.questionIds.map(qid=>qid===change.previousQuestionId?change.replacementQuestionId:qid);
+          if(JSON.stringify(expected)!==JSON.stringify(p.pack.map(q=>q.id)))fail('Thẻ Đổi câu chỉ được thay đúng một câu đã công bố.');
+        }
+      }
       if(p.result!==null){
-        const result=record(p.result,'Kết quả riêng');number(result.total,1,3,'Tổng nhiệm vụ',true);number(result.correct,0,result.total,'Số nhiệm vụ đúng',true);
+        const result=record(p.result,'Kết quả riêng');number(result.total,1,maxPack,'Tổng nhiệm vụ',true);number(result.correct,0,result.total,'Số nhiệm vụ đúng',true);
         if(result.total!==p.pack.length||result.correct!==grades.filter(g=>g.correct).length||grades.length!==p.pack.length)fail('Kết quả riêng không khớp các câu đã chấm.');
         boolean(result.passed,'Đạt lượt');if(result.passed!==(result.correct/result.total>turn.settings.passThreshold))fail('Ngưỡng đạt không khớp kết quả.');
         for(const key of ['safe','awaitingCorrection','shieldUsed','cloneApplied'])boolean(result[key],'Hệ quả lượt');
-        number(result.scoreBefore,0,10000000,'Điểm trước');number(result.scoreAfter,0,10000000,'Điểm sau');number(result.reward,0,6,'Điểm thưởng',true);number(result.deduction,0,3,'Điểm trừ');number(result.delta,-3,6,'Chênh lệch điểm');
+        number(result.scoreBefore,0,10000000,'Điểm trước');number(result.scoreAfter,0,10000000,'Điểm sau');number(result.reward,0,maxPack*2,'Điểm thưởng',true);number(result.deduction,0,3,'Điểm trừ');number(result.delta,-3,maxPack*2,'Chênh lệch điểm');
         if(result.scoreAfter-result.scoreBefore!==result.delta||result.reward-result.deduction!==result.delta)fail('Điểm của lượt không nhất quán.');
         if(result.safe&&(!result.passed||result.awaitingCorrection))fail('Kết quả an toàn thiếu điều kiện học bài.');
       }
       if(p.status==='graded'&&!p.result)fail('Người đã chấm thiếu kết quả riêng.');
       if(p.result&&p.status!=='graded')fail('Kết quả riêng không khớp tiến độ.');
     }
+    if(turn.settings.taskMode==='slots'&&!turn.settings.allowSharedQuestion){
+      const sourceIds=participants.flatMap(p=>p.pack.map(v4SourceKey));
+      unique(sourceIds,'Nguồn câu của hai bạn khi chưa cho phép dùng chung');
+    }
   }else if(s.phase!=='idle')fail('Giai đoạn V3 thiếu lượt chơi.');
-  if(s.pendingDraw!==null){if(snapshot)fail('Bản hoàn tác không được giữ một lượt chưa chốt.');v3Draw(s.pendingDraw,playerIds,bankIds);if(s.pendingDraw.kind==='names'&&s.turn!==null)fail('Lượt tên đang chờ đã có người nhận nhiệm vụ.');}
+  if(s.pendingDraw!==null){if(snapshot)fail('Bản hoàn tác không được giữ một lượt chưa chốt.');v3Draw(s.pendingDraw,playerIds,bankIds,s.turn?.settings.taskMode||s.settings.taskMode||'legacy');if(s.pendingDraw.kind==='names'&&s.turn!==null)fail('Lượt tên đang chờ đã có người nhận nhiệm vụ.');}
   if(s.lastDraw!==null){record(s.lastDraw,'Kết quả vừa công bố');id(s.lastDraw.id);enumeration(s.lastDraw.kind,new Set(['names','questions']),'Vòng vừa công bố');}
   record(s.questionStats,'Thống kê câu');
   for(const item of Object.values(s.questionStats)){record(item,'Lượt ôn câu');for(const key of ['asked','completed','correct','wrong','lastRound'])number(item[key],0,10000000,'Thống kê '+key,true);}
@@ -542,6 +610,22 @@ export function validateState(input) {
     text(deck.title, 300, 'Tên bộ câu hỏi');
     list(deck.questions, 500, 'Câu hỏi trong bộ').forEach((q, index) => { question(q, index); if (!own(q, 'deckId')) q.deckId = deck.id; });
     unique(deck.questions.map(q => q.id), 'Câu hỏi trong bộ');
+    if(own(deck,'wheelSlots')){
+      const slots=list(deck.wheelSlots,250,'Các ô nhiệm vụ tùy chỉnh'),byId=new Map(deck.questions.map(q=>[q.id,q]));
+      for(const slot of slots){
+        record(slot,'Ô nhiệm vụ');id(slot.id,'Mã ô nhiệm vụ');
+        if(slot.id.length>190)fail('Mã ô nhiệm vụ quá dài.');
+        ids(slot.questionIds,10,'Các câu trong ô nhiệm vụ');
+        if(!slot.questionIds.length)fail('Ô nhiệm vụ cần ít nhất một câu.');
+        optional(slot,'label','',value=>text(value,300,'Tên ô nhiệm vụ',true));
+        optional(slot,'enabled',true,value=>boolean(value,'Trạng thái ô nhiệm vụ'));
+        optional(slot,'weight',1,value=>number(value,0.000000001,100,'Trọng số ô nhiệm vụ'));
+        // A deleted/out-of-scope question leaves a reviewable disabled slot in
+        // the editor. It must not make an otherwise intact backup unreadable.
+        if(slot.questionIds.every(value=>byId.has(value)))unique(slot.questionIds.map(value=>v4SourceKey(byId.get(value))),'Nguồn câu trong ô nhiệm vụ');
+      }
+      unique(slots.map(slot=>slot.id),'Mã ô nhiệm vụ');
+    }
     optional(deck, 'warnings', [], value => strings(value, 500, 3000, 'Ghi chú bộ câu hỏi'));
     if (own(deck, 'filename')) text(deck.filename, 500, 'Tên tệp', true);
     if (own(deck, 'pages')) number(deck.pages, 1, 10000, 'Số trang', true);
@@ -561,10 +645,12 @@ export function validateState(input) {
   optional(state.settings, 'type', 'all', value => enumeration(value, new Set(['all', ...TYPES]), 'Bộ lọc dạng câu'));
   optional(state.settings, 'section', 'all', value => text(value, 800, 'Bộ lọc phần'));
   optional(state.settings, 'packSize', 1, value => number(value, 1, 3, 'Số câu mỗi lượt', true));
+  if(own(state.settings,'taskMode'))enumeration(state.settings.taskMode,new Set(['legacy','slots']),'Chế độ ô nhiệm vụ');
+  if(own(state.settings,'eventShare'))number(state.settings.eventShare,0,.8,'Tỷ lệ biến cố');
   optional(state.settings, 'events', true, value => boolean(value, 'Cài đặt biến cố'));
   optional(state.settings, 'sound', true, value => boolean(value, 'Cài đặt âm thanh'));
   optional(state.settings, 'tv', true, value => boolean(value, 'Chế độ TV'));
-  optional(state.settings, 'tvPresetVersion', 0, value => number(value, 0, 1, 'Cấu hình TV', true));
+  optional(state.settings, 'tvPresetVersion', 0, value => number(value, 0, 4, 'Cấu hình TV', true));
   optional(state.settings, 'textSize', 'large', value => enumeration(value, new Set(['large', 'very-large']), 'Cỡ chữ'));
   const reducedMotion = typeof globalThis.matchMedia === 'function' && globalThis.matchMedia('(prefers-reduced-motion: reduce)').matches;
   optional(state.settings, 'motion', reducedMotion ? 'reduced' : 'full', value => enumeration(value, new Set(['full', 'light', 'reduced']), 'Mức hiệu ứng'));

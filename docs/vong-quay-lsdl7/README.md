@@ -1,125 +1,77 @@
-# Vòng quay tử thần V3 · Ôn tập lớp 7
+# Vòng quay tử thần V4 · Lịch sử & Địa lí 7
 
-Trò chơi ôn tập bằng tiếng Việt dành cho giáo viên trình chiếu trước lớp. Vòng thứ nhất chọn học sinh; vòng thứ hai chọn câu hỏi hoặc một biến cố. Giáo viên chấm trực tiếp, điểm chỉ dùng trong trò chơi.
+Trò chơi ôn tập bằng tiếng Việt cho giáo viên trình chiếu trên TV lớp học. Vòng thứ nhất chọn học sinh; vòng thứ hai giao một ô nhiệm vụ cụ thể hoặc một thẻ biến cố. Giáo viên chấm trực tiếp. Mọi điểm chỉ dùng trong trò chơi.
 
-Bản công khai gồm mã nguồn, đồ họa, nhạc gốc và bộ tham chiếu 42 **số câu** của đề cương HK1 Lịch sử–Địa lí 7. Bộ số không chứa nội dung/đáp án của tài liệu riêng. Danh sách, đề và điểm giáo viên nhập được lưu trên trình duyệt, không gửi vào kho GitHub.
+## Thay đổi V4
 
-## Điểm mới ở V3.0
-
-- Dán hai cột **Họ và tên đệm + Tên**, kể cả không có tiêu đề hoặc có STT. Xem trước theo hàng, sửa tên đầy đủ và đối chiếu mã học sinh; sửa tên giữ điểm/thẻ. Người đã ngừng tham gia được lưu riêng để giữ lịch sử.
-- Ngân hàng sẵn có **30 TN, 4 tính toán, 1 Đúng/Sai gồm 4 ý và 7 tự luận**. Các số TN16–30 và TL05–07 giữ đúng nguồn. Mỗi câu và mỗi thẻ hợp lệ có ô riêng; bảng đối chiếu ghi xác suất và thẻ tạm khóa.
-- **Cá nhân / Sinh đôi**: hai người khác nhau, gói và điểm độc lập; chọn cả cặp trước khi giảm thời hạn vé. Tải lại hoặc bỏ qua diễn hoạt không quay lại kết quả.
-- **16 biến cố** theo điều kiện: May mắn, tự chọn, thầy/cô chọn, Sinh đôi, chọn người thay, Hồi sinh, Bảo vệ, ×2/×4/×8, Hóa giải, Đổi câu, Gợi một từ, +15 giây, Cơ hội sửa đáp án, Giải thích vì sao. Cả lượt chỉ nhận tối đa một biến cố rồi phải nhận câu.
-- **Lên bảng theo số** mặc định, nội dung và đáp án chỉ mở khi giáo viên bấm. Gói hai nhiệm vụ ưu tiên một A–D và một dạng khác trong phạm vi bật. Đúng trên 50% mới đạt, nên1/2 chưa đạt.
-- Sửa lỗi tối đa **3 từ/cụm trọng tâm, mỗi mục 10 lần**, xác nhận viết và kiểm tra nhớ lại riêng. Có lựa chọn kiểm tra bằng lời. Điểm chỉ là điểm game; không thưởng lặp câu sau hồi sinh hoặc thưởng thêm vì chép.
-- Nhạc gốc 32 giây, các lớp quay 7 giây và cue riêng cho biến cố. Nhịp WOW 7 giây / chuẩn 4,5 giây / nhanh 3 giây. Nhạc hạ khi làm bài, tắt tiếng và đổi tab dừng các âm đã hẹn.
-- Giữ dữ liệu V2. Ván chưa chơi chuyển sang V3; ván có tiến độ giữ luật cũ và có nút bắt đầu ván V3 mới kèm bản sao trước khi đặt lại.
-
-Mã luật thuần nằm trong `v3-rules.mjs`; giao diện V3 trong `v3-app.mjs`; âm thanh trong `audio.mjs`; `validation.mjs` kiểm tra riêng hai phiên bản dữ liệu. `bank-v3.mjs` ghép nội dung đã được giáo viên đối chiếu vào bộ số, giữ mã câu đã dùng cho lịch sử điểm.
-
-### Kiểm tra và xem thử
-
-Dùng Node.js 24 trở lên, chạy `npm install` rồi `npm test` cho bộ luật, nhập tên, giữ số nguồn, hình học bánh xe, mixer và lưu/khôi phục cả lượt đôi. `?qa=1&tv=1` dùng khóa dữ liệu kiểm thử riêng; các điều khiển chọn thẻ kiểm thử chỉ xuất hiện trong chế độ này. Đường dẫn sử dụng bình thường là `?tv=1&v=3.0`.
-
-Nhạc được soạn và render riêng cho dự án; xem `assets/audio/README.md`. Không cần khóa API hoặc dịch vụ chấm bài. PDF ảnh quét cần OCR ở ngoài; ứng dụng báo rõ khi chưa đọc được chữ và vẫn dùng được bộ số với đề giấy.
-
-[Xem mã nguồn trên GitHub](https://github.com/mimixuka938-cloud/yy/tree/main/docs/vong-quay-lsdl7)
+- Giữ họ tên đầy đủ trên vòng, bảng đọc kim, kết quả và màn làm bài. Hai cột **Họ và tên đệm + Tên** được ghép theo hàng. Mã HS là thông tin phụ, không thay tên chính.
+- Hai vòng sinh đôi có bố cục riêng, bảng đọc tên A/B độc lập và chế độ phóng to. Họ tên dài không dùng dấu ba chấm. Phần lớn diện tích dành cho vòng và họ tên, với một hàng điều khiển.
+- **Ô ghi câu nào thì giao đúng các câu đó.** Ô `TN 05` giao một câu; ô `TN 02 + 04 + 08` giao đúng ba câu theo thứ tự. Chế độ gói tự động V3 được giữ riêng cho tương thích ván cũ.
+- Trong **Đề → Các ô trên vòng**, tạo tổ hợp bằng cách dán mỗi tổ hợp một dòng; xem trước và kiểm tra số câu tồn tại. Có 18 mẫu hợp lệ cho bộ tham chiếu. Tổ hợp có thể có 1–10 nhiệm vụ, không tự cắt hoặc bốc thêm sau khi kim dừng.
+- Tách tổng câu đã nhập, câu đang bật, ô đơn, ô tổ hợp và thẻ. Nút **Toàn đề** gỡ bộ lọc; dữ liệu chỉ có bảy tự luận không bị tự bổ sung thành một bộ đề khác.
+- Thẻ mặc định chiếm 18% xác suất của lần quay có thẻ; ô nhiệm vụ chiếm 82%. Các ô vẽ đúng diện tích xác suất. Khi hết điều kiện thẻ, vòng chỉ còn các ô nhiệm vụ. Cả lượt chỉ nhận một biến cố.
+- Tự chọn, Thầy/cô chọn và May mắn cho chọn ô hoàn chỉnh. Sinh đôi loại cả tổ hợp bị trùng nguồn trước khi quay; nếu không còn tổ hợp riêng thì công bố lựa chọn dùng chung câu.
+- Sau khi quay, số câu và nội dung dùng gần toàn sân khấu. Chế độ chỉ số câu để học sinh lên bảng vẫn mặc định; nội dung và đáp án chỉ hiện khi giáo viên yêu cầu. Đề dài được đọc theo trang/ý.
 
 ## Bắt đầu sử dụng
 
-1. Mở **Lớp học**, đặt tên lớp và dán danh sách: mỗi dòng một tên, hoặc dán bảng từ Excel. Xem trước cột họ tên rồi bấm **Lưu và chọn lớp**. Tên trùng được giữ thành các học sinh riêng.
-2. Mở **Đề cương**, chọn PDF có thể bôi chọn chữ, tệp DOCX/TXT hoặc **Dán nội dung** từ tài liệu của bạn.
-3. Kiểm tra câu hỏi, môn học và đáp án. Các mục chưa rõ được đánh dấu **Cần kiểm tra**; có thể sửa hoặc bỏ chọn trước khi bấm **Lưu và dùng bộ câu hỏi**.
-4. Trong **Cài đặt**, chọn một đến ba câu mỗi lượt, bật/tắt biến cố và âm thanh.
-5. Bấm **Quay chọn bạn**, xem thẻ công bố tên, rồi **Quay câu hỏi**. Gói câu hỏi được công bố trước khi trả lời. Giáo viên dùng **Đúng / Chưa đúng** để chấm; đáp án chỉ hiện khi bấm **Xem đáp án**.
+1. Mở **Lớp**, dán danh sách một hoặc hai cột, kiểm tra bản xem trước rồi lưu lớp. Tên trùng vẫn có mã riêng. Sửa chính tả giữ hồ sơ học sinh.
+2. Mở **Đề**, tải PDF có lớp chữ, DOCX/TXT hoặc dán nội dung. Kiểm tra dạng, số nguồn và các mục được báo cần xem lại.
+3. Chọn phạm vi ôn hoặc **Toàn đề**. Mở **Các ô trên vòng** để thêm tổ hợp. Ví dụ chọn Trắc nghiệm rồi dán `1,3`, `2,4,8`, mỗi tổ hợp một dòng.
+4. Chọn **Cá nhân** hoặc **Sinh đôi**, quay tên rồi quay nhiệm vụ. Giáo viên chấm **Đúng / Chưa đúng** và xác nhận kết quả.
+5. Trong **Cài đặt**, chọn chữ Rất lớn, chế độ TV, nhịp quay và âm lượng. Nút toàn màn hình có thể cần một lần bấm theo yêu cầu của trình duyệt.
 
-**TV chữ lớn** bật mặc định cho dữ liệu mới. Nút **TV** đổi bố cục và ghi nhớ lựa chọn; **Toàn màn hình** là một nút riêng. Có chữ **Lớn / Rất lớn** và ba mức hiệu ứng; chế độ giảm chuyển động giữ nguyên kết quả.
+## Bộ số tham chiếu và nội dung đề
 
-## Giao diện V2 được giữ cho ván cũ
+Bản công khai có bộ tham chiếu **42 số câu**: 30 TN, 4 tính toán/trả lời ngắn, 1 câu Đúng–Sai gồm bốn ý và 7 tự luận. TN 16–30 và TL 05–07 giữ số nguồn. Bộ số không chứa nội dung hoặc đáp án tài liệu riêng của lớp. Có thể dùng số để học sinh làm trên đề giấy hoặc ghép nội dung sau khi đối chiếu đúng tài liệu.
 
-- Sân khấu tím–vàng, viền bánh xe có chiều sâu, năm tư thế mascot và font tiếng Việt được tải cùng ứng dụng.
-- Vòng quay tận dụng khung thực tế. Số câu gốc, môn/phần và tiến trình của lượt là ba thông tin riêng.
-- Nhóm câu trên vòng chỉ là cách hiển thị: kết quả vẫn được chọn một lần theo trọng số mục gốc. Với nhiều người, mã hiển thị đối chiếu với bảng danh sách; thẻ công bố giữ tên đầy đủ.
-- Khi quay, có thể bỏ qua diễn hoạt để tới cùng kết quả đã lưu. Tắt âm có hiệu lực ngay. Lựa chọn giảm chuyển động của thiết bị được tôn trọng.
-- Giữ khóa dữ liệu V1 và đọc lại các lớp, bộ đề, nhiệm vụ, điểm và lượt đang dở. Hiệu ứng không thay điểm môn học.
+PDF ảnh quét chưa có OCR tự động trong ứng dụng. Khi chưa đọc được chữ, giao diện báo để nhập văn bản hoặc tiếp tục bằng bộ số. Không khẳng định đã nhận dạng đầy đủ một tài liệu chưa được đối chiếu.
 
-Phần nhận diện đề vẫn lấy chữ và quy tắc từ PDF/DOCX/TXT; thay đổi đồ họa không bổ sung OCR hoặc tự động chấm tự luận.
+## Luật học bài
 
-## Đọc đề cương như thế nào?
+- Đúng **trên 50%** số nhiệm vụ mới an toàn: 1/1, 2/2, 2/3, 3/4. Mẫu số là số nhiệm vụ thực đã công bố.
+- Người an toàn rời vòng tên. Khi được hồi sinh, giữ điểm và sổ câu đã nhận thưởng để không cộng lại vô hạn.
+- Sinh đôi chọn hai mã học sinh khác nhau, giao/chấm riêng và lưu kết quả từng bạn.
+- Có 16 loại thẻ theo điều kiện, gồm Hồi sinh, Bảo vệ, Nhân bản ×2/×4/×8, Hóa giải, Đổi câu, Gợi một từ, Thêm thời gian, Sửa đáp án và Giải thích vì sao. Một biến cố tối đa cho cả lượt rồi tiếp tục học bài.
+- Nhân bản tối đa tám vé, có thời hạn; diện tích vòng tên biểu diễn đúng số vé. Khi không đủ điều kiện, thẻ bị khóa kèm lý do.
+- Thẻ bảo vệ chỉ được dùng khi thực sự chặn hậu quả; học sinh vẫn trả lời và sửa lỗi.
+- Sửa tối đa ba mục trọng tâm, mỗi mục 10 lần. Xác nhận viết và kiểm tra nhớ lại là hai bước; có phương án kiểm tra bằng lời. Nhiệm vụ sửa lỗi không sinh điểm mới và không tăng mẫu số gói câu.
+- Kết quả được chốt trước hoạt cảnh. Tải lại trang, phóng to hoặc bỏ qua hiệu ứng giữ nguyên kết quả. Hoàn tác lượt đôi khôi phục đồng bộ cả lượt.
 
-Bộ đọc lấy lớp chữ sẵn có trong PDF, nhận diện các mục và số câu, nối nội dung qua trang, tách lựa chọn và ghép đáp án có trong tài liệu. Hỗ trợ bốn dạng: trắc nghiệm, trả lời ngắn, đúng/sai và tự luận.
+## Lưu dữ liệu và nâng cấp
 
-Việc nhập **không dùng AI và không thực hiện OCR**. Với PDF ảnh quét, hãy dùng bản có lớp chữ hoặc dán văn bản. Đáp án thiếu được để trống để giáo viên bổ sung hoặc chấm trực tiếp; ứng dụng không tự giải câu hỏi.
+Danh sách, đề cương và tiến độ nằm trên trình duyệt đang dùng; ứng dụng không gửi những dữ liệu đó vào kho GitHub. Chia sẻ liên kết game không chia sẻ dữ liệu lớp của bạn. Dùng **Tải bản sao / Nhập bản sao** khi chuyển máy hoặc trình duyệt.
 
-Giới hạn nhập tệp hiện tại: 20 MB mỗi tệp, PDF tối đa 120 trang và tối đa 500 câu trong một lần nhập tệp. Khi dán nội dung, nên giữ các tiêu đề mục và cách đánh số như sau:
+V4 giữ định dạng phiên V3 và thêm chế độ ô nhiệm vụ. Ván/lượt cũ đã bắt đầu giữ cấu hình đã chốt; áp dụng cấu hình mới ở lúc nghỉ hoặc lượt kế tiếp. Đổi CSS/phông chữ không đặt lại điểm. Ván V2 có tiến độ vẫn có đường tiếp tục theo luật cũ.
 
-```text
-I. TRẮC NGHIỆM 4 LỰA CHỌN
-Câu 1. Nội dung câu hỏi của bạn…
-A. Lựa chọn thứ nhất.
-B. Lựa chọn thứ hai.
-C. Lựa chọn thứ ba.
-D. Lựa chọn thứ tư.
+## TV và âm thanh
 
-PHỤ LỤC: ĐÁP ÁN
-I. ĐÁP ÁN TRẮC NGHIỆM 4 LỰA CHỌN
-Câu 1: A
-```
+Phông tiếng Việt được đóng gói cùng ứng dụng: Be Vietnam Pro cho nội dung, Baloo 2 cho tiêu đề. Hai bảng đọc tên và chế độ phóng to phục vụ lớp đông; không thể bảo đảm mọi họ tên trên 45 nhánh đều đọc đồng thời từ mọi khoảng cách.
 
-## Luật chơi hiện tại
+Nhạc gốc và cue đã có trong `assets/audio`. Nhịp WOW 7 giây / tiêu chuẩn 4,5 giây / nhanh 3 giây. Nhạc dừng khi làm bài, hai vòng dùng chung mixer, tắt loa dừng toàn bộ âm thanh. Chế độ giảm chuyển động giữ cùng kết quả.
 
-- Mỗi học sinh bắt đầu với **10 điểm** và một vé tên.
-- Đúng **trên 50%** số câu được giao thì an toàn: 1/2 chưa đạt, 2/3 đạt. Người an toàn được đưa khỏi vòng tên; người chưa đạt nghỉ một lượt quay rồi trở lại.
-- **Lượt đạt:** mỗi câu đúng chưa từng được thưởng trong phiên cộng 2 điểm; mỗi câu sai trừ 1 điểm, tối đa trừ 3 điểm/lượt.
-- **Lượt chưa đạt:** không cộng điểm câu đúng; chỉ trừ theo số câu sai, tối đa 3 điểm/lượt. Điểm không xuống dưới 0.
-- Câu đã được thưởng không cộng lại khi gặp lần nữa hoặc sau hồi sinh.
-- **Nhân tên ×2, ×4, ×8:** tăng số vé nếu chưa vượt qua gói câu hỏi, tối đa 8 vé. Mức 2 hoặc 4 tồn tại hai lượt đủ điều kiện; mức 8 tồn tại một lượt. Khi nhóm đủ điều kiện có dưới 10 người, mức 8 được hạ xuống 2 trước lượt quay và giữ nguyên thời hạn còn lại.
-- **May mắn** miễn lượt; **Tự chọn câu** cho chọn câu đầu tiên của gói; **Lá chắn** chặn một lần nhân tên.
-- **Hồi sinh** đưa một người an toàn trở lại với một vé, giữ điểm và sổ câu đã nhận thưởng; tối đa một lần/người và ba lần/phiên.
-- **Viết đúng 30 lần** là nhiệm vụ sửa một từ khóa hoặc ý ngắn, với hướng dẫn thời lượng tối đa hai phút. Giáo viên xác nhận hoàn thành để cộng 1 điểm riêng, hoặc miễn nhiệm vụ. Mỗi học sinh nhận tối đa một nhiệm vụ trong phiên.
+## Kiểm tra mã và trình duyệt
 
-Thẻ nhân tên và nhiệm vụ sửa lỗi thay phần trừ điểm sai của lượt. Lá chắn chặn hệ số vẫn giữ quyền miễn phần trừ điểm đó. Nhiệm vụ chưa hoàn thành tiếp tục nằm trong mục **Sửa lỗi** khi chuyển lượt hoặc tải lại trang.
-
-## Lưu lớp, tiến độ và chuyển máy
-
-Dữ liệu được giữ trong `localStorage` của trình duyệt, với khóa `vong-quay-lop-hoc.v1`. Ứng dụng lưu các lớp, bộ câu hỏi đã nhập, điểm, nhiệm vụ và lượt đang chơi. Kết quả quay được chốt trước hoạt ảnh để khôi phục đúng lượt đang dở sau khi tải lại.
-
-PDF và danh sách người dùng nhập được xử lý trên trình duyệt, không gửi tới một API lưu trữ. **Chia sẻ liên kết trang công khai không chia sẻ danh sách học sinh, đề cương riêng hay tiến độ của bạn**; người mở liên kết trên thiết bị khác có dữ liệu trình duyệt của họ.
-
-Dùng **Tải bản sao** để xuất JSON và **Cài đặt → Nhập bản sao** để chuyển sang máy khác. Bản sao chứa dữ liệu lớp của bạn. Đổi trình duyệt, đổi tên miền hoặc xóa dữ liệu trang không tự mang tiến độ theo; hãy xuất bản sao trước khi chuyển.
-
-Nút **Ván mới** giữ danh sách và bộ đề cương, bắt đầu lại điểm và tiến độ. Lưu thay đổi danh sách lớp cũng bắt đầu một ván mới cho lớp đó.
-
-## Chạy mã nguồn trên máy
-
-Đứng trong thư mục `docs/vong-quay-lsdl7`, chạy máy chủ HTTP tĩnh. Ví dụ với Python 3:
+Chạy Node.js 24 trở lên:
 
 ```bash
-python3 -m http.server 8000 --directory .
+npm test
+python3 -m http.server 8000
 ```
 
-Mở [http://localhost:8000](http://localhost:8000). Nếu máy dùng lệnh `python`, thay `python3` bằng `python`.
+Mở `http://localhost:8000`. Không mở trực tiếp bằng `file://` vì trình duyệt cần HTTP để tải ES module và PDF worker. Ứng dụng chạy tĩnh, không cần bước build hoặc API key.
 
-Ứng dụng không cần bước build hoặc cài các gói npm để chạy. Hãy mở qua HTTP/HTTPS thay vì nhấp trực tiếp `index.html` bằng `file://`, để trình duyệt tải được ES modules và PDF worker.
+`?qa=1&tv=1` dùng khóa dữ liệu thử riêng. `tests/v4-visual.html` tạo dữ liệu minh họa 24/35/45 tên và các cảnh câu hỏi ở viewport 1280×720, 1366×768, 1920×1080; không ghi đè khóa dữ liệu chơi thật. Bản kiểm tra có điều khiển chỉ định ô phục vụ nghiệm thu, tách khỏi luồng chơi thường.
 
-## Triển khai
+## Mã nguồn
 
-Đưa toàn bộ thư mục này lên một máy chủ web tĩnh, giữ nguyên cấu trúc `assets/` và `vendor/`. Điểm vào là `index.html` ngay tại gốc thư mục ứng dụng. Máy chủ cần phục vụ các tệp `.mjs` như JavaScript.
+- `app.mjs`: lớp, bộ đề, lưu dữ liệu và chuyển phiên bản.
+- `v3-app.mjs`: controller các cảnh V4, giữ tương thích phiên V3.
+- `v3-rules.mjs`: engine thuần, chọn kết quả và chấm.
+- `wheel-slots.mjs`: ô câu đơn/tổ hợp, kiểm tra tham chiếu, nhãn và xác suất theo câu.
+- `admin-v4.mjs`, `admin-v4.css`: quản lý các ô và chẩn đoán bộ lọc.
+- `wheel.mjs`: vẽ và diễn hoạt; nhãn học sinh giữ đầy đủ họ tên.
+- `validation.mjs`: kiểm tra bản sao và lượt đang dở.
+- `parser.mjs`, `pdf-reader.mjs`, `docx-reader.mjs`, `bank-v3.mjs`: nhập/đối chiếu nội dung, giữ số nguồn.
 
-Với repository `mimixuka938-cloud/yy`, mã nguồn nằm độc lập tại `docs/vong-quay-lsdl7`. Nếu GitHub Pages được cấu hình phục vụ `docs/`, đường dẫn của game trong website Pages của repository là `/vong-quay-lsdl7/`. Việc thêm mã nguồn vào GitHub không tự bật GitHub Pages.
-
-## Các thành phần chính
-
-| Thành phần | Vai trò |
-| --- | --- |
-| `app.mjs` | Giao diện, lớp học, đề cương, tiến độ và thao tác giáo viên. |
-| `core.mjs` | Hàm thuần xử lý danh sách, trọng số, điểm và thời hạn hiệu ứng. |
-| `parser.mjs` | Tách đề cương và ghép đáp án từ văn bản được cung cấp. |
-| `pdf-reader.mjs` | Đọc lớp chữ PDF và ghép dòng theo vị trí. |
-| `validation.mjs` | Kiểm tra dữ liệu đã lưu và bản sao trước khi sử dụng. |
-| `wheel.mjs`, `ui.mjs` | Vẽ vòng quay, chuyển động và tiện ích giao diện. |
-| `styles.css`, `tv.css` | Bố cục thường, chữ lớn và hiệu ứng trình chiếu. |
-| `assets/` | Hình giao diện và dữ liệu minh họa chung của bản công khai. |
-| `vendor/` | PDF.js, worker và giấy phép đi kèm. |
-
-Bộ đọc PDF và dữ liệu minh họa có sẵn trong thư mục ứng dụng. Đề cương thực tế của từng lớp được giáo viên tự nhập bằng giao diện.
+Website chính: https://mimixuka938-cloud.github.io/yy/vong-quay-lsdl7/
