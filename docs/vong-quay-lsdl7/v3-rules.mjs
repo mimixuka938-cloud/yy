@@ -52,7 +52,7 @@ function freshPlayer(student,index){
   const input=typeof student==='string'?{name:student}:student;
   invariant(input&&str(input.name),'Danh sách có học sinh thiếu tên.');
   return {id:String(input.id??`student-${index+1}`),name:str(input.name),weight:1,remaining:0,
-    cooldown:0,score:10,safe:false,absent:!!input.absent||input.present===false,archived:!!input.archived,
+    cooldown:0,score:10,safe:false,teacherHidden:false,absent:!!input.absent||input.present===false,archived:!!input.archived,
     answered:0,revived:0,shield:0,substitutionsUsed:0,replacementsUsed:0,
     creditedQuestionIds:[],creditedSourceIds:[],awaitingSafety:false,onBoard:false,eligibleFromRound:1};
 }
@@ -71,7 +71,7 @@ function addLog(s,type,details={}){s.log.push({id:allocate(s,'log'),type,round:s
 function player(s,id){const result=s.players.find(p=>p.id===id);invariant(result,'Không tìm thấy học sinh trong ván.');return result;}
 function taskPending(s,id){return s.tasks.some(t=>t.playerId===id&&t.status==='pending');}
 function available(s,p,{allowOnBoard=false,ignoreCooldown=false}={}){
-  return !p.safe&&!p.absent&&!p.archived&&p.present!==false&&(!p.onBoard||allowOnBoard)&&
+  return !p.safe&&!p.teacherHidden&&!p.absent&&!p.archived&&p.present!==false&&(!p.onBoard||allowOnBoard)&&
     !taskPending(s,p.id)&&(ignoreCooldown||(p.cooldown||0)===0)&&(p.eligibleFromRound||1)<=s.round;
 }
 function namePoolInfo(s){
@@ -283,7 +283,7 @@ function multiplierEligible(s,p,factor){
   if(target===8&&s.octUsed)return {eligible:false,reason:'Phiên này đã áp dụng mức 8 vé một lần.',target,poolSize};
   return {eligible:true,reason:'',target,poolSize};
 }
-function reviveCandidates(s){return s.players.filter(p=>p.safe&&!p.absent&&!p.archived&&p.present!==false&&!p.onBoard&&!taskPending(s,p.id)&&p.revived<1);}
+function reviveCandidates(s){return s.players.filter(p=>p.safe&&!p.teacherHidden&&!p.absent&&!p.archived&&p.present!==false&&!p.onBoard&&!taskPending(s,p.id)&&p.revived<1);}
 function substituteCandidates(s,p){
   const ids=new Set(s.turn?.participants.map(x=>x.playerId));
   return s.players.filter(x=>available(s,x)&&!ids.has(x.id)&&(x.substitutionsUsed||0)<1);
@@ -680,7 +680,9 @@ export function settleParticipant(session,{participantId,correctionTerms=[],useS
   if(result.shieldUsed)owner.shield=0;
   if(result.cloneApplied){owner.weight=result.cloneTargetWeight;owner.remaining=owner.weight===8?1:2;if(owner.weight===8)s.octUsed=true;}
   const awaitingCorrection=taskPending(s,owner.id);
-  owner.safe=result.passed&&!awaitingCorrection;owner.awaitingSafety=result.passed&&awaitingCorrection;
+  // V6: a passing answer removes every name ticket immediately at settlement.
+  // Writing/recall tasks stay queued separately and cannot add new points.
+  owner.safe=result.passed;owner.awaitingSafety=false;
   owner.onBoard=awaitingCorrection;
   if(owner.safe){owner.weight=1;owner.remaining=0;}
   for(const q of p.pack){
@@ -773,6 +775,57 @@ export function nextTurn(session){
   for(const p of s.turn.participants){const owner=player(s,p.playerId);owner.onBoard=taskPending(s,owner.id);}
   s.turn=null;s.phase='idle';s.round+=1;s.lastDraw=null;delete s.ui;return s;
 }
+
+// V6 teacher controls are deliberate, auditable changes between completed turns.
+// Hide is not absence, safe is not deletion, and returning an already-safe pupil
+// keeps their previous scores and credited source history intact.
+export function teacherAdjustPlayer(session,{playerId,action,weight}={}){
+  const s=edit(session);
+  invariant(s.phase==='idle'&&!s.pendingDraw&&!s.turn,'Hãy kết thúc lượt hiện tại trước khi can thiệp danh sách.');
+  const p=player(s,playerId);
+  invariant(!p.archived&&!p.absent&&p.present!==false,'Học sinh đã vắng hoặc ngừng tham gia. Hãy điểm danh trước.');
+  invariant(['hide','return','safe','weight'].includes(action),'Thao tác giáo viên chưa hợp lệ.');
+  if(action==='hide')invariant(!p.safe&&!p.teacherHidden,'Tên đang được ẩn hoặc đã an toàn.');
+  if(action==='safe')invariant(!taskPending(s,p.id),'Học sinh còn nhiệm vụ sửa lỗi; hãy hoàn thành trước khi đánh dấu an toàn.');
+  if(action==='weight'){
+    invariant([1,2,4,8].includes(weight),'Số vé phải là 1, 2, 4 hoặc 8.');
+    invariant(!p.safe&&!p.teacherHidden&&!p.onBoard&&!taskPending(s,p.id),'Chỉ chỉnh vé cho học sinh đang đủ điều kiện.');
+    if(weight===8)invariant(eligiblePlayersV3(s).length>=10,'Dưới 10 học sinh không sử dụng 8 vé; chọn 1, 2 hoặc 4.');
+  }
+  checkpoint(s);
+  const previous={safe:p.safe,teacherHidden:!!p.teacherHidden,weight:p.weight,remaining:p.remaining};
+  if(action==='hide')p.teacherHidden=true;
+  if(action==='return'){
+    p.teacherHidden=false;p.safe=false;p.awaitingSafety=false;
+    p.weight=1;p.remaining=0;p.cooldown=0;p.eligibleFromRound=s.round;
+    p.onBoard=taskPending(s,p.id);
+  }
+  if(action==='safe'){
+    p.safe=true;p.teacherHidden=false;p.awaitingSafety=false;p.onBoard=false;
+    p.weight=1;p.remaining=0;p.cooldown=0;
+  }
+  if(action==='weight'){
+    p.weight=weight;p.remaining=weight===1?0:weight===8?1:2;
+  }
+  addLog(s,'teacher-adjust',{playerId,action,previous,current:{safe:p.safe,teacherHidden:!!p.teacherHidden,weight:p.weight,remaining:p.remaining}});
+  return s;
+}
+
+export function teacherAddPlayer(session,{id,name}={}){
+  const s=edit(session);
+  invariant(s.phase==='idle'&&!s.pendingDraw&&!s.turn,'Hãy kết thúc lượt hiện tại trước khi thêm học sinh.');
+  invariant(typeof id==='string'&&id.length>0&&id.length<190,'Mã học sinh không hợp lệ.');
+  const normalized=str(name).normalize('NFC').replace(/\\s+/g,' ').trim();
+  invariant(normalized.length>=2&&normalized.length<=200,'Nhập họ tên đầy đủ (2–200 ký tự).');
+  invariant(s.players.length<100,'Một lớp được lưu tối đa 100 học sinh.');
+  invariant(!s.players.some(p=>p.id===id),'Mã học sinh bị trùng.');
+  // Adding a class member is permanent roster editing, not a reversible turn.
+  // Old turn snapshots reference the old roster and must not be replayed.
+  s.history=[];s.players.push(freshPlayer({id,name:normalized},s.players.length));
+  addLog(s,'teacher-add',{playerId:id,name:normalized});
+  return s;
+}
+
 export function undo(session){
   const s=edit(session);if(!s.history.length)return s;
   const previous=s.history.pop(),restored=clone(previous.snapshot);
