@@ -1,4 +1,5 @@
 import {inspectWheelSlots, slotQuestionExposure, MAX_SLOT_QUESTIONS} from './wheel-slots.mjs';
+import {defaultTaskTemplates,inspectTaskTemplates,resolveTaskTemplate,templatesCanPair,templateQuestionExposure,MAX_TEMPLATE_QUESTIONS} from './task-templates.mjs';
 
 /** V3/V4 classroom game. All public commands return a detached, serializable session.
  * Draws are chosen and persisted BEFORE animation; committing a draw never draws again.
@@ -33,10 +34,13 @@ const keyOfTerm = term => str(term).toLocaleLowerCase('vi-VN');
 const record = value => value&&typeof value==='object'&&!Array.isArray(value);
 const unique = values => [...new Set(values)];
 
+export const COMPACT_EVENT_WEIGHTS = Object.freeze({shield:4,lucky:3,hint:2,revive:2,double:2,quad:1,oct:1});
 function settings(config={}){
+  const taskMode=['slots','templates'].includes(config.taskMode)?config.taskMode:'legacy';
   return {packSize:int(config.packSize,2,1,3),mixedPack:config.mixedPack!==false,
-    taskMode:config.taskMode==='slots'?'slots':'legacy',
-    eventShare:typeof config.eventShare==='number'&&Number.isFinite(config.eventShare)&&config.eventShare>=0&&config.eventShare<=.8?config.eventShare:.18,
+    taskMode,
+    eventShare:typeof config.eventShare==='number'&&Number.isFinite(config.eventShare)&&config.eventShare>=0&&config.eventShare<=.8?config.eventShare:taskMode==='templates'?.15:.18,
+    eventPreset:['compact','all'].includes(config.eventPreset)?config.eventPreset:taskMode==='templates'?'compact':'all',
     nameMode:config.nameMode==='twins'?'twins':'single',
     preset:['study','dramatic','uniform'].includes(config.preset)?config.preset:'study',
     events:config.events!==false,timerSeconds:int(config.timerSeconds,0,0,3600),
@@ -100,13 +104,15 @@ export function activeParticipant(s){return s.turn?.participants.find(p=>p.playe
 function getParticipant(s,id){const p=s.turn?.participants.find(p=>p.playerId===(id||s.turn.activeParticipantId)||p.id===id);invariant(p,'Chưa có học sinh đang nhận nhiệm vụ.');return p;}
 function turnSettings(s){return s.turn?.settings||s.settings;}
 function usesSlots(s){return turnSettings(s).taskMode==='slots';}
+function usesTemplates(s){return turnSettings(s).taskMode==='templates';}
+function usesExactTasks(s){return usesSlots(s)||usesTemplates(s);}
 function setPhase(s,p){
   if(p.result)s.phase='result';
   else if(p.event&&!p.event.resolved)s.phase='event';
   else if(!p.pack.length)s.phase='namesDone';
   else s.phase=p.status==='answering'?'question':'packReveal';
 }
-function sourceKey(q,deckId){return `${deckId??q.deckId??''}::${q.sourceQuestionId||q.parentQuestionId||q.sourceId||q.id}`;}
+function sourceKey(q,deckId){return `${q.sourceSetId||deckId||q.deckId||''}::${q.sourceQuestionId||q.parentQuestionId||q.sourceId||q.id}`;}
 export function sourceQuestionKey(q,deckId){return sourceKey(q,deckId);}
 function weightFor(q,config){if(config.preset==='uniform')return 1;if(config.preset==='dramatic')return {mcq:1,short:3,essay:2,tf:6}[q.type]||1;return QUESTION_WEIGHTS[q.type]||1;}
 function snapshotQuestion(q,deckId){return {...clone(q),deckId:deckId??q.deckId??'',sourceKey:sourceKey(q,deckId)};}
@@ -204,6 +210,71 @@ function slotPool(s,questions,{participantId,deckId,wheelSlots=[]}={}){
   return {scope,pool,packPool:scope.filter(q=>used.has(q.id)),warnings,sharedRequired,cycleReset,disabledSlots,
     questionCount:used.size,sourceCount:uniqueSources(scope.filter(q=>used.has(q.id))).length};
 }
+
+/** A template is a whole promise, even when its members are sampled later.
+ * Keep the bank and all template settings frozen for the entire twin turn.
+ */
+function swapGroup(q){return [q.type,q.sourceSetId||q.deckId||'',q.exerciseType==='calculation'?q.worksheetKind||'':''].join('::');}
+function templateSwapPossible(entry,scope){
+  const byId=new Map(scope.map(q=>[q.id,q])),groups=new Map();
+  for(const q of uniqueSources(scope)){const group=swapGroup(q);groups.set(group,(groups.get(group)||0)+1);}
+  const first=entry.eligibleComponents[0],firstIds=first.kind==='fixed'?first.questionIds.slice(0,1):first.questionIds;
+  const firstGroups=new Set(firstIds.map(id=>byId.get(id)).filter(Boolean).map(swapGroup));
+  for(const [group,availableCount] of groups){
+    if(!firstGroups.has(group))continue;
+    let upperBound=0,hasSelectedSource=false;
+    for(const part of entry.eligibleComponents){
+      const possible=part.questionIds.map(id=>byId.get(id)).filter(q=>q&&swapGroup(q)===group).length;
+      if(possible)hasSelectedSource=true;
+      upperBound+=part.kind==='fixed'?possible:Math.min(part.count,possible);
+    }
+    if(hasSelectedSource&&availableCount>upperBound)return true;
+  }
+  return false;
+}
+function templatePool(s,questions,{participantId,deckId,taskTemplates}={}){
+  const config=turnSettings(s),p=s.turn?getParticipant(s,participantId):null;
+  const frozen=s.turn?.templateSnapshot;
+  const scope=frozen?clone(frozen.questions):questionsInScope(questions,deckId);
+  const templates=frozen?.taskTemplates??taskTemplates??defaultTaskTemplates(scope).templates;
+  const original=inspectTaskTemplates(scope,templates),warnings=[];
+  const otherSources=new Set((s.turn?.participants||[]).filter(x=>x!==p).flatMap(x=>x.pack.map(q=>q.sourceKey||sourceKey(q))));
+  const waitingOthers=(s.turn?.participants||[]).filter(x=>x!==p&&!x.pack.length&&!x.result).length;
+  const shared=config.allowSharedQuestion===true;
+  let availableScope=shared?scope:scope.filter(q=>!otherSources.has(q.sourceKey));
+  const disjoint=inspectTaskTemplates(availableScope,templates);
+  let candidates=disjoint.entries,disabledTemplates=clone(disjoint.disabledTemplates),cycleReset=false;
+  const cycle=config.questionCooldown||0;
+  if(cycle){
+    const rested=availableScope.filter(q=>!s.questionStats[q.sourceKey]||s.round-s.questionStats[q.sourceKey].lastRound>cycle);
+    const restedReport=inspectTaskTemplates(rested,templates);
+    if(!restedReport.entries.length&&candidates.length){cycleReset=true;warnings.push('Không còn gói trọn vẹn hết thời hạn nghỉ: bắt đầu vòng ôn mới.');}
+    else {availableScope=rested;candidates=restedReport.entries;disabledTemplates=clone(restedReport.disabledTemplates);}
+  }
+  if(config.prioritizeUnseen){
+    // This optional policy is disclosed and frozen; it must not be described as
+    // the default uniform sampling across all sources.
+    const unseen=availableScope.filter(q=>!s.questionStats[q.sourceKey]?.asked),report=inspectTaskTemplates(unseen,templates);
+    if(report.entries.length){availableScope=unseen;candidates=report.entries;disabledTemplates=clone(report.disabledTemplates);warnings.push('Đang ưu tiên nguồn chưa ôn: xác suất chỉ tính trong nhóm ưu tiên đủ gói.');}
+  }
+  const reject=(entry,reason)=>disabledTemplates.push({id:entry.templateId,templateId:entry.templateId,slotId:entry.templateId,label:entry.label,enabled:true,reason});
+  let pool=candidates.filter(entry=>{
+    if(p?.effects.swapAvailable&&!templateSwapPossible(entry,availableScope)){reject(entry,'Thẻ Đổi câu cần một nguồn cùng dạng/phần ngoài nguyên gói.');return false;}
+    if(!shared&&waitingOthers&&!candidates.some(other=>templatesCanPair(entry,other,availableScope))){reject(entry,'Gói này không để lại đủ nguồn cho một gói nguyên vẹn của bạn sinh đôi.');return false;}
+    return true;
+  });
+  const sharedRequired=!shared&&!pool.length&&original.entries.length>0&&(otherSources.size>0||waitingOthers>0);
+  if(sharedRequired)warnings.push('Không còn hai gói trọn vẹn không trùng nguồn. Công bố dùng chung câu hoặc chọn phạm vi khác trước khi quay.');
+  if(shared&&otherSources.size)warnings.push('Đã công bố dùng chung câu: mỗi bạn nhận đủ gói và được chấm độc lập.');
+  if(!shared&&waitingOthers)warnings.push('Sinh đôi: bốc có điều kiện để luôn còn một gói nguyên vẹn cho bạn tiếp theo.');
+  const used=new Set(pool.flatMap(entry=>entry.eligibleComponents.flatMap(c=>c.questionIds)));
+  return {scope,pool,packPool:availableScope.filter(q=>used.has(q.id)),availableScope,partnerTemplates:!shared&&waitingOthers?candidates:[],
+    warnings,sharedRequired,cycleReset,disabledTemplates,disabledSlots:clone(disabledTemplates),
+    questionCount:used.size,sourceCount:uniqueSources(availableScope.filter(q=>used.has(q.id))).length,
+    conditional:!shared&&waitingOthers>0};
+}
+
+function exactPool(s,questions,options){return usesTemplates(s)?templatePool(s,questions,options):slotPool(s,questions,options);}
 function multiplierEligible(s,p,factor){
   const owner=player(s,p.playerId),target=Math.min(8,owner.weight*factor);
   const poolSize=s.players.filter(x=>available(s,x,{allowOnBoard:true})).length;
@@ -222,18 +293,19 @@ function twinEntries(s){
   const used=new Set(s.turn.participants.map(p=>p.playerId));
   return (s.turn.nameSnapshot.entries||[]).filter(e=>!used.has(e.id)&&available(s,player(s,e.id)));
 }
-export function eventEligibility(s,questions,{participantId,deckId,wheelSlots=[]}={}){
+export function eventEligibility(s,questions,{participantId,deckId,wheelSlots=[],taskTemplates}={}){
   assertSession(s);const p=s.turn?getParticipant(s,participantId):null;
-  const exact=usesSlots(s),info=exact?slotPool(s,questions,{participantId,deckId,wheelSlots}):questionPool(s,questions,{participantId,deckId}),scope=exact?info.packPool:info.pool;
+  const exact=usesExactTasks(s),templates=usesTemplates(s),info=exact?exactPool(s,questions,{participantId,deckId,wheelSlots,taskTemplates}):questionPool(s,questions,{participantId,deckId}),scope=exact?info.packPool:info.pool;
   const distinct=uniqueSources(scope).length,config=turnSettings(s);
   return EVENT_DEFINITIONS.map(def=>{
-    const result={...def,eventId:def.id,eligible:true,reason:'',targetIds:[]};
+    const result={...def,eventId:def.id,eligible:true,reason:'',targetIds:[],weight:config.eventPreset==='compact'?(COMPACT_EVENT_WEIGHTS[def.id]||1):1};
     if(exact&&def.id==='lucky')result.description='Chọn một trong hai ô nhiệm vụ đã công bố; làm đúng các câu trong ô được chọn.';
     if(exact&&def.id==='choose')result.description='Tự chọn một ô nhiệm vụ hoàn chỉnh trong phạm vi đang bật.';
     if(exact&&def.id==='teacher')result.description='Thầy/cô chọn một ô nhiệm vụ hoàn chỉnh; không tự thêm câu.';
     const reject=reason=>{result.eligible=false;result.reason=reason;};
     if(!p)reject('Cần gọi học sinh trước.');
     else if(!config.events)reject('Biến cố đang tắt.');
+    else if(config.eventPreset==='compact'&&!COMPACT_EVENT_WEIGHTS[def.id])reject('Thẻ nằm trong thư viện mở rộng; bộ gọn hiện dùng 7 loại thẻ.');
     else if(s.turn.eventUsed)reject('Lượt này đã nhận một biến cố.');
     else if(p.pack.length||p.result)reject('Gói câu của học sinh đã được chốt.');
     else if(!distinct)reject('Chưa có câu trong phạm vi để tiếp tục học bài.');
@@ -245,7 +317,7 @@ export function eventEligibility(s,questions,{participantId,deckId,wheelSlots=[]
       if(s.turn.participants.length>=2)reject('Lượt đã có hai học sinh.');
       else if(!result.targetIds.length)reject('Không còn bạn khác trong danh sách tên đã chốt.');
       else if(distinct<2&&!config.allowSharedQuestion)reject('Cần hai câu khác nhau hoặc công bố cho phép dùng chung câu.');
-      else if(exact&&!config.allowSharedQuestion&&!info.pool.some(entry=>info.pool.some(other=>other.id!==entry.id&&other.questions.every(q=>!entry.questions.some(first=>first.sourceKey===q.sourceKey)))))reject('Cần hai ô nhiệm vụ không trùng câu, hoặc công bố dùng chung câu.');
+      else if(exact&&!config.allowSharedQuestion&&!info.pool.some(entry=>info.pool.some(other=>templates?templatesCanPair(entry,other,info.availableScope):other.id!==entry.id&&other.questions.every(q=>!entry.questions.some(first=>first.sourceKey===q.sourceKey)))))reject('Cần hai ô nhiệm vụ không trùng câu, hoặc công bố dùng chung câu.');
     }
     if(def.id==='substitute'){
       result.targetIds=substituteCandidates(s,p).map(x=>x.id);
@@ -261,24 +333,33 @@ export function eventEligibility(s,questions,{participantId,deckId,wheelSlots=[]
     if(factor){const m=multiplierEligible(s,p,factor);Object.assign(result,{factor,targetWeight:m.target,eligiblePoolSize:m.poolSize});if(!m.eligible)reject(m.reason);}
     if(def.id==='cleanse'&&!(player(s,p.playerId).weight>1&&player(s,p.playerId).remaining>0))reject('Chưa có hiệu ứng nhân bản còn thời hạn để gỡ.');
     const distinctForPack=uniqueSources(info.packPool).length;
-    if(def.id==='swap'&&(exact?!info.pool.some(entry=>scope.some(q=>!entry.questions.some(first=>first.sourceKey===q.sourceKey))):distinctForPack<=Math.min(config.packSize,distinctForPack)))reject('Cần một câu khác ngoài gói để đổi.');
+    if(def.id==='swap'&&(exact?!info.pool.some(entry=>templates?templateSwapPossible(entry,info.availableScope):scope.some(q=>!entry.questions.some(first=>first.sourceKey===q.sourceKey))):distinctForPack<=Math.min(config.packSize,distinctForPack)))reject('Cần một câu khác ngoài gói, cùng dạng/phần để đổi.');
     if(def.id==='time'&&config.timerSeconds<=0)reject('Đồng hồ chuẩn bị đang tắt.');
     return result;
   });
 }
-export function questionEntriesV3(s,questions,{participantId,deckId,wheelSlots=[]}={}){
-  if(usesSlots(s)){
-    const info=slotPool(s,questions,{participantId,deckId,wheelSlots});
-    const events=eventEligibility(s,questions,{participantId,deckId,wheelSlots}).filter(e=>e.eligible).map(e=>({...e,id:'event:'+e.id,eventId:e.id,kind:'event',weight:1}));
-    const requested=turnSettings(s).eventShare??.18,share=events.length&&info.pool.length?requested:0;
+export function questionEntriesV3(s,questions,{participantId,deckId,wheelSlots=[],taskTemplates}={}){
+  if(usesExactTasks(s)){
+    const info=exactPool(s,questions,{participantId,deckId,wheelSlots,taskTemplates});
+    const events=eventEligibility(s,questions,{participantId,deckId,wheelSlots,taskTemplates}).filter(e=>e.eligible).map(e=>({...e,id:'event:'+e.id,eventId:e.id,kind:'event'}));
+    const requested=turnSettings(s).eventShare??(usesTemplates(s)?.15:.18),share=events.length&&info.pool.length?requested:0;
     const total=info.pool.reduce((sum,e)=>sum+e.weight,0);
+    const eventTotal=events.reduce((sum,e)=>sum+e.weight,0);
     const tasks=info.pool.map(entry=>({...entry,sourceWeight:entry.weight,weight:total?entry.weight/total*(1-share)*100:0}));
-    return [...tasks,...(share>0?events.map(entry=>({...entry,sourceWeight:1,weight:share*100/events.length})):[])];
+    return [...tasks,...(share>0?events.map(entry=>({...entry,sourceWeight:entry.weight,weight:share*100*entry.weight/eventTotal})):[])];
   }
   const config=turnSettings(s),pool=questionPool(s,questions,{participantId,deckId}).pool;
   return [...pool.map(q=>questionEntry(q,config)),...eventEligibility(s,questions,{participantId,deckId}).filter(e=>e.eligible).map(e=>({...e,id:'event:'+e.id,eventId:e.id,kind:'event',weight:1}))];
 }
 export function questionPoolStatus(s,questions,options={}){
+  if(usesTemplates(s)){
+    const info=templatePool(s,questions,options),entries=questionEntriesV3(s,questions,options);
+    return {questionCount:info.questionCount,sourceCount:info.sourceCount,slotCount:info.pool.length,templateCount:info.pool.length,
+      singleCount:info.pool.filter(entry=>entry.taskCount===1).length,bundleCount:info.pool.filter(entry=>entry.taskCount>1).length,
+      eventCount:entries.filter(entry=>entry.kind==='event').length,disabledSlots:clone(info.disabledTemplates),disabledTemplates:clone(info.disabledTemplates),
+      questionExposure:templateQuestionExposure(entries,info.availableScope,{conditional:info.conditional}),
+      sharedRequired:info.sharedRequired,cycleReset:info.cycleReset,warnings:clone(info.warnings)};
+  }
   if(usesSlots(s)){
     const info=slotPool(s,questions,options),entries=questionEntriesV3(s,questions,options);
     return {questionCount:info.questionCount,sourceCount:info.sourceCount,slotCount:info.pool.length,
@@ -310,17 +391,21 @@ function makePack(s,p,first,scope,rng,{allowSharedQuestion=false}={}){
   if(pack.some(q=>otherSources.has(q.sourceKey)))warnings.push('Có câu dùng chung với bạn còn lại; hai bạn trả lời và được chấm độc lập theo lựa chọn đã công bố.');
   return {pack,warnings};
 }
-function eventOutcome(s,p,entry,scope,rng,choicePool=scope,slotChoices=[]){
+function eventOutcome(s,p,entry,scope,rng,choicePool=scope,slotChoices=[],templateInfo=null){
   const definition=EVENT_DEFINITIONS.find(e=>e.id===entry.eventId);
   const ev={...definition,description:entry.description||definition.description,resolved:false,choices:[],targetIds:clone(entry.targetIds||[]),chosenId:null,
     questionPool:clone(scope),targetId:null};
   if(['lucky','choose','teacher'].includes(ev.id)){
-    if(usesSlots(s)){
+    if(usesExactTasks(s)){
       ev.choiceMode='slots';
       if(ev.id==='lucky'){
         const first=pick(slotChoices,rng),second=pick(slotChoices.filter(option=>option.id!==first.id),rng);
         ev.choices=clone([first,second]);
       }else ev.choices=clone(slotChoices);
+      if(usesTemplates(s)){
+        ev.templateChoices=true;
+        ev.choices=ev.choices.map(choice=>resolveTaskTemplate(choice,templateInfo.availableScope,rng,{partnerTemplates:templateInfo.partnerTemplates}));
+      }
     }else{
       const candidates=uniqueSources(choicePool);
       if(ev.id==='lucky'){
@@ -334,40 +419,46 @@ function eventOutcome(s,p,entry,scope,rng,choicePool=scope,slotChoices=[]){
   if(entry.factor){ev.factor=entry.factor;ev.targetWeight=entry.targetWeight;ev.eligiblePoolSize=entry.eligiblePoolSize;}
   return ev;
 }
-export function beginQuestionDraw(session,{questions,deckId,wheelSlots=[],rng=Math.random,participantId,allowSharedQuestion}={}){
+export function beginQuestionDraw(session,{questions,deckId,wheelSlots=[],taskTemplates,rng=Math.random,participantId,allowSharedQuestion}={}){
   const s=edit(session);invariant(!s.pendingDraw,'Kết quả quay trước đang chờ công bố.');
   const p=getParticipant(s,participantId);invariant(!p.result&&!p.pack.length,'Học sinh đã có gói câu.');
   invariant(!p.event||p.event.resolved,'Hãy công bố và xử lý biến cố trước.');
   if(allowSharedQuestion===true)s.turn.settings.allowSharedQuestion=true;
-  const exact=usesSlots(s),info=exact?slotPool(s,questions,{participantId:p.playerId,deckId,wheelSlots}):questionPool(s,questions,{participantId:p.playerId,deckId,allowSharedQuestion});
+  if(usesTemplates(s)&&!s.turn.templateSnapshot){
+    const scope=questionsInScope(questions,deckId);
+    s.turn.templateSnapshot={questions:scope,taskTemplates:clone(taskTemplates??defaultTaskTemplates(scope).templates)};
+  }
+  const exact=usesExactTasks(s),info=exact?exactPool(s,questions,{participantId:p.playerId,deckId,wheelSlots,taskTemplates}):questionPool(s,questions,{participantId:p.playerId,deckId,allowSharedQuestion});
   invariant(!info.sharedRequired,info.warnings[0]);
   invariant(info.pool.length,'Không còn câu hỏi trong phạm vi đang bật.');
   if(s.turn.participants.length>1&&uniqueSources(info.scope).length<2&&!s.turn.settings.allowSharedQuestion)
     throw new Error('Chỉ có một câu nguồn: cần công bố dùng chung câu để hai bạn trả lời độc lập, hoặc chuyển sang cá nhân.');
   s.turn.activeParticipantId=p.playerId;
-  const entries=questionEntriesV3(s,questions,{participantId:p.playerId,deckId,wheelSlots});
-  const entry=pick(entries,rng);
+  const entries=questionEntriesV3(s,questions,{participantId:p.playerId,deckId,wheelSlots,taskTemplates});
+  let entry=pick(entries,rng);
+  if(usesTemplates(s)&&entry.kind==='question')entry=resolveTaskTemplate(entry,info.availableScope,rng,{partnerTemplates:info.partnerTemplates});
   const drawn={id:allocate(s,'draw'),kind:'questions',participantId:p.playerId,entries:clone(entries),entry:clone(entry),
-    wheels:[wheel(entries,entry)],pack:[],eventOutcome:null,warnings:clone(info.warnings),cycleReset:info.cycleReset,taskMode:exact?'slots':'legacy'};
+    wheels:[wheel(entries,entry)],pack:[],eventOutcome:null,warnings:clone(info.warnings),cycleReset:info.cycleReset,taskMode:turnSettings(s).taskMode||'legacy'};
   if(entry.kind==='question'){
     if(exact)drawn.pack=clone(entry.questions);
     else{
       const built=makePack(s,p,entry.question,info.packPool,rng,{allowSharedQuestion});
       drawn.pack=built.pack;drawn.warnings.push(...built.warnings);
     }
-  }else drawn.eventOutcome=eventOutcome(s,p,entry,info.packPool,rng,exact?info.packPool:info.pool,exact?info.pool:[]);
+  }else drawn.eventOutcome=eventOutcome(s,p,entry,info.packPool,rng,exact?info.packPool:info.pool,exact?info.pool:[],usesTemplates(s)?info:null);
   s.pendingDraw=drawn;return s;
 }
 function assignPack(s,p,pack,warnings=[],slot=null){
   invariant(pack.length>0,'Gói câu cần ít nhất một nhiệm vụ.');
-  invariant(pack.length<=(usesSlots(s)?MAX_SLOT_QUESTIONS:3),'Gói câu vượt giới hạn nhiệm vụ đã công bố.');
+  invariant(pack.length<=(usesTemplates(s)?MAX_TEMPLATE_QUESTIONS:usesSlots(s)?MAX_SLOT_QUESTIONS:3),'Gói câu vượt giới hạn nhiệm vụ đã công bố.');
   invariant(uniqueSources(pack).length===pack.length,'Một gói không được lặp câu nguồn.');
-  if(usesSlots(s)&&!turnSettings(s).allowSharedQuestion){
+  if(usesExactTasks(s)&&!turnSettings(s).allowSharedQuestion){
     const otherSources=new Set(s.turn.participants.filter(other=>other!==p).flatMap(other=>other.pack.map(q=>q.sourceKey||sourceKey(q))));
     invariant(!pack.some(q=>otherSources.has(q.sourceKey||sourceKey(q))),'Ô nhiệm vụ có câu đã giao cho bạn còn lại; cần chọn ô riêng hoặc công bố dùng chung câu.');
   }
   p.pack=clone(pack);p.packWarnings=clone(warnings);p.status='assigned';p.questionIndex=0;
-  if(slot)p.assignedSlot={id:slot.id,slotId:slot.slotId,slotKind:slot.slotKind,label:slot.label,fullLabel:slot.fullLabel,questionIds:pack.map(q=>q.id)};
+  if(slot){p.assignedSlot={id:slot.id,slotId:slot.slotId,slotKind:slot.slotKind,label:slot.label,fullLabel:slot.fullLabel,questionIds:pack.map(q=>q.id)};
+    if(slot.templateId){p.assignedSlot.templateId=slot.templateId;p.assignedSlot.concreteLabel=slot.concreteLabel||'';p.assignedSlot.taskCount=pack.length;}}
   for(const q of p.pack){
     const key=q.sourceKey||sourceKey(q);
     const stats=s.questionStats[key]||(s.questionStats[key]={asked:0,completed:0,correct:0,wrong:0,lastRound:0,type:q.type,questionId:q.id});
@@ -393,6 +484,7 @@ export function resolvePending(session,drawId){
     s.turn={id:allocate(s,'turn'),round:s.round,mode:draw.mode,participantIds:draw.selectedIds.slice(),
       activeParticipantId:draw.selectedIds[0],participants,nameSnapshot:{entries:clone(draw.entries),eligibleIds:draw.eligibleIds.slice()},
       eventUsed:false,settings:clone(draw.settings)};
+    if(own(draw,'assessmentContext'))s.turn.assessmentContext=clone(draw.assessmentContext);
     s.phase='nameReveal';
     addLog(s,'names',{turnId:s.turn.id,playerIds:draw.selectedIds});
   }else{
@@ -401,7 +493,7 @@ export function resolvePending(session,drawId){
       invariant(!s.turn.eventUsed,'Lượt đã nhận đủ một biến cố.');
       p.event=clone(draw.eventOutcome);s.turn.eventUsed=true;s.phase='event';
       addLog(s,'event',{turnId:s.turn.id,playerId:p.playerId,eventId:p.event.id});
-    }else assignPack(s,p,draw.pack,draw.warnings,draw.taskMode==='slots'?draw.entry:null);
+    }else assignPack(s,p,draw.pack,draw.warnings,['slots','templates'].includes(draw.taskMode)?draw.entry:null);
     if(draw.cycleReset)addLog(s,'question-cycle',{turnId:s.turn.id,notice:'Bắt đầu vòng ôn mới trong phạm vi đang bật.'});
   }
   s.lastDraw=clone(draw);s.pendingDraw=null;return s;
@@ -461,25 +553,51 @@ export function applyEvent(session,{participantId,choiceId,targetId,consent=fals
   addLog(s,'event-applied',{turnId:s.turn.id,playerId:p.playerId,eventId:ev.id,targetId:ev.targetId});return s;
 }
 
-export function gradeAssignment(session,{participantId,questionId,correct,operationId,replace=false}={}){
+export function gradeAssignment(session,{participantId,questionId,correct,earnedPoints,maxPoints,criteria,operationId,replace=false}={}){
   const s=edit(session),p=getParticipant(s,participantId);
   invariant(!s.pendingDraw&&p.pack.length,'Chưa có gói câu được chốt.');
-  invariant(typeof correct==='boolean','Giáo viên cần chọn Đúng hoặc Chưa đúng.');
   const q=p.pack.find(q=>q.id===questionId);invariant(q,'Câu chấm không nằm trong gói đã giao.');
-  const old=p.grades.find(g=>g.questionId===questionId);
-  if(operationId&&p.operationIds?.includes(operationId)){
-    invariant(old&&old.correct===correct,'Mã thao tác đã dùng với kết quả khác.');return s;
+  const rubric=usesTemplates(s)||earnedPoints!==undefined||maxPoints!==undefined||criteria!==undefined;
+  let detail={};
+  if(rubric){
+    const maximum=maxPoints??s.turn.assessmentContext?.points?.[q.type]??1;
+    invariant(typeof maximum==='number'&&Number.isFinite(maximum)&&maximum>0&&maximum<=100,'Điểm tối đa của nguồn chưa hợp lệ.');
+    const items=criteria===undefined?null:clone(criteria);
+    if(items!==null){
+      invariant(Array.isArray(items)&&items.length>0&&items.length<=26,'Tiêu chí chấm chưa hợp lệ.');
+      invariant(new Set(items.map(c=>c.id)).size===items.length,'Một tiêu chí chỉ được chấm một lần.');
+      for(const item of items){
+        invariant(record(item)&&typeof item.id==='string'&&!!item.id&&item.id.length<=100,'Mã tiêu chí chưa hợp lệ.');
+        invariant(typeof item.label==='string'&&item.label.length<=300,'Tên tiêu chí chưa hợp lệ.');
+        invariant(Number.isFinite(item.max)&&item.max>0&&item.max<=maximum&&Number.isFinite(item.earned)&&item.earned>=0&&item.earned<=item.max,'Điểm tiêu chí nằm ngoài mức đã công bố.');
+      }
+      invariant(Math.abs(items.reduce((sum,c)=>sum+c.max,0)-maximum)<1e-8,'Tổng điểm tiêu chí không khớp điểm tối đa của nguồn.');
+    }
+    const earned=earnedPoints??(items?items.reduce((sum,c)=>sum+c.earned,0):correct===true?maximum:correct===false?0:NaN);
+    invariant(Number.isFinite(earned)&&earned>=0&&earned<=maximum,'Điểm đạt được nằm ngoài mức tối đa của nguồn.');
+    if(items)invariant(Math.abs(items.reduce((sum,c)=>sum+c.earned,0)-earned)<1e-8,'Tổng điểm tiêu chí không khớp điểm đã chấm.');
+    const allCorrect=Math.abs(earned-maximum)<1e-8;
+    invariant(correct===undefined||correct===allCorrect,'Trạng thái Đúng phải khớp hoàn thành đủ tiêu chí; dùng điểm thành phần khi đúng một phần.');
+    correct=allCorrect;detail={earnedPoints:Math.round(earned*1e8)/1e8,maxPoints:maximum};
+    if(items)detail.criteria=items;
   }
-  if(old&&old.correct===correct)return s;
+  invariant(typeof correct==='boolean','Giáo viên cần chọn Đúng hoặc Chưa đúng.');
+  const old=p.grades.find(g=>g.questionId===questionId);
+  const same=old&&old.correct===correct&&(!rubric||(old.earnedPoints===detail.earnedPoints&&old.maxPoints===detail.maxPoints&&JSON.stringify(old.criteria||[])===JSON.stringify(detail.criteria||[])));
+  if(operationId&&p.operationIds?.includes(operationId)){
+    invariant(same,'Mã thao tác đã dùng với kết quả khác.');return s;
+  }
+  if(same)return s;
   invariant(!p.result,'Lượt đã chốt; dùng Hoàn tác cả lượt nếu cần sửa.');
   invariant(p.status==='answering','Hãy công bố gói và bắt đầu làm bài trước khi chấm.');
   if(old){
     invariant(replace&&p.effects.retryAvailable&&!p.effects.retryUsed,'Kết quả đã ghi; cần thẻ Cơ hội sửa còn hiệu lực.');
-    old.correct=correct;old.revised=true;old.operationId=operationId||null;
+    old.correct=correct;Object.assign(old,detail);old.revised=true;old.operationId=operationId||null;
+    if(!detail.criteria)delete old.criteria;
     p.effects.retryUsed=true;p.effects.retryAvailable=false;
   }else{
     invariant(!replace,'Chưa có kết quả cũ để sửa.');
-    p.grades.push({questionId,correct,operationId:operationId||null,revised:false});
+    p.grades.push({questionId,correct,...detail,operationId:operationId||null,revised:false});
   }
   if(operationId){p.operationIds||=[];p.operationIds.push(operationId);}
   p.questionIndex=p.pack.findIndex(q=>!p.grades.some(g=>g.questionId===q.id));
@@ -529,7 +647,9 @@ export function settlementPreview(s,{participantId,useShield=false}={}){
   assertSession(s);const p=getParticipant(s,participantId),owner=player(s,p.playerId);
   invariant(p.pack.length&&p.grades.length===p.pack.length,'Cần chấm đủ nhiệm vụ trước khi chốt.');
   const total=p.pack.length,correct=p.grades.filter(g=>g.correct).length,wrong=total-correct;
-  const passed=correct/total>turnSettings(s).passThreshold;
+  const earnedPoints=usesTemplates(s)?p.grades.reduce((sum,g)=>sum+(g.earnedPoints??(g.correct?1:0)),0):correct;
+  const maxPoints=usesTemplates(s)?p.grades.reduce((sum,g)=>sum+(g.maxPoints??1),0):total,safetyRatio=earnedPoints/maxPoints;
+  const passed=safetyRatio>turnSettings(s).passThreshold;
   const newlyCredited=passed?p.pack.filter(q=>p.grades.some(g=>g.questionId===q.id&&g.correct)&&!alreadyCredited(owner,q)):[];
   const reward=newlyCredited.length*2;
   const target=Math.min(8,p.effects.multiplierTargetWeight||owner.weight*(p.effects.multiplier||1));
@@ -542,7 +662,7 @@ export function settlementPreview(s,{participantId,useShield=false}={}){
   const shieldUsed=!!useShield&&owner.shield===1&&(cloneConsequence||loss>0);
   const deduction=shieldUsed?0:loss;
   const after=before+reward-deduction;
-  return {passed,correct,total,wrong,reward,deduction,rawDeduction,delta:after-before,scoreBefore:before,scoreAfter:after,
+  return {passed,correct,total,wrong,earnedPoints,maxPoints,safetyRatio,reward,deduction,rawDeduction,delta:after-before,scoreBefore:before,scoreAfter:after,
     shieldUsed,cloneConsequence,cloneApplied:cloneConsequence&&!shieldUsed,cloneTargetWeight:target,
     cloneBlocked:cloneConsequence&&shieldUsed,newlyCreditedQuestionIds:newlyCredited.map(q=>q.id),
     newlyCreditedSourceIds:newlyCredited.map(q=>q.sourceKey||sourceKey(q))};
@@ -582,11 +702,20 @@ export function swapAssignment(session,{participantId,questionId,replacementId,q
   const scope=p.event?.questionPool?.length?p.event.questionPool:questionsInScope(questions,p.pack[index].deckId);
   const currentSources=new Set(p.pack.map(q=>q.sourceKey));
   const otherSources=new Set(s.turn.participants.filter(x=>x!==p).flatMap(x=>x.pack.map(q=>q.sourceKey)));
-  const choices=scope.filter(q=>!currentSources.has(q.sourceKey)&&(!otherSources.has(q.sourceKey)||s.turn.settings.allowSharedQuestion));
+  const previous=p.pack[index];
+  let choices=scope.filter(q=>!currentSources.has(q.sourceKey)&&(!otherSources.has(q.sourceKey)||s.turn.settings.allowSharedQuestion));
+  if(usesTemplates(s)){
+    choices=choices.filter(q=>swapGroup(q)===swapGroup(previous));
+    const waiting=s.turn.participants.find(other=>other!==p&&!other.pack.length&&!other.result);
+    if(waiting&&!s.turn.settings.allowSharedQuestion)choices=choices.filter(q=>{
+      const candidate={...s,turn:{...s.turn,participants:s.turn.participants.map(other=>other===p?{...p,pack:p.pack.map((old,i)=>i===index?q:old)}:other)}};
+      return templatePool(candidate,scope,{participantId:waiting.playerId}).pool.length>0;
+    });
+  }
   invariant(choices.length,'Không còn câu nguồn khác trong phạm vi đã chốt để đổi.');
   const replacement=replacementId?choices.find(q=>q.id===replacementId):pick(choices.map(q=>questionEntry(q,turnSettings(s))),rng).question;
   invariant(replacement,'Câu thay thế không thuộc phạm vi được phép.');
-  const previous=p.pack[index];p.pack[index]=clone(replacement);p.effects.swapAvailable=false;p.effects.swapUsed=true;
+  p.pack[index]=clone(replacement);p.effects.swapAvailable=false;p.effects.swapUsed=true;
   if(p.assignedSlot)p.changedByCard={eventId:'swap',previousQuestionId:previous.id,replacementQuestionId:replacement.id,originalSlot:clone(p.assignedSlot)};
   const key=replacement.sourceKey;
   const stats=s.questionStats[key]||(s.questionStats[key]={asked:0,completed:0,correct:0,wrong:0,lastRound:0,type:replacement.type,questionId:replacement.id});
