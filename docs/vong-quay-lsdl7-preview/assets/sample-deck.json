@@ -1,0 +1,102 @@
+{
+  "id": "demo-lsdl7-v1",
+  "title": "4 câu minh họa · Hãy tải đề cương của lớp",
+  "filename": "Bộ minh họa, không phải đề cương của lớp",
+  "pages": 1,
+  "isSample": false,
+  "questions": [
+    {
+      "sourcePage": 1,
+      "sourceEndPage": 1,
+      "needsReview": false,
+      "issues": [],
+      "enabled": true,
+      "options": [
+        {
+          "label": "A",
+          "text": "Mốc thời gian."
+        },
+        {
+          "label": "B",
+          "text": "Tên nhóm chơi."
+        },
+        {
+          "label": "C",
+          "text": "Màu của vòng quay."
+        },
+        {
+          "label": "D",
+          "text": "Âm thanh trò chơi."
+        }
+      ],
+      "statements": [],
+      "correctOption": "A",
+      "id": "demo-history-1",
+      "type": "mcq",
+      "number": 1,
+      "subject": "history",
+      "prompt": "Khi ôn một sự kiện lịch sử, thông tin nào giúp em xác định thời điểm xảy ra?",
+      "answerText": "A"
+    },
+    {
+      "sourcePage": 1,
+      "sourceEndPage": 1,
+      "needsReview": false,
+      "issues": [],
+      "enabled": true,
+      "options": [],
+      "statements": [],
+      "correctOption": null,
+      "id": "demo-geography-1",
+      "type": "short",
+      "number": 1,
+      "subject": "geography",
+      "prompt": "Muốn tính mật độ dân số, em lấy số dân chia cho đại lượng nào?",
+      "answerText": "Diện tích lãnh thổ. Khi diện tích tính bằng km², đơn vị mật độ là người/km²."
+    },
+    {
+      "sourcePage": 1,
+      "sourceEndPage": 1,
+      "needsReview": false,
+      "issues": [],
+      "enabled": true,
+      "options": [],
+      "statements": [
+        {
+          "label": "a",
+          "text": "Niên đại giúp xác định thứ tự trước sau của các sự kiện.",
+          "answer": true
+        },
+        {
+          "label": "b",
+          "text": "Màu của ô tên trên vòng quay là một tư liệu lịch sử.",
+          "answer": false
+        }
+      ],
+      "correctOption": null,
+      "id": "demo-history-2",
+      "type": "tf",
+      "number": 1,
+      "subject": "history",
+      "prompt": "Đọc các nhận định về cách học Lịch sử và xác định đúng hoặc sai.",
+      "answerText": "a) Đúng\nb) Sai"
+    },
+    {
+      "sourcePage": 1,
+      "sourceEndPage": 1,
+      "needsReview": false,
+      "issues": [],
+      "enabled": true,
+      "options": [],
+      "statements": [],
+      "correctOption": null,
+      "id": "demo-geography-2",
+      "type": "essay",
+      "number": 1,
+      "subject": "geography",
+      "prompt": "Hãy nêu một cách sử dụng bảng chú giải khi đọc bản đồ.",
+      "answerText": "Đối chiếu kí hiệu trên bản đồ với bảng chú giải để biết kí hiệu thể hiện đối tượng hoặc thông tin nào."
+    }
+  ],
+  "warnings": []
+}

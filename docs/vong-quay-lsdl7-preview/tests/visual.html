@@ -1,0 +1,17 @@
+<!doctype html>
+<html lang="vi">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<title>V2 · Kiểm tra kích thước màn hình</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#110e1d;color:#fff;font:16px system-ui}header{padding:12px;display:flex;gap:16px;align-items:center;flex-wrap:wrap}select,button,a{font:inherit;padding:8px;border-radius:8px}a{color:#fbbf24}.frame-space{overflow:hidden;margin:0 auto}iframe{border:0;transform-origin:0 0;display:block;background:#151225}small{color:#d6cce8}
+</style>
+<header><strong>Kiểm tra giao diện V2</strong><label>Kích thước <select id="size"><option value="1280,720">1280 × 720</option><option value="1366,768">1366 × 768</option><option value="1920,1080">1920 × 1080</option><option value="1024,600">1024 × 600</option><option value="853,480">853 × 480 · tương đương 150%</option><option value="390,844">390 × 844</option></select></label><button id="refresh">Tải lại bản kiểm tra</button><a href="../">Mở trò chơi</a><small>Dữ liệu thử riêng, không thay lớp đang dùng.</small></header>
+<main class="frame-space"><iframe title="Giao diện trò chơi để kiểm tra" src="../index.html?qa=1"></iframe></main>
+<script>
+const size=document.querySelector('#size'),frame=document.querySelector('iframe'),space=document.querySelector('.frame-space');
+function layout(){const [w,h]=size.value.split(',').map(Number),scale=Math.min(1,(innerWidth-16)/w,(innerHeight-document.querySelector('header').offsetHeight-12)/h);frame.style.width=w+'px';frame.style.height=h+'px';frame.style.transform='scale('+Math.max(.1,scale)+')';space.style.width=w*Math.max(.1,scale)+'px';space.style.height=h*Math.max(.1,scale)+'px';}
+size.addEventListener('change',layout);window.addEventListener('resize',layout);document.querySelector('#refresh').onclick=()=>{frame.src='../index.html?qa=1&reload='+Date.now();};layout();
+</script>
+</html>

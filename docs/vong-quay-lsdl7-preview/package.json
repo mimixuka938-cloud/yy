@@ -1,0 +1,14 @@
+{
+  "name": "vong-quay-lsdl7",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "test": "node --test tests/*.test.mjs"
+  },
+  "engines": {
+    "node": ">=24"
+  },
+  "devDependencies": {
+    "xml-js": "1.6.11"
+  }
+}
