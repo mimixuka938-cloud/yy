@@ -1,13 +1,22 @@
-# Vòng quay tử thần V5 · Lịch sử & Địa lí 7
+# Vòng quay tử thần V5.1 · Lịch sử & Địa lí 7
 
 Trò chơi ôn tập bằng tiếng Việt cho giáo viên trình chiếu trên TV lớp học. Vòng thứ nhất chọn học sinh; vòng thứ hai giao một gói câu hỏi cố định, ngẫu nhiên hoặc hỗn hợp. Điểm game giữ riêng; sổ KTTX nội bộ ghi từng bài làm và cần giáo viên duyệt, không kết nối với sổ điểm nhà trường.
 
-## Thay đổi V5
+## Thay đổi V5.1 — nhiều ô tổ hợp
+
+- **156 mẫu gói** trên bộ 42 câu tham chiếu cộng 14 nguồn trong phiếu, tăng từ 26 mẫu. Bao gồm đủ 30 ô TN 01–30, đủ 7 ô TL riêng, 21 cặp TL, 35 bộ ba TL, các bộ 4–7 TL, 15 tổ hợp TN cố định, gói TN ngẫu nhiên 1–10 câu, gói trộn và gói tính/Đúng–Sai trong phiếu.
+- Các ô giống mẫu PickerWheel như **TN 01+02**, **TN 02+04+08**, **TN 02+04+08+10**, **TL 01+02+03** và **6 TN + TL 01+02+03** giao đúng cơ cấu đã công bố. Số sau dấu cộng là số câu nguồn; số trước TN/TL là số câu bốc ngẫu nhiên.
+- Thư viện đầy đủ **16 loại thẻ** được bật. Thẻ chỉ xuất hiện khi đủ điều kiện; Hồi sinh cần có bạn an toàn, Thêm thời gian cần bật đồng hồ, Hóa giải cần hiệu ứng nhân bản. Tổng xác suất thẻ vẫn 15% khi có thẻ hợp lệ, nhiệm vụ 85%; thêm nhánh không làm các thẻ lấn hết phần học bài.
+- Nâng cấp tự bổ sung các mẫu còn thiếu, mở phạm vi toàn đề một lần và giữ câu/mẫu đã tắt, trọng số đã sửa, danh sách lớp và điểm. Lượt đang dở giữ nguyên gói đã chốt; thay đổi được áp dụng từ lượt sau. Có nút bổ sung lại thư viện mà không xóa mẫu tự tạo.
+- Vòng giữ đường kính tối đa theo màn hình; các ô xen kẽ nhiều màu. Mã tổ hợp và giải thích hiện ở bảng đọc lớn, kết quả công bố đủ từng số câu. Nhiều nhánh làm chữ trên từng lát nhỏ hơn; bảng đọc kim và bảng kết quả dành cho học sinh nhìn từ xa.
+- Bộ chỉ có bảy nguồn tự luận vẫn tạo được **75 gói hợp lệ**. Mẫu thiếu nguồn bị khóa kèm lý do, không tạo câu giả và không rút ngắn gói. Mỗi bộ tối đa 250 mẫu.
+
+## Nền tảng V5
 
 - **TV tối đa**: vòng chính nằm giữa màn hình, menu ở góc, nút quay ở tâm. Họ tên đầy đủ vẫn hiện trên vòng và bảng đọc kim. Sinh đôi có hai vòng cân đối, xem riêng A/B hoặc A → B tuần tự; đổi góc nhìn không bốc lại kết quả.
 - **Gói thật, số thật**: `6 TN` bốc sáu nguồn khác nhau; `TL 01+02+03` làm đúng ba số đã ghi; `TL 01–07` làm đủ bảy câu. Gói thiếu nguồn bị khóa toàn bộ, không tự bớt câu. Mọi mã câu được chốt và lưu trước hoạt cảnh.
-- 24 mẫu chính có tổng trọng số 100. Khi đề cương còn nhóm ngắn/Đúng–Sai chưa có mẫu riêng, tự thêm mẫu phủ nguồn, trọng số 3 mỗi mẫu. Bộ tham chiếu cộng phiếu có **26 mẫu và 56 nguồn**; tổng trọng số 106. Gói thêm/tắt sẽ tự chuẩn hóa tỷ lệ thực.
-- Mặc định lần quay đầu dành **85% nhiệm vụ, 15% thẻ** nếu có thẻ hợp lệ. Preset gọn gồm Bảo vệ, May mắn, Gợi ý, Hồi sinh, ×2, ×4, ×8; thẻ không đủ điều kiện bị khóa. Sau một biến cố của cả lượt, chỉ quay nhiệm vụ. Tỷ lệ trên màn hình là của lần quay hiện tại, không phải xác suất kết quả cuối lượt sau lựa chọn.
+- 24 mẫu nền có tổng trọng số 100, cùng hai mẫu phủ câu ngắn/Đúng–Sai được giữ để tương thích dữ liệu cũ. V5.1 bổ sung 130 mẫu, vẫn bao phủ đủ 56 nguồn; trọng số và tỷ lệ thực được chuẩn hóa theo các mẫu đang hợp lệ.
+- Mặc định lần quay đầu dành **85% nhiệm vụ, 15% thẻ** nếu có thẻ hợp lệ. Có thể đổi về preset gọn gồm Bảo vệ, May mắn, Gợi ý, Hồi sinh, ×2, ×4, ×8; V5.1 mặc định dùng thư viện đầy đủ 16 loại. Thẻ không đủ điều kiện bị khóa. Sau một biến cố của cả lượt, chỉ quay nhiệm vụ. Tỷ lệ trên màn hình là của lần quay hiện tại, không phải xác suất kết quả cuối lượt sau lựa chọn.
 - Phiếu máy tính được ghép một lần bằng mã nguồn ổn định: **10 bài tính C01–C10 và 4 tư liệu Đúng–Sai C12–C15** (26 mục trả lời). Không tự tạo C11. C13 nối qua hai trang. Phiếu không chứa câu trắc nghiệm một lựa chọn hay tự luận.
 - Bài tính giữ đơn vị triệu người/nghìn km², lời giải và quy ước làm tròn công bố trước. C15D giữ nguyên câu gốc và được đánh dấu giáo viên chấm tay; web không khẳng định một bất đẳng thức chính xác từ số “khoảng”.
 - Sổ **KTTX** tạo theo lớp và cột đích, mỗi TN đúng +1 chờ duyệt, không phụ thuộc đạt trên 50% của game. Đúng–Sai chấm riêng A–D, tính toán theo bốn tiêu chí, tự luận theo hai tiêu chí. Điểm các dạng ngoài TN có thể cấu hình khi tạo cột.

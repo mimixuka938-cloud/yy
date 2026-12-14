@@ -3,49 +3,49 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="robots" content="noindex,nofollow">
-<title>V5 · Kiểm tra TV bằng dữ liệu minh họa</title>
+<title>V5.1 · Kiểm tra TV bằng dữ liệu minh họa</title>
 <style>
 *{box-sizing:border-box}body{margin:0;background:#100c20;color:#fff;font:15px system-ui}header{padding:9px 12px;display:flex;gap:9px;align-items:center;flex-wrap:wrap}select,button,a{font:inherit;padding:6px 10px;border-radius:7px}button{cursor:pointer}a{color:#ffe38b}.frame-space{overflow:hidden;margin:auto}iframe{border:0;transform-origin:0 0;display:block;background:#151225}#status{padding:4px 12px;white-space:pre-wrap;font-size:13px;color:#d9f6ec;max-height:84px;overflow:auto}.actions{display:flex;gap:5px;flex-wrap:wrap}label{display:flex;gap:5px;align-items:center}
 </style>
-<header><strong>V5 · Dữ liệu thử riêng</strong>
+<header><strong>V5.1 · Dữ liệu thử riêng</strong>
 <label>Màn <select id="size"><option>1280,720</option><option>1366,768</option><option>1920,1080</option><option>1024,600</option><option>390,844</option></select></label>
 <label>Sĩ số <select id="count"><option>24</option><option>35</option><option>45</option></select></label>
-<label>Cảnh <select id="scene"><option value="single">Vòng tên đơn</option><option value="twins" selected>Vòng sinh đôi</option><option value="questions">Gói câu & thẻ</option><option value="reveal">Công bố 6 TN ngẫu nhiên</option><option value="board">Bảng số câu</option><option value="content">Đề dài</option><option value="filtered">56 nguồn / 7 đang lọc</option><option value="only7">Bộ chỉ có 7 tự luận</option><option value="weighted">Tên ×8</option><option value="calculation">Phiếu C09 + C10</option><option value="tf">Phiếu C15 A–D</option><option value="ledger">Điểm KTTX 3/6 TN</option><option value="essay7">Công bố đủ 7 TL</option></select></label>
+<label>Cảnh <select id="scene"><option value="single">Vòng tên đơn</option><option value="twins" selected>Vòng sinh đôi</option><option value="questions">Gói câu & thẻ</option><option value="reveal">Công bố 6 TN ngẫu nhiên</option><option value="board">Bảng số câu</option><option value="content">Đề dài</option><option value="filtered">56 nguồn / 7 đang lọc</option><option value="only7">Bộ chỉ có 7 tự luận</option><option value="weighted">Tên ×8</option><option value="calculation">Phiếu C09 + C10</option><option value="tf">Phiếu C15 A–D</option><option value="ledger">Điểm KTTX 3/6 TN</option><option value="essay7">Công bố đủ 7 TL</option><option value="mixed9">6 TN + TL 01+02+03</option></select></label>
 <button id="prepare">Tạo tình huống</button><button id="measure">Đo bố cục</button><button id="reload">Tải lại giữ lượt</button><a href="../?qa=1&tv=1" target="_blank">Mở riêng bản thử</a>
 <div class="actions"><button data-proxy="spin">Quay</button><button data-proxy="skip-effect">Bỏ qua hiệu ứng</button><button data-proxy="ack-name">Đến vòng câu</button><button data-proxy="ack-pack">Làm bài</button><button data-proxy="v3-toggle-prompt">Hiện/ẩn đề</button><button data-proxy="grade-correct">Chấm đúng</button><button data-proxy="grade-incorrect">Chấm sai</button><button data-proxy="v3-settle">Chốt điểm</button><button data-proxy="v3-next-participant">Bạn tiếp theo</button><button data-proxy="next-turn">Lượt mới</button><button data-proxy="undo">Hoàn tác</button><button data-proxy="bank">Quản lý đề</button><button data-proxy="classes">Quản lý lớp</button><button data-proxy="settings">Cài đặt</button><button data-proxy="v5-kttx">Sổ KTTX</button><button data-proxy="v5-max-menu">Menu TV</button></div>
 </header>
 <div id="status" role="status">Danh sách minh họa; không thay dữ liệu chơi thật.</div>
 <main class="frame-space"><iframe title="Giao diện trò chơi kiểm tra" src="about:blank" allow="fullscreen"></iframe></main>
 <script type="module">
-import * as rules from '../v3-rules.mjs?v=5.0.1';
-import {defaultWheelSlots} from '../wheel-slots.mjs?v=5.0.1';
-import {defaultTaskTemplates} from '../task-templates.mjs?v=5.0.1';
-import {createAssessment,syncAssessmentSession} from '../assessment.mjs?v=5.0.1';
+import * as rules from '../v3-rules.mjs?v=5.1.0';
+import {defaultWheelSlots} from '../wheel-slots.mjs?v=5.1.0';
+import {expandedTaskTemplates} from '../task-templates.mjs?v=5.1.0';
+import {createAssessment,syncAssessmentSession} from '../assessment.mjs?v=5.1.0';
 const $=s=>document.querySelector(s),frame=$('iframe'),space=$('.frame-space'),status=$('#status');
 const KEY='vong-quay-lop-hoc.v2.qa';
 const names=['Nguyễn Hoàng Minh Anh','Trần Lê Phương Thảo','Phạm Nguyễn Bảo Ngọc','Lê Hoàng Khánh Linh','Võ Trần Gia Huy','Đặng Nguyễn Hải Đăng','Bùi Lê Quỳnh Anh','Hoàng Phạm Minh Khang','Đỗ Nguyễn Ngọc Mai','Hồ Lê Bảo Châu','Ngô Trần Thiên Phúc','Dương Hoàng Gia Bảo','Mai Nguyễn Diệu Anh','Đinh Trần Nhật Nam','Cao Phạm Thùy Dung','Tạ Nguyễn Khánh An','Phan Lê Hoài Phương','Vũ Hoàng Đức Minh','Trịnh Nguyễn Thu Hà','Lý Trần Anh Thư','Đoàn Phạm Hữu Phước','Tô Nguyễn Minh Quân','Lương Trần Ngọc Hân','Chu Lê Hoàng Bảo Anh'];
 function layout(){const [w,h]=$('#size').value.split(',').map(Number),scale=Math.min(1,(innerWidth-16)/w,Math.max(200,innerHeight-$('header').offsetHeight-status.offsetHeight-16)/h);frame.style.width=w+'px';frame.style.height=h+'px';frame.style.transform='scale('+scale+')';space.style.width=w*scale+'px';space.style.height=h*scale+'px';}
-function reload(){frame.src='../index.html?qa=1&tv=1&v=5.0.1&run='+Date.now();}
+function reload(){frame.src='../index.html?qa=1&tv=1&v=5.1.0&run='+Date.now();}
 function winnerRng(entries,id){const i=entries.findIndex(e=>e.id===id);if(i<0)throw new Error('Không tìm được ô '+id);const before=entries.slice(0,i).reduce((a,e)=>a+e.weight,0),total=entries.reduce((a,e)=>a+e.weight,0);return ()=> (before+entries[i].weight/2)/total;}
 async function prepare(){
  const count=Number($('#count').value),scene=$('#scene').value;
  const students=Array.from({length:count},(_,i)=>({id:'visual-student-'+(i+1),name:names[i%names.length],absent:false}));
- let deck=await fetch('../assets/reference-deck.json?v=5.0.1').then(r=>r.json());
+ let deck=await fetch('../assets/reference-deck.json?v=5.1.0').then(r=>r.json());
  deck.questions.forEach(q=>{q.sourceSetId=q.sourceSetId||q.deckId||deck.id;q.sourceQuestionId=q.sourceQuestionId||q.id;q.deckId=deck.id;});
- const worksheet=await fetch('../assets/worksheet-calculator-v1.json?v=5.0.1').then(r=>r.json());
- deck.questions.push(...worksheet.questions.map(q=>({...q,deckId:deck.id})));deck.worksheetVersion=1;deck.v5WorksheetAutoVersion=1;deck.taskTemplates=defaultTaskTemplates(deck.questions).templates;
+ const worksheet=await fetch('../assets/worksheet-calculator-v1.json?v=5.1.0').then(r=>r.json());
+ deck.questions.push(...worksheet.questions.map(q=>({...q,deckId:deck.id})));deck.worksheetVersion=1;deck.v5WorksheetAutoVersion=1;deck.taskTemplates=expandedTaskTemplates(deck.questions).templates;
  deck.wheelSlots=defaultWheelSlots(deck.questions).slots;
  if(scene==='only7'){deck.id='visual-seven';deck.title='Minh họa · chỉ 7 tự luận';deck.isReference=false;deck.questions=deck.questions.filter(q=>q.type==='essay');deck.questions.forEach(q=>q.deckId=deck.id);deck.wheelSlots=[];}
- const settings={subject:'all',type:scene==='filtered'?'essay':'all',section:'all',packSize:2,v3PackSize:2,mixedPack:true,events:true,eventShare:.15,eventPreset:'compact',taskMode:'templates',v5DefaultsVersion:1,v5WorksheetInstallVersion:1,tvMax:true,twinFocus:'both',sound:false,tv:true,tvPresetVersion:1,textSize:'very-large',motion:'full',spinSpeed:'fast',boardMode:true,nameMode:scene==='twins'||scene==='weighted'?'twins':'single',questionPreset:'study',musicVolume:25,sfxVolume:50,masterVolume:60};
+ const settings={subject:'all',type:scene==='filtered'?'essay':'all',section:'all',packSize:2,v3PackSize:2,mixedPack:true,events:true,eventShare:.15,eventPreset:'all',taskMode:'templates',v5DefaultsVersion:1,v5WorksheetInstallVersion:1,tvMax:true,twinFocus:'both',sound:false,tv:true,tvPresetVersion:1,textSize:'very-large',motion:'full',spinSpeed:'fast',boardMode:true,nameMode:scene==='twins'||scene==='weighted'?'twins':'single',questionPreset:'study',musicVolume:25,sfxVolume:50,masterVolume:60};
  let kttx=createAssessment(null,{classId:'visual-class',title:'KTTX minh họa',baseScore:0});
  let session=rules.createSessionV3(students,{...settings,preset:'study',id:'visual-game'});
  if(scene==='weighted'){session.players[1].weight=8;session.players[1].remaining=1;}
- if(['questions','reveal','board','content','filtered','only7','calculation','tf','ledger','essay7'].includes(scene)){
+ if(['questions','reveal','board','content','filtered','only7','calculation','tf','ledger','essay7','mixed9'].includes(scene)){
    const draw=rules.beginNameDraw(session,{rng:()=>0});kttx=syncAssessmentSession(kttx,{classId:'visual-class',previous:session,next:draw});
    const resolved=rules.resolvePending(draw);kttx=syncAssessmentSession(kttx,{classId:'visual-class',previous:draw,next:resolved});session=rules.acknowledgeNames(resolved);
  }
- if(['reveal','board','content','calculation','tf','ledger','essay7'].includes(scene)){
-   const templateId=scene==='essay7'?'v5-tl-all7':scene==='calculation'?'v5-sheet-dual':scene==='tf'?'v5-sheet-nature':'v5-tn-6';
+ if(['reveal','board','content','calculation','tf','ledger','essay7','mixed9'].includes(scene)){
+   const templateId=scene==='mixed9'?'v51-tn6-tl123':scene==='essay7'?'v5-tl-all7':scene==='calculation'?'v5-sheet-dual':scene==='tf'?'v5-sheet-nature':'v5-tn-6';
    if(scene==='content')for(const q of deck.questions.filter(q=>q.type==='mcq')){q.referenceOnly=false;q.prompt='Câu minh họa để kiểm tra chữ trên TV. Hãy quan sát thông tin và trình bày câu trả lời theo từng ý.\n\nĐây là đoạn nội dung dài dùng thử bố cục: mỗi câu cần giữ rõ dấu tiếng Việt, số liệu và đơn vị. Giáo viên chuyển trang theo nhịp đọc của học sinh. '.repeat(4);q.options=['A','B','C','D'].map((label,i)=>({label,text:'Phương án minh họa '+(i+1)+' với nội dung dài để kiểm tra khả năng đọc rõ trên màn hình lớp học.'}));}
    const options={deckId:deck.id,taskTemplates:deck.taskTemplates};
    const entries=rules.questionEntriesV3(session,deck.questions,options);
@@ -69,7 +69,7 @@ async function prepare(){
 }
 function measure(){try{
  const d=frame.contentDocument,w=frame.contentWindow,s=JSON.parse(localStorage.getItem(KEY)),game=s.sessions[s.selectedClassId];
- const data={viewport:[w.innerWidth,w.innerHeight],phase:game.phase,taskMode:game.turn?.settings.taskMode||game.settings.taskMode,overflowX:d.documentElement.scrollWidth>w.innerWidth,overflowY:d.documentElement.scrollHeight>w.innerHeight,maxDiameter:d.querySelector('#stage')?.dataset.maxWheelDiameter,maxTV:d.body.dataset.v5Max,wheels:[...d.querySelectorAll('canvas')].map(c=>({diameter:c.clientWidth,labels:c.dataset.segmentCount,overflow:c.dataset.labelOverflow,minFont:c.dataset.minLabelPx,compact:c.dataset.compactLabels})),packs:game.turn?.participants.map(p=>p.pack.map(q=>({set:q.sourceSetId,num:q.sourceNumber}))),pendingKttx:s.kttx?.entries.filter(e=>e.status==='pending').reduce((n,e)=>n+e.earnedPoints,0),names:game.turn?.participants.map(p=>game.players.find(x=>x.id===p.playerId).name)};
+ const data={viewport:[w.innerWidth,w.innerHeight],phase:game.phase,taskMode:game.turn?.settings.taskMode||game.settings.taskMode,eventPreset:game.turn?.settings.eventPreset||game.settings.eventPreset,templates:s.decks.find(x=>x.id===s.selectedDeckId)?.taskTemplates?.length,overflowX:d.documentElement.scrollWidth>w.innerWidth,overflowY:d.documentElement.scrollHeight>w.innerHeight,maxDiameter:d.querySelector('#stage')?.dataset.maxWheelDiameter,maxTV:d.body.dataset.v5Max,wheels:[...d.querySelectorAll('canvas')].map(c=>({diameter:c.clientWidth,labels:c.dataset.segmentCount,overflow:c.dataset.labelOverflow,minFont:c.dataset.minLabelPx,compact:c.dataset.compactLabels})),packs:game.turn?.participants.map(p=>p.pack.map(q=>({set:q.sourceSetId,num:q.sourceNumber}))),pendingKttx:s.kttx?.entries.filter(e=>e.status==='pending').reduce((n,e)=>n+e.earnedPoints,0),names:game.turn?.participants.map(p=>game.players.find(x=>x.id===p.playerId).name)};
  status.textContent=JSON.stringify(data);layout();
  }catch(e){status.textContent=e.message;}}
 $('#prepare').onclick=()=>prepare().catch(e=>status.textContent=e.stack);

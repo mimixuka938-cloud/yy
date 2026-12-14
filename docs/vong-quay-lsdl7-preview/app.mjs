@@ -1,23 +1,23 @@
-import {parseRoster,makePlayers,eligiblePlayers,pickWeighted,advanceDraw,settleTurn,resetPlayers,uid,normalizeWeightsForPool} from './core.mjs?v=5.0.1';
-import {validateState} from './validation.mjs?v=5.0.1';
-import {parseSyllabus,parsePastedSyllabus} from './parser.mjs?v=5.0.1';
-import {readPdf} from './pdf-reader.mjs?v=5.0.1';
-import {readDocx} from './docx-reader.mjs?v=5.0.1';
-import {icon,esc,fold,initials,TYPE_LABELS,SUBJECT_LABELS,qlabel,questionNumber,questionMeta,questionShortMeta,questionScopeKey,groupQuestions,makeNameEntries,projectNameEntries,projectWheelEntries,projectedIndex,optionsHtml} from './ui.mjs?v=5.0.1';
-import {drawWheel,animateWheel,random,skipWheel,setSoundEnabled,stopAudio,loadWheelFonts,playCue} from './wheel.mjs?v=5.0.1';
-import {clipboardTableText,matchRoster} from './roster-ui.mjs?v=5.0.1';
-import {createV3App,createV3Session} from './v3-app.mjs?v=5.0.1';
-import {previewReferenceMerge,mergeReferenceContent} from './bank-v3.mjs?v=5.0.1';
-import {parseWheelSlots,defaultWheelSlots,formatSlotLabel,inspectWheelSlots} from './wheel-slots.mjs?v=5.0.1';
-import {prepareV4Deck,applyV4Defaults,syncIdleV4Settings,questionsForFilters,deckInventory,filterDescription,inventoryHtml,mergeSlotDraft,editorScopeQuestions,slotEditorBody,REFERENCE_DECK_ID} from './admin-v4.mjs?v=5.0.1';
-import {prepareV5Deck,applyV5Defaults,syncIdleV5Settings,queueFilters,applyPendingV5,mergeWorksheet,templateInventory,inventoryHtmlV5,templateEditorBody,ALL_FILTERS,WORKSHEET_SET_ID,assessmentLedgerBody,assessmentReviewBody,assessmentNumber} from './admin-v5.mjs?v=5.0.1';
-import {defaultTaskTemplates} from './task-templates.mjs?v=5.0.1';
-import {ensureAssessmentBook,createAssessment,setActiveAssessment,configureAssessment,syncAssessmentSession,assessmentSummary,reviewAssessmentEntry,assessmentRows,exportAssessmentCSV,assessmentActive} from './assessment.mjs?v=5.0.1';
+import {parseRoster,makePlayers,eligiblePlayers,pickWeighted,advanceDraw,settleTurn,resetPlayers,uid,normalizeWeightsForPool} from './core.mjs?v=5.1.0';
+import {validateState} from './validation.mjs?v=5.1.0';
+import {parseSyllabus,parsePastedSyllabus} from './parser.mjs?v=5.1.0';
+import {readPdf} from './pdf-reader.mjs?v=5.1.0';
+import {readDocx} from './docx-reader.mjs?v=5.1.0';
+import {icon,esc,fold,initials,TYPE_LABELS,SUBJECT_LABELS,qlabel,questionNumber,questionMeta,questionShortMeta,questionScopeKey,groupQuestions,makeNameEntries,projectNameEntries,projectWheelEntries,projectedIndex,optionsHtml} from './ui.mjs?v=5.1.0';
+import {drawWheel,animateWheel,random,skipWheel,setSoundEnabled,stopAudio,loadWheelFonts,playCue} from './wheel.mjs?v=5.1.0';
+import {clipboardTableText,matchRoster} from './roster-ui.mjs?v=5.1.0';
+import {createV3App,createV3Session} from './v3-app.mjs?v=5.1.0';
+import {previewReferenceMerge,mergeReferenceContent} from './bank-v3.mjs?v=5.1.0';
+import {parseWheelSlots,defaultWheelSlots,formatSlotLabel,inspectWheelSlots} from './wheel-slots.mjs?v=5.1.0';
+import {prepareV4Deck,applyV4Defaults,syncIdleV4Settings,questionsForFilters,deckInventory,filterDescription,inventoryHtml,mergeSlotDraft,editorScopeQuestions,slotEditorBody,REFERENCE_DECK_ID} from './admin-v4.mjs?v=5.1.0';
+import {prepareV5Deck,installV51Templates,installV51State,appendExpandedTemplates,applyV5Defaults,syncIdleV5Settings,queueFilters,applyPendingV5,mergeWorksheet,templateInventory,inventoryHtmlV5,templateEditorBody,ALL_FILTERS,WORKSHEET_SET_ID,assessmentLedgerBody,assessmentReviewBody,assessmentNumber} from './admin-v5.mjs?v=5.1.0';
+import {expandedTaskTemplates} from './task-templates.mjs?v=5.1.0';
+import {ensureAssessmentBook,createAssessment,setActiveAssessment,configureAssessment,syncAssessmentSession,assessmentSummary,reviewAssessmentEntry,assessmentRows,exportAssessmentCSV,assessmentActive} from './assessment.mjs?v=5.1.0';
 
 const QA_MODE=new URLSearchParams(location.search).get('qa')==='1';
 const TV_PRESET=new URLSearchParams(location.search).get('tv')==='1';
 const KEY=QA_MODE?'vong-quay-lop-hoc.v2.qa':'vong-quay-lop-hoc.v1';
-const APP_VERSION='V5.0';
+const APP_VERSION='V5.1';
 const $=function(s){return document.querySelector(s);};
 const copy=function(v){return structuredClone(v);};
 let state,modal=null,spinning=false,entries=[],angle=0,toastTimer,storageFailed=false,gradeAt=0,wheelObserver=null,revealDuration=360;
@@ -60,7 +60,7 @@ function questionEntries(){
 }
 function visibleQuestionEntries(leaves=questionEntries()){const diameter=Number($('.wheel-wrap')?.dataset.diameter)||540;return projectWheelEntries(leaves,questions(),{minFraction:.075*Math.max(1,540/diameter)});}
 function demoDeck(deck=getDeck()){return !!(deck?.isSample||String(deck?.id||'').startsWith('demo-'));}
-function prepareDeck(deck){return prepareV5Deck(deck);}
+function prepareDeck(deck){prepareV5Deck(deck);installV51Templates(deck);return deck;}
 function applyPresentation(){
  document.body.classList.toggle('presenting',state.settings.tv??true);
  document.body.dataset.textSize=state.settings.textSize||'very-large';
@@ -436,21 +436,21 @@ function openTemplates(){
  if(draft.pendingTaskTemplates)draft.taskTemplates=copy(draft.pendingTaskTemplates);
  openModal({name:'v5-templates',parent,draft,filter:parent?{...ALL_FILTERS}:{...(state.settings.pendingFilters||{subject:state.settings.subject,type:state.settings.type,section:state.settings.section})},queued:locked(),templateMessage:''});
 }
-function templatesModal(){return modalShell('Mẫu gói nhiệm vụ V5',modal.draft.title,templateEditorBody(modal,modal.filter),button('v5-cancel-templates','Quay lại')+button('v5-save-templates',modal.parent?'Giữ mẫu trong bản nháp':modal.queued?'Lưu cho lượt kế tiếp':'Lưu mẫu gói','primary-button'),'wide');}
+function templatesModal(){return modalShell('Thư viện tổ hợp V5.1',modal.draft.title,templateEditorBody(modal,modal.filter),button('v5-cancel-templates','Quay lại')+button('v5-save-templates',modal.parent?'Giữ mẫu trong bản nháp':modal.queued?'Lưu cho lượt kế tiếp':'Lưu mẫu gói','primary-button'),'wide');}
 function saveTemplates(){
  if(modal?.name!=='v5-templates')return;
  const draft=modal.draft,parent=modal.parent;
  if(parent){parent.draft=draft;modal=parent;renderModal();toast('Đã giữ mẫu gói trong bản nháp. Bấm Lưu bộ câu hỏi để áp dụng.');return;}
  const target=state.decks.find(deck=>deck.id===draft.id);if(!target)throw new Error('Không tìm thấy bộ câu hỏi.');
- if(locked())target.pendingTaskTemplates=copy(draft.taskTemplates);
- else{target.taskTemplates=copy(draft.taskTemplates);delete target.pendingTaskTemplates;}
+ if(locked()){target.pendingTaskTemplates=copy(draft.taskTemplates);target.v51TemplatesPending=true;}
+ else{target.taskTemplates=copy(draft.taskTemplates);target.v51TemplatesVersion=1;delete target.pendingTaskTemplates;delete target.v51TemplatesPending;}
  queueFilters(state.settings,modal.filter,locked());state.settings.taskMode='templates';
  const queued=locked(),ok=save();closeModal();render();if(ok)toast(queued?'Đã lưu mẫu và phạm vi cho lượt kế tiếp.':'Đã lưu mẫu gói; nguồn câu và xác suất được đối chiếu trước mỗi lượt.');
 }
 async function addWorksheet(){
  if(modal?.name!=='bank'||modal.importing)return;
  const target=modal;target.draft.title=$('#deck-name')?.value||target.draft.title;
- if(!worksheetAsset){const response=await fetch('assets/worksheet-calculator-v1.json?v=5.0.1');if(!response.ok)throw new Error('Chưa tải được phiếu máy tính; thử lại khi kết nối ổn định.');worksheetAsset=await response.json();}
+ if(!worksheetAsset){const response=await fetch('assets/worksheet-calculator-v1.json?v=5.1.0');if(!response.ok)throw new Error('Chưa tải được phiếu máy tính; thử lại khi kết nối ổn định.');worksheetAsset=await response.json();}
  if(modal!==target)return;
  const merged=mergeWorksheet(target.draft,worksheetAsset);target.draft=merged.deck;
  target.worksheetMessage=merged.added?'Đã thêm '+merged.added+' nguồn từ phiếu, giữ số C01–10 và C12–15. Ý D của C15 được chấm tay. Bấm Lưu bộ câu hỏi để dùng.':'Phiếu đã có trong bộ này; không tạo bản trùng. Các chỉnh sửa và câu giáo viên tắt được giữ nguyên.';
@@ -489,7 +489,13 @@ async function v5AdminAction(action,el){
  if(action==='v5-cancel-templates'){if(modal.parent){modal=modal.parent;renderModal();}else closeModal();return true;}
  if(action==='v5-save-templates'){saveTemplates();return true;}
  if(action==='v5-template-all'&&modal?.name==='v5-templates'){modal.filter={...ALL_FILTERS};modal.templateMessage='Đã mở mọi môn, dạng và phần trong bản nháp; các câu tắt riêng vẫn được giữ.';renderModal();return true;}
- if(action==='v5-template-restore'&&modal?.name==='v5-templates'){modal.draft.taskTemplates=defaultTaskTemplates(modal.draft.questions).templates;modal.templateMessage='Đã khôi phục '+modal.draft.taskTemplates.length+' mẫu tự động trong bản nháp. Bấm Lưu để áp dụng.';renderModal();return true;}
+ if(action==='v51-template-expand'&&modal?.name==='v5-templates'){
+  const expanded=appendExpandedTemplates(modal.draft.questions,modal.draft.taskTemplates);modal.draft.taskTemplates=expanded.templates;
+  modal.templateMessage=expanded.added?'Đã bổ sung '+expanded.added+' tổ hợp, hiện có '+expanded.total+' mẫu. Giữ nguyên trọng số và các mẫu đã tắt. Bấm Lưu để áp dụng.':'Thư viện đã có đủ mẫu mở rộng; giữ nguyên các lựa chọn hiện tại.';
+  if(expanded.limited)modal.templateMessage+=' Bộ này đã chạm giới hạn 250 mẫu; '+expanded.limited+' mẫu chưa thêm để giữ toàn bộ gói riêng của giáo viên.';
+  renderModal();return true;
+ }
+ if(action==='v5-template-restore'&&modal?.name==='v5-templates'){modal.draft.taskTemplates=expandedTaskTemplates(modal.draft.questions,{report:false}).templates;modal.templateMessage='Đã khôi phục '+modal.draft.taskTemplates.length+' mẫu mở rộng trong bản nháp. Bấm Lưu để áp dụng.';renderModal();return true;}
  if(action==='v5-add-random-template'&&modal?.name==='v5-templates'){
   const parts=['mcq','essay','short','tf'].map(type=>({kind:'random',count:boundedNumber('#v5-random-'+type,'Số câu',0,10),filter:{type}})).filter(part=>part.count>0),total=parts.reduce((n,p)=>n+p.count,0);
   if(!parts.length||parts.some(p=>!Number.isInteger(p.count))||total>10)throw new Error('Mỗi gói cần từ 1 đến 10 câu, dùng số nguyên cho từng dạng.');
@@ -713,7 +719,7 @@ async function restoreBackup(file){
   if(data.format!=='vong-quay-lop-hoc'||data.version!==1||!s||!Array.isArray(s.classes)||!s.classes.length||!Array.isArray(s.decks)||!s.decks.length||!s.sessions||!s.settings)throw new Error('Tệp không phải bản sao hợp lệ của trò chơi.');
   const candidate=validateState(s);
   if(!confirm('Nhập bản sao sẽ thay dữ liệu hiện tại trên trình duyệt này. Bạn đã tải bản sao dữ liệu hiện tại chưa?'))return;
-  state=candidate;state.kttx=ensureAssessmentBook(state.kttx);applyV5Defaults(state.settings);state.decks.forEach(prepareDeck);completePendingDraw(session());save();closeModal();render();toast('Đã khôi phục các lớp, đề cương và ô nhiệm vụ.');
+  state=candidate;state.kttx=ensureAssessmentBook(state.kttx);applyV5Defaults(state.settings);state.decks.forEach(prepareV5Deck);installV51State(state,{locked:true});completePendingDraw(session());save();closeModal();render();toast('Đã khôi phục các lớp, đề cương và ô nhiệm vụ. Tổ hợp V5.1 áp dụng khi bắt đầu lượt mới.');
  }catch(error){toast(error.message||'Không đọc được bản sao.');}
 }
 
@@ -909,27 +915,29 @@ async function init(){
   const raw=localStorage.getItem(KEY);lastStoredValue=raw;let saved;if(raw){try{saved=JSON.parse(raw);}catch{throw new Error('Dữ liệu đã lưu không đọc được. Hãy tải bản dữ liệu để giữ lại trước khi bắt đầu mới.');}}
   if(saved){state=validateState(saved);for(const game of Object.values(state.sessions))game.rulesVersion??=2;}
   else{
-   const res=await fetch('assets/reference-deck.json?v=5.0.1');if(!res.ok)throw new Error('Chưa mở được bộ 42 số câu.');
+   const res=await fetch('assets/reference-deck.json?v=5.1.0');if(!res.ok)throw new Error('Chưa mở được bộ 42 số câu.');
    const deck=prepareDeck(await res.json()),id=uid();
    const students=['Nguyễn Minh An','Trần Ngọc Bình','Lê Ngọc Chi','Phạm Hoàng Duy','Võ Thanh Hà','Đỗ Gia Minh','Bùi Khánh Ngọc','Lê Minh Phong'].map(function(name){return {id:uid(),name};});
-   state={version:1,classes:[{id,name:'Lớp 7A · minh họa',students,isDemo:true}],selectedClassId:id,decks:[deck],selectedDeckId:deck.id,sessions:{},settings:{subject:'all',type:'all',section:'all',packSize:2,v3PackSize:2,mixedPack:true,taskMode:'templates',eventShare:.15,eventPreset:'compact',v5DefaultsVersion:1,events:true,sound:true,tv:true,tvProfile:'classroom-45',textSize:'very-large',motion:matchMedia('(prefers-reduced-motion: reduce)').matches?'reduced':'full',spinSpeed:'cinematic',boardMode:true,nameMode:'single',questionPreset:'study',musicVolume:25,sfxVolume:50,masterVolume:60}};
+   state={version:1,classes:[{id,name:'Lớp 7A · minh họa',students,isDemo:true}],selectedClassId:id,decks:[deck],selectedDeckId:deck.id,sessions:{},settings:{subject:'all',type:'all',section:'all',packSize:2,v3PackSize:2,mixedPack:true,taskMode:'templates',eventShare:.15,eventPreset:'all',v5DefaultsVersion:1,events:true,sound:true,tv:true,tvProfile:'classroom-45',textSize:'very-large',motion:matchMedia('(prefers-reduced-motion: reduce)').matches?'reduced':'full',spinSpeed:'cinematic',boardMode:true,nameMode:'single',questionPreset:'study',musicVolume:25,sfxVolume:50,masterVolume:60}};
   }
-  if(!state.decks.some(deck=>deck.id==='reference-lsdl7-hk1-2627')){try{const res=await fetch('assets/reference-deck.json?v=5.0.1');if(res.ok)state.decks.push(prepareDeck(await res.json()));}catch{}}
+  if(!state.decks.some(deck=>deck.id==='reference-lsdl7-hk1-2627')){try{const res=await fetch('assets/reference-deck.json?v=5.1.0');if(res.ok)state.decks.push(prepareDeck(await res.json()));}catch{}}
   const current=state.sessions[state.selectedClassId],reference=state.decks.find(deck=>deck.id==='reference-lsdl7-hk1-2627');
   if(reference&&demoDeck()&&(!current||current.phase==='idle'&&!current.pendingDraw)){state.selectedDeckId=reference.id;state.settings.subject='all';state.settings.type='all';state.settings.section='all';}
   if(current?.rulesVersion===2&&current.phase==='idle'&&!current.pendingDraw&&!current.log?.length&&!current.history?.length&&!current.tasks?.length&&current.round===1&&current.players.every(p=>p.score===10&&!p.answered&&!p.safe&&p.weight===1&&!p.remaining&&!p.shield&&!p.revived)){state.sessions[state.selectedClassId]=newSession(getClass().students);state.settings.spinSpeed='cinematic';}
   applyV5Defaults(state.settings);state.kttx=ensureAssessmentBook(state.kttx);state.settings.boardMode??=true;state.settings.musicVolume??=25;state.settings.sfxVolume??=50;state.settings.masterVolume??=60;
   if(TV_PRESET||state.settings.tvPresetVersion!==1){state.settings.tv=true;state.settings.textSize='very-large';state.settings.tvPresetVersion=1;}
-  state.decks.forEach(prepareDeck);
-  try{const sheet=await fetch('assets/worksheet-calculator-v1.json?v=5.0.1');if(sheet.ok)worksheetAsset=await sheet.json();}catch{}
+  state.decks.forEach(prepareV5Deck);
+  try{const sheet=await fetch('assets/worksheet-calculator-v1.json?v=5.1.0');if(sheet.ok)worksheetAsset=await sheet.json();}catch{}
   const installingWorksheet=state.settings.v5WorksheetInstallVersion!==1&&!!worksheetAsset;
   if(installingWorksheet){
    getDeck().v5WorksheetPending=true;queueFilters(state.settings,ALL_FILTERS,true);state.settings.v5WorksheetInstallVersion=1;
   }
+  const expansion=installV51State(state,{locked:true});
   session();const recovered=!!session().pendingDraw;completePendingDraw(session());await loadWheelFonts();save();render();
   for(const status of ['activate','suspense','celebrate','encourage']){const img=new Image();img.src=mascotSource(status);}
-  if(recovered)toast('Đã khôi phục đúng kết quả đã lưu.'+(getDeck().v5WorksheetPending?' Phiếu máy tính và phạm vi V5 sẽ áp dụng từ lượt kế tiếp.':' Giáo viên bấm tiếp tục khi sẵn sàng.'));
-  else if(installingWorksheet)toast(getDeck().v5WorksheetPending?'V5 đã sẵn sàng. Phiếu máy tính và gói mới sẽ áp dụng từ lượt kế tiếp.':'V5 đã thêm phiếu 14 nguồn, giữ nguyên số câu; vòng gói đã mở đa dạng toàn đề.');
+  if(recovered)toast('Đã khôi phục đúng kết quả đã lưu.'+(getDeck().v5WorksheetPending||getDeck().v51TemplatesPending?' Các tổ hợp và thẻ V5.1 sẽ áp dụng từ lượt kế tiếp.':' Giáo viên bấm tiếp tục khi sẵn sàng.'));
+  else if(expansion.changed)toast(getDeck().v51TemplatesPending?'V5.1 đã sẵn sàng: tổ hợp phong phú, mở toàn đề và 16 loại thẻ từ lượt kế tiếp.':'V5.1 đã mở toàn đề, '+getDeck().taskTemplates.length+' mẫu gói và 16 loại thẻ. Giữ nguyên từng câu đã tắt.');
+  else if(installingWorksheet)toast(getDeck().v5WorksheetPending?'Phiếu máy tính sẽ áp dụng từ lượt kế tiếp.':'Đã thêm phiếu 14 nguồn, giữ nguyên số câu; vòng gói đã mở đa dạng toàn đề.');
  }catch(error){state=undefined;$('#app').innerHTML='<div class="loading-screen"><h2>Chưa mở được lớp học</h2><p>'+esc(error.message)+'</p>'+button('recover-download','Tải dữ liệu để khôi phục','primary-button')+' '+button('recover-reset','Bắt đầu mới')+'</div>';}
 }
 init();

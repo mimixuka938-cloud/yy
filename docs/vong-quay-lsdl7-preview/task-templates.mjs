@@ -247,6 +247,76 @@ export function defaultTaskTemplates(questions=[],{report:includeReport=true}={}
   return {templates,skipped:report?.disabledTemplates||[]};
 }
 
+/** V5.1 classroom library. Keep the V5 definitions and their weights intact,
+ * then add concrete numbered branches and a bounded set of mixed packages.
+ * Selectors describe exact sources: a missing member disables the whole branch
+ * in inspectTaskTemplates; its label is never silently changed or shortened.
+ * The pair/triple loops stop at the same 250-template limit used by validation.
+ */
+export function expandedTaskTemplates(questions=[],{report:includeReport=true}={}) {
+  const scope=(Array.isArray(questions)?questions:[]).filter(q=>q&&typeof q.id==='string');
+  const templates=defaultTaskTemplates(scope,{report:false}).templates;
+  const outline={excludeSourceSetId:WORKSHEET_SOURCE_SET},sheet={sourceSetId:WORKSHEET_SOURCE_SET},whole={...sheet,wholeSource:true};
+  const byId=new Map(scope.map(q=>[q.id,q]));
+  const signature=template=>{
+    if(template.components.some(part=>part.kind!=='fixed'))return '';
+    const members=template.components.flatMap(part=>Array.isArray(part.questionIds)
+      ?part.questionIds.map(id=>`source:${byId.has(id)?templateSourceKey(byId.get(id)):id}`)
+      :part.selector.sourceNumbers.map(n=>`selector:${JSON.stringify(Object.fromEntries(Object.entries({...part.selector,sourceNumbers:undefined,sourceNumber:Number(n)}).filter(([,v])=>v!==undefined).sort(([a],[b])=>a.localeCompare(b))))}`));
+    return members.sort().join('|');
+  };
+  const seen=new Set(templates.map(signature).filter(Boolean));
+  function add(id,label,components,fullLabel,weight=1){
+    if(templates.length>=MAX_TASK_TEMPLATES)return false;
+    const template={id:`v51-${id}`,label,fullLabel,weight,enabled:true,components};
+    for(const part of components)if(part.kind==='fixed'){
+      const bound=fixedIds(part,scope);if(bound.ids)part.questionIds=bound.ids;
+    }
+    const key=signature(template);if(key&&seen.has(key))return true;
+    if(key)seen.add(key);templates.push(template);return true;
+  }
+  const numbers=(type,filter=outline)=>[...new Set(scope.filter(q=>matches(q,{type,...filter})).map(sourceNumber).filter(n=>Number.isInteger(n)&&n>0))].sort((a,b)=>a-b);
+  const code=n=>String(n).padStart(2,'0');
+  function numbered(type,ns,{prefix=type==='essay'?'tl':'tn',filter=outline,weight=1}={}){
+    const mark=type==='essay'?'TL':type==='mcq'?'TN':'C';
+    return add(`${prefix}-${ns.map(code).join('-')}`,`${mark} ${ns.map(code).join('+')}`,[fixedPart(type,ns,filter)],`${filter.sourceSetId===WORKSHEET_SOURCE_SET?'Phiếu':'Đề cương'} · đúng ${ns.length} ${type==='essay'?'câu tự luận':type==='mcq'?'câu trắc nghiệm':'bài tính'}: ${ns.join(', ')}`,weight);
+  }
+  // Numbered single branches come only from actual imported source numbers.
+  // Disabled questions are retained as unavailable definitions, so a teacher
+  // can re-enable the same branch without losing its stable identity.
+  const essays=numbers('essay'),mcqs=numbers('mcq');
+  for(const n of mcqs)if(!numbered('mcq',[n],{weight:2}))break;
+  for(const n of essays)if(!numbered('essay',[n],{weight:2}))break;
+
+  // These explicitly announced examples stay exact, including when a smaller
+  // imported bank cannot yet supply every number. No invented source is added.
+  for(const ns of [[1,2],[1,3],[2,4],[2,4,8],[1,2,4],[2,4,8,10],[3,6],[6,9],[1,2,3,4],[1,6],[2,10],[11,15],[16,20],[21,25],[26,30]])
+    if(!numbered('mcq',ns))break;
+  for(const ns of [[1,2,3,4],[2,3,4,5],[4,5,6,7],[1,2,3,4,5],[3,4,5,6,7],[1,2,3,4,5,6],[2,3,4,5,6,7]])
+    if(!numbered('essay',ns))break;
+  for(const count of [4,5,7,8,9])add(`tn-random-${count}`,`${count} TN`,[randomPart(count,'mcq',outline)],`${count} câu trắc nghiệm khác nhau, bốc ngẫu nhiên trong đề cương`,2);
+  for(const [id,label,components,fullLabel] of [
+    ['tn2-tl1','2 TN + 1 TL',[randomPart(2,'mcq',outline),randomPart(1,'essay',outline)],'Ngẫu nhiên đúng 2 trắc nghiệm và 1 tự luận'],
+    ['tn1-tl1','1 TN + 1 TL',[randomPart(1,'mcq',outline),randomPart(1,'essay',outline)],'Ngẫu nhiên đúng 1 trắc nghiệm và 1 tự luận'],
+    ['tn3-tl2','3 TN + 2 TL',[randomPart(3,'mcq',outline),randomPart(2,'essay',outline)],'Ngẫu nhiên đúng 3 trắc nghiệm và 2 tự luận'],
+    ['tn6-tl123','6 TN + TL 01+02+03',[randomPart(6,'mcq',outline),fixedPart('essay',[1,2,3],outline)],'6 trắc nghiệm ngẫu nhiên + đúng ba tự luận 1, 2, 3; đủ 9 nguồn'],
+    ['tl1-sheet1','1 TL + 1 TÍNH',[randomPart(1,'essay',outline),randomPart(1,'short',sheet)],'1 tự luận trong đề cương + 1 bài tính trong phiếu'],
+    ['tn2-sheet-tf1','2 TN + 1 ĐS',[randomPart(2,'mcq',outline),randomPart(1,'tf',whole)],'2 trắc nghiệm trong đề cương + 1 khối Đúng–Sai đủ A–D trong phiếu']
+  ])add(id,label,components,fullLabel,2);
+  for(const ns of [[1,2],[3,4],[5,6],[7,8],[1,5],[2,7]])numbered('short',ns,{prefix:'sheet',filter:sheet});
+  add('sheet-tf-12-14','ĐS C12+C14',[fixedPart('tf',[12,14],whole)],'Phiếu · đủ hai nguồn Malacca C12 và Gupta C14, mỗi nguồn bốn ý A–D');
+
+  // All pairs and triples for the actual essay bank, stopping as soon as the
+  // budget is full instead of enumerating an exponential power set.
+  for(let i=0;i<essays.length&&templates.length<MAX_TASK_TEMPLATES;i++)
+    for(let j=i+1;j<essays.length&&templates.length<MAX_TASK_TEMPLATES;j++)numbered('essay',[essays[i],essays[j]]);
+  for(let i=0;i<essays.length&&templates.length<MAX_TASK_TEMPLATES;i++)
+    for(let j=i+1;j<essays.length&&templates.length<MAX_TASK_TEMPLATES;j++)
+      for(let k=j+1;k<essays.length&&templates.length<MAX_TASK_TEMPLATES;k++)numbered('essay',[essays[i],essays[j],essays[k]]);
+  const report=includeReport&&scope.length?inspectTaskTemplates(scope,templates):null;
+  return {templates,skipped:report?.disabledTemplates||[]};
+}
+
 /** Exact marginal inclusion for the normal, disjoint component sampler.
  * Twin-conditioned/overlapping pools are explicitly marked conditional rather
  * than presenting a fabricated exact source probability.
