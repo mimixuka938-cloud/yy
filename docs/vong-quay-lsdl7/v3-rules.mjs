@@ -815,7 +815,7 @@ export function teacherAddPlayer(session,{id,name}={}){
   const s=edit(session);
   invariant(s.phase==='idle'&&!s.pendingDraw&&!s.turn,'Hãy kết thúc lượt hiện tại trước khi thêm học sinh.');
   invariant(typeof id==='string'&&id.length>0&&id.length<190,'Mã học sinh không hợp lệ.');
-  const normalized=str(name).normalize('NFC').replace(/\\s+/g,' ').trim();
+  const normalized=str(name).normalize('NFC').replace(/\s+/g,' ').trim();
   invariant(normalized.length>=2&&normalized.length<=200,'Nhập họ tên đầy đủ (2–200 ký tự).');
   invariant(s.players.length<100,'Một lớp được lưu tối đa 100 học sinh.');
   invariant(!s.players.some(p=>p.id===id),'Mã học sinh bị trùng.');
