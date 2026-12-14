@@ -89,15 +89,16 @@ test('Twin packages remain distinct; a one-source class requires explicit indepe
   s=r.resolvePending(r.beginQuestionDraw(s,{questions:[questions[0]],deckId:'deck',rng:()=>0}));assert.equal(part(s).pack[0].id,'m1');
 });
 
-test('Strict >50%: 1/2 fails, gives no correct credit, creates correction; 2/3 earns new corrects and waits for recall',()=>{
+test('Strict >50%: 1/2 fails; 2/3 removes name immediately while correction still requires recall',()=>{
   let s=start(r.createSessionV3(students(12),{events:false}));s=answer(draw(s,'m1'),[true,false],['Gúp-ta']);
   assert.equal(part(s).result.passed,false);assert.equal(who(s,'p1').score,9);assert.deepEqual(who(s,'p1').creditedQuestionIds,[]);
   assert.equal(who(s,'p1').safe,false);assert.equal(s.tasks[0].terms[0].repetitions,10);
   s=clearTasks(s,'p1');assert.equal(who(s,'p1').safe,false);assert.equal(who(s,'p1').onBoard,false);
   s=start(r.createSessionV3(students(12),{packSize:3,events:false}));s=answer(draw(s,'m1'),[true,true,false],['Mật độ dân số']);
-  assert.equal(part(s).result.passed,true);assert.equal(who(s,'p1').score,13);assert.equal(who(s,'p1').awaitingSafety,true);
-  const task=s.tasks[0],term=task.terms[0];s=r.markCorrectionWritten(s,{playerId:'p1',termId:term.id});assert.equal(who(s,'p1').safe,false);
-  s=r.finishCorrection(s,{playerId:'p1',termId:term.id,recallPassed:false});assert.equal(who(s,'p1').safe,false);
+  assert.equal(part(s).result.passed,true);assert.equal(who(s,'p1').score,13);assert.equal(who(s,'p1').awaitingSafety,false);
+  assert.equal(who(s,'p1').safe,true);assert.ok(!r.nameEntriesV3(s).some(e=>e.id==='p1'));
+  const task=s.tasks[0],term=task.terms[0];s=r.markCorrectionWritten(s,{playerId:'p1',termId:term.id});assert.equal(who(s,'p1').safe,true);
+  s=r.finishCorrection(s,{playerId:'p1',termId:term.id,recallPassed:false});assert.equal(who(s,'p1').safe,true);
   s=r.finishCorrection(s,{playerId:'p1',termId:term.id,recallPassed:true});assert.equal(who(s,'p1').safe,true);assert.equal(who(s,'p1').score,13);
 });
 
