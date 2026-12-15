@@ -6,7 +6,7 @@ import {readDocx} from './docx-reader.mjs?v=5.1.1';
 import {icon,esc,fold,initials,TYPE_LABELS,SUBJECT_LABELS,qlabel,questionNumber,questionMeta,questionShortMeta,questionScopeKey,groupQuestions,makeNameEntries,projectNameEntries,projectWheelEntries,projectedIndex,optionsHtml} from './ui.mjs?v=5.1.1';
 import {drawWheel,animateWheel,random,skipWheel,setSoundEnabled,stopAudio,loadWheelFonts,playCue} from './wheel.mjs?v=6.6.1';
 import {clipboardTableText,matchRoster} from './roster-ui.mjs?v=5.1.1';
-import {createV3App,createV3Session} from './v3-app.mjs?v=6.9.0';
+import {createV3App,createV3Session} from './v3-app.mjs?v=6.9.1';
 import {teacherAdjustPlayer,teacherAddPlayer,teacherRestoreSafePlayers,teacherOralScore,undoTeacherOralScore} from './v3-rules.mjs?v=6.7.0';
 import {previewReferenceMerge,mergeReferenceContent} from './bank-v3.mjs?v=5.1.1';
 import {parseWheelSlots,defaultWheelSlots,formatSlotLabel,inspectWheelSlots} from './wheel-slots.mjs?v=5.1.1';
@@ -19,7 +19,7 @@ import {applyClassChange,canEditClassRoster,selectClassSafely} from './class-sta
 const QA_MODE=new URLSearchParams(location.search).get('qa')==='1';
 const TV_PRESET=new URLSearchParams(location.search).get('tv')==='1';
 const KEY=QA_MODE?'vong-quay-lop-hoc.v2.qa':'vong-quay-lop-hoc.v1';
-const APP_VERSION='V6.9.0';
+const APP_VERSION='V6.9.1';
 const $=function(s){return document.querySelector(s);};
 const copy=function(v){return structuredClone(v);};
 let state,modal=null,spinning=false,entries=[],angle=0,toastTimer,storageFailed=false,gradeAt=0,wheelObserver=null,revealDuration=360;
