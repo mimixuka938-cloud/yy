@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
-import {projectTaskWheel} from '../task-wheel-view.mjs';
+import {projectTaskWheel,equalTaskWheel} from '../task-wheel-view.mjs';
 import {expandedTaskTemplates,inspectTaskTemplates,resolveTaskTemplate} from '../task-templates.mjs';
 
 const reference=JSON.parse(fs.readFileSync(new URL('../assets/reference-deck.json',import.meta.url),'utf8'));
@@ -66,4 +66,19 @@ test('small screen limits total sectors without merging an exact TL label with o
  assert.ok(view.entries.every(e=>!e.exactNumbers||e.memberIds.length===1));
  assert.ok(view.entries.some(e=>e.label==='TL 01–07'&&e.exactNumbers));
  assert.ok(Math.abs(total(view.entries)-total(entries))<1e-8);
+});
+
+test('equal TV sectors keep actual weights, all 12 fixed TL milestones and every possible winner',()=>{
+ const view=equalTaskWheel(entries);
+ assert.ok(view.entries.length<=24);
+ assert.ok(view.entries.every(e=>e.weight===1));
+ for(const label of expected)assert.ok(view.entries.some(e=>e.exactNumbers&&e.label===label),label);
+ const ids=view.entries.flatMap(e=>e.memberIds);
+ assert.equal(ids.length,entries.length);
+ assert.equal(new Set(ids).size,entries.length);
+ assert.ok(Math.abs(view.entries.reduce((sum,e)=>sum+e.probabilityWeight,0)-total(entries))<1e-8);
+ for(const entry of entries){
+  const chosen=equalTaskWheel(entries,entry.id);
+  assert.ok(chosen.entries[chosen.winningIndex].memberIds.includes(entry.id));
+ }
 });
