@@ -102,3 +102,30 @@ test('roster manager protects a current assignment and allows a teacher-confirme
  assert.equal(JSON.stringify(g.assignments),before);
  assert.equal(g.phase,'review');
 });
+
+test('create and save an empty class, paste duplicate names, and reload without disturbing other classes',()=>{
+ const data=R.fromLegacy(null),first=data.classes[0],g=R.createClass(data,' 7B ',[],'new-class');
+ assert.equal(g.name,'7B');assert.equal(g.students.length,0);assert.equal(data.selectedClassId,g.id);
+ R.addStudents(g,['Nguyễn Văn An','Nguyễn Văn An','Trần Thị Bình']);
+ assert.equal(new Set(g.students.map(p=>p.id)).size,3);
+ assert.equal(R.nameTicketPool(g).length,3);
+ const copy=R.validate(R.clone(data));
+ assert.equal(copy.selectedClassId,'new-class');assert.equal(copy.classes[1].students.length,3);
+ assert.equal(copy.classes[0].id,first.id);
+ assert.throws(()=>R.createClass(data,' ',[]));
+});
+test('bulk student deletion removes all tickets and review tasks, can undo, and permits empty rosters',()=>{
+ const g=make();R.adjust(g,'a','multiply',8);R.addTask(g,'a','review','Câu 1');R.moveRoster(g,['b'],'exit');
+ R.deleteStudents(g,['a','b']);assert.equal(g.students.length,1);assert.equal(R.nameTicketPool(g).length,1);assert.equal(g.tasks.length,0);
+ R.undo(g);assert.equal(g.students.length,3);assert.equal(R.nameTicketPool(g).length,9);assert.equal(g.tasks.length,1);
+ assert.throws(()=>R.deleteStudents(g,['a','unknown']));assert.equal(g.students.length,3);
+ R.deleteStudents(g,g.students.map(p=>p.id));assert.equal(g.students.length,0);assert.equal(R.nameTicketPool(g).length,0);
+ R.undo(g);R.drawName(g,()=>0);assert.throws(()=>R.deleteStudents(g,['a']));
+});
+test('bulk class deletion is isolated, protects pending turns, and replaces the last class with an empty one',()=>{
+ const data=R.fromLegacy(null),first=data.classes[0],a=R.createClass(data,'7A',['An','Bình'],'a'),b=R.createClass(data,'7B',['Chi'],'b');
+ R.drawName(a,()=>0);assert.throws(()=>R.deleteClasses(data,['a','b']));assert.equal(data.classes.length,3);
+ R.deleteClasses(data,['b',first.id]);assert.equal(data.classes.length,1);assert.equal(data.selectedClassId,'a');
+ R.undo(a);R.deleteClasses(data,['a']);assert.equal(data.classes.length,1);assert.equal(data.classes[0].students.length,0);
+ assert.equal(R.validate(R.clone(data)).selectedClassId,data.classes[0].id);
+});
