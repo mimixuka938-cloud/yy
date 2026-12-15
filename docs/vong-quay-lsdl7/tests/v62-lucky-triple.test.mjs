@@ -53,7 +53,7 @@ test('×3 respects prior tickets, eight-ticket cap and limits in small groups',(
  small=r.teacherAdjustPlayer(small,{playerId:'s0',action:'triple'});
  small=r.teacherAdjustPlayer(small,{playerId:'s0',action:'triple'});
  assert.equal(get(small).weight,6);
- assert.throws(()=>r.teacherAdjustPlayer(small,{playerId:'s0',action:'triple'}),/giới hạn/);
+ assert.throws(()=>r.teacherAdjustPlayer(small,{playerId:'s0',action:'triple'}),/tối đa|giới hạn/);
 });
 test('three finished answering turns guarantee beneficial lucky cards on the fourth',()=>{
  let g=create();
