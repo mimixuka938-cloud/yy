@@ -1,5 +1,5 @@
 {
-  "version": "6.5.2",
+  "version": "6.5.3",
   "stage": "Multi-class switching and data separation; atomic class save/delete; class-specific KTTX cleanup; numbered sector labels with full legend; lucky 3+1, triple talking tickets, safe-roster return preserved; GitHub regression CI",
   "date": "2026-12-15"
 }
