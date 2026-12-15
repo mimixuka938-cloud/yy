@@ -248,3 +248,28 @@
  .v3-probability-list>div {gap:5px;grid-template-columns:minmax(0,1fr) auto auto;}
  .v66-legend-details p {font-size:13px;}
 }
+
+/* V6.7 — manual oral Q&A scoring inside the existing compact teacher roster. */
+.v67-oral-note { margin:8px 0 13px; padding:11px 14px; border:1px solid #9b7fb2;
+ border-radius:13px; background:#3d294e; color:#f9e9ff; font-size:14px; line-height:1.55; }
+.v67-oral-note strong { color:#ffebba; }
+.v6-roster-row > .v67-oral-controls { grid-column:1/-1; min-width:0; display:flex; flex-wrap:wrap;
+ gap:7px; align-items:center; border-top:1px solid #765d8b; padding-top:9px; }
+.v67-oral-label { min-width:74px; font-size:15px; color:#ffe8b3; font-weight:850; }
+.v67-oral-controls button { min-height:44px; border-radius:10px; font-size:16px;
+ padding:8px 13px; font-weight:800; border:1px solid transparent; touch-action:manipulation;
+ line-height:1.3; cursor:pointer; white-space:normal; overflow-wrap:anywhere; }
+.v67-oral-controls button:disabled { opacity:.46; cursor:not-allowed; }
+.v67-oral-controls button:focus-visible { outline:3px solid #fff1a9; outline-offset:2px; }
+.v67-score-plus { background:#124e44; color:#d7ffe4; border-color:#68cc9b!important; }
+.v67-score-minus { background:#64333e; color:#ffe7e5; border-color:#e9a0a5!important; }
+.v67-score-undo { background:#392d54; color:#f1dbff; border-color:#a78ccd!important; }
+.v67-score-plus:not(:disabled):hover,.v67-score-minus:not(:disabled):hover,
+.v67-score-undo:not(:disabled):hover { filter:brightness(1.17); }
+@media(max-width:680px) {
+ .v67-oral-label { flex-basis:100%; }
+ .v67-oral-controls button { flex:1 1 calc(33% - 7px); min-height:48px; font-size:15px; }
+}
+@media(prefers-reduced-motion:reduce) {
+ .v67-oral-controls button { transition:none!important; }
+}
