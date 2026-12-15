@@ -1,8 +1,16 @@
-# Vòng quay tử thần V6.6.1 · Lịch sử & Địa lí 7
+# Vòng quay tử thần V6.7.0 · Lịch sử & Địa lí 7
 
 Trò chơi ôn tập bằng tiếng Việt cho giáo viên trình chiếu trên TV lớp học. Vòng thứ nhất chọn học sinh; vòng thứ hai giao một gói câu hỏi cố định, ngẫu nhiên hoặc hỗn hợp. Điểm game giữ riêng; sổ KTTX nội bộ ghi từng bài làm và cần giáo viên duyệt, không kết nối với sổ điểm nhà trường.
 
-## Thay đổi V6.6.1 — mốc tự luận có số câu cụ thể
+## Thay đổi V6.7.0 — giáo viên cộng/trừ điểm vấn đáp
+
+- Mở **Vấn đáp** từ thanh công cụ (trong chế độ TV là **Giáo viên**). Mỗi học sinh có các nút **+1 điểm**, **+2 đúng**, **−2 sai**.
+- Học sinh trả lời sai câu hỏi **vấn đáp ngoài gói đã chấm** sẽ bị trừ **2 điểm trò chơi**, có xác nhận trước khi trừ. Điểm không giảm dưới 0. Nếu chỉ còn 1 điểm thì về 0.
+- Trả lời đúng có thể được cộng 1 hoặc 2 điểm theo lựa chọn của giáo viên. Có nút **Hoàn tác điểm** cho thao tác cộng/trừ mới nhất; ghi nhật ký tên học sinh, điểm trước/sau và nguyên nhân.
+- Có thể bấm điểm trong khi đang làm câu, nhưng không khi vòng đang quay hoặc còn kết quả đã chốt chưa công bố. Điểm KTTX, lần trả lời trong gói, số vé, trạng thái an toàn và chu kỳ may mắn không bị thay đổi bởi chức năng điểm vấn đáp.
+- Mỗi lớp dùng sổ điểm game riêng. Nếu trình duyệt không lưu được, thao tác cộng/trừ bị khôi phục. Bổ sung bài kiểm thử điều chỉnh điểm, sàn 0, hoàn tác, duy trì lượt đang làm và dữ liệu riêng từng lớp.
+
+## Nền tảng V6.6.1 — mốc tự luận có số câu cụ thể
 
 - Vòng nhiệm vụ TV ưu tiên hiện các ô **TL 01, 02, 03, 04, 05, 06, 07**, **TL 01+02**, **TL 06+07**, **TL 01+02+03**, **TL 05+06+07**, **TL 01–07** và nhiều tổ hợp có số thực khi nguồn câu tương ứng đang bật.
 - Các lát mỏng vẫn cố gắng in mã TL đánh số theo chiều bán kính; mã đầy đủ và xác suất luôn đọc được qua bảng đối chiếu.\n- Mỗi mốc đánh số cố định chỉ trỏ đến đúng tổ hợp câu ấy; không gộp những câu khác dưới một tên tổ hợp chính xác. Nếu ngân hàng lớn, các mẫu khác được đưa vào nhóm tổng hợp có danh sách đối chiếu đầy đủ.
