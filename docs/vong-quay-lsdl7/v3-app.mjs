@@ -1,5 +1,5 @@
 import * as rules from './v3-rules.mjs?v=6.7.0';
-import {projectTaskWheel,equalTaskWheel} from './task-wheel-view.mjs?v=6.9.0';
+import {projectTaskWheel,equalTaskWheel} from './task-wheel-view.mjs?v=6.9.1';
 import {slotQuestionExposure} from './wheel-slots.mjs?v=5.1.1';
 import {drawWheel,animateWheel,skipWheel,random} from './wheel.mjs?v=6.6.1';
 import {configureAudio,unlockAudio,setAudioScene,playAudioCue,previewAudio,stopAllAudio} from './audio.mjs?v=5.1.1';
