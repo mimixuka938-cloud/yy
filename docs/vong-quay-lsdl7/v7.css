@@ -163,3 +163,35 @@
  .v73-roster-name strong{font-size:12px}
  .v73-roster-bottom{flex-wrap:wrap}
 }
+
+/* V7.4: compact, separate class / roster / create views. */
+.v74-class-dialog{width:min(660px,100%);max-height:min(92dvh,800px)}
+.v74-class-dialog header,.v74-class-dialog footer{padding:9px 14px}
+.v74-class-dialog .v7-dialog-body{display:flex;flex-direction:column;gap:7px;padding:12px 14px;overflow:auto}
+.v74-tabs{display:grid;grid-template-columns:1fr 1fr 1fr;gap:5px;flex-shrink:0}
+.v74-tabs .v7-btn{min-height:36px;padding:6px;font-size:13px}
+.v74-tabs .active{border-color:#e5c378;background:#4b365c;color:#ffedc3}
+.v74-summary{display:flex;justify-content:space-between;align-items:center;font-size:13px;color:#e6d5ec;padding:3px 1px}
+.v74-summary strong{color:#fff0bd}
+.v74-bulk,.v74-save,.v74-roster-extra{display:flex;gap:5px;flex-wrap:wrap;align-items:center}
+.v74-bulk .v7-btn,.v74-save .v7-btn{min-height:34px;padding:6px 10px;font-size:12px}
+.v74-bulk .v74-danger{margin-left:auto}
+.v74-list{min-height:72px;max-height:min(44dvh,390px);overflow:auto;overscroll-behavior:contain;border:1px solid #8c759d60;border-radius:10px;padding:2px 7px;scrollbar-width:thin;flex-shrink:0}
+.v74-edit-row{display:flex;align-items:center;gap:8px;padding:7px 0;border-bottom:1px solid #836d9850;min-height:42px}
+.v74-edit-row:last-child{border:0}
+.v74-edit-row input[type=checkbox]{width:18px;height:18px;flex:none;accent-color:#e7c47d}
+.v74-index{font-size:11px;color:#bba7d1;width:23px;text-align:center;flex:none}
+.v74-edit-name{min-width:0;flex:1}
+.v74-edit-name strong{display:block;font-size:14px;overflow-wrap:anywhere}
+.v74-edit-name small{display:block;font-size:11px;color:#c9b5db;margin-top:3px}
+.v74-edit-name small.v74-active{display:inline;font-size:10px;color:#8ee5b9}
+.v74-edit-row .v7-btn{padding:5px 8px;min-height:30px;font-size:12px;flex:none}
+.v74-danger{background:#54293e;border-color:#bf6b82;color:#ffdce4}
+.v74-add-box{padding:7px 9px;border-radius:9px;border:1px solid #8a729d66;background:#241a35}
+.v74-add-box summary{cursor:pointer;font-size:13px;font-weight:700;color:#ffe4a5}
+.v74-add-box textarea{margin-top:8px}
+.v74-error{background:#57263d;border:1px solid #cb8398;border-radius:8px;margin:0;padding:9px;color:#ffe5ec;font-size:13px;line-height:1.5}
+.v74-roster-extra{justify-content:flex-end}
+.v74-class-dialog .v7-dialog-body>label{margin:5px 0}
+.v74-class-dialog .v7-dialog-body>label textarea{min-height:100px}
+@media(max-width:460px){.v74-class-dialog .v7-dialog-body{padding:8px}.v74-tabs .v7-btn{font-size:11px}.v74-bulk .v7-btn{font-size:11px;padding:5px 7px}.v74-bulk .v74-danger{margin-left:0}.v74-edit-row{gap:5px}.v74-index{display:none}}
