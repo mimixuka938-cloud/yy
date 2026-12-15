@@ -1,5 +1,5 @@
 import * as rules from './v3-rules.mjs?v=6.7.0';
-import {projectTaskWheel} from './task-wheel-view.mjs?v=6.6.0';
+import {projectTaskWheel} from './task-wheel-view.mjs?v=6.8.0';
 import {slotQuestionExposure} from './wheel-slots.mjs?v=5.1.1';
 import {drawWheel,animateWheel,skipWheel,random} from './wheel.mjs?v=6.6.1';
 import {configureAudio,unlockAudio,setAudioScene,playAudioCue,previewAudio,stopAllAudio} from './audio.mjs?v=5.1.1';
@@ -77,6 +77,8 @@ export function createV3App(ctx){
  const setGame=next=>{const previous=s();ctx.onSessionChange?.(previous,next);ctx.setSession(next);return next;};
  const persist=(next,{render=true}={})=>{const previous=s(),priorLedger=structuredClone(ctx.state().kttx);setGame(next);const ok=ctx.save();if(!ok){ctx.setSession(previous);ctx.state().kttx=priorLedger;ctx.toast('Không thể lưu lượt này. Trạng thái đã được khôi phục; hãy kiểm tra bộ nhớ hoặc tab khác.');}if(render)ctx.render();return ok;};
  const ui=()=>s().ui||(s().ui={});
+ const projectForWheel=(entries,winningId=null)=>projectTaskWheel(entries,winningId,
+  ui().taskWheelMode==='exact'?{threshold:Number.POSITIVE_INFINITY}:{});
  const activePlayer=()=>person(s(),part()?.playerId);
  const slotMode=()=>(s().turn?.settings||s().settings).taskMode==='slots';
  const templateMode=()=>(s().turn?.settings||s().settings).taskMode==='templates';
@@ -123,12 +125,12 @@ export function createV3App(ctx){
     if(pending.kind==='names')return {...w,entries};
     // Projection is visual only. The winner was already selected and saved
     // from the entire original task bank by beginQuestionDraw.
-    const projected=projectTaskWheel(entries,w.winningId||w.entries[w.winningIndex]?.id);
+    const projected=projectForWheel(entries,w.winningId||w.entries[w.winningIndex]?.id);
     return {...w,...projected,sourceWinnerId:w.winningId};
    });
   }
   if(s().phase==='idle'){const entries=individualWheelEntries(nameLeaves());return [{entries},...(s().settings.nameMode==='twins'?[{entries}]:[])];}
-  return [projectTaskWheel(individualWheelEntries(questionLeaves()))];
+  return [projectForWheel(individualWheelEntries(questionLeaves()))];
  }
  function measure(){
   const wheels=displayWheels(),stage=$('#stage'),max=$('.v5-max-scene');
@@ -200,7 +202,7 @@ export function createV3App(ctx){
  function maxWheelScene(names,twins,pool,eligible,disabled){
   const modeControls=names?'<div class="v3-mode-switch" role="group" aria-label="Số học sinh trong lượt">'+IDLE_MODES.map(([value,label])=>B('v3-mode',icon(value==='twins'?'users':'wheel')+label,'mode-button','data-mode="'+value+'" aria-pressed="'+(s().settings.nameMode===value)+'" '+(ctx.spinning()?'disabled':''))).join('')+'</div>':'';
   const tasks=pool.filter(e=>e.kind==='question').length,events=pool.filter(e=>e.kind==='event').length;
-  const taskView=!names?projectTaskWheel(pool):null;
+  const taskView=!names?projectForWheel(pool):null;
   const tlPins=taskView?.entries.filter(e=>e.exactNumbers)||[];
   const pinCodes=['TL 01+02','TL 06+07','TL 01–07']
     .filter(code=>tlPins.some(item=>item.label===code)).join(' · ');
@@ -236,7 +238,7 @@ export function createV3App(ctx){
       wheelMarkup(0,true,disabled)+namePanel+'</div>'+footer();
   }
   const qCount=pool.filter(e=>e.kind==='question').length,bundleCount=pool.filter(e=>e.slotKind==='bundle').length,eventCount=pool.filter(e=>e.kind==='event').length;
-  const taskView=!names?projectTaskWheel(pool):null;
+  const taskView=!names?projectForWheel(pool):null;
   const taskHint=taskView?.grouped?pool.filter(e=>e.kind==='question').length+' mẫu gói → '+taskView.groupCount+' nhóm rõ chữ · kết quả hiện đúng số câu':templateMode()?'Gói ngẫu nhiên + tổ hợp cố định · công bố đủ số câu':slotMode()?'Ô đơn / tổ hợp · đúng số đã ghi':'Gói '+Math.min(s().turn?.settings.packSize||s().settings.packSize,ctx.questions().length)+' câu/người';
   return header()+participantsStrip()+'<div class="wheel-scene v3-wheel-scene v4-wheel-scene '+(names?'v4-name-scene':'v4-task-scene')+'">'+wheelMarkup(0,names)+'<div class="scene-panel"><div class="scene-eyebrow eyebrow">'+(names?'ÔN TẬP LỊCH SỬ & ĐỊA LÍ 7':s().turn?.bonusRound&&!s().turn?.eventUsed?'✨ LƯỢT MAY MẮN':templateMode()?'VÒNG GÓI NGẪU NHIÊN':'VÒNG CÂU ĐƠN & TỔ HỢP')+'</div><h2 class="wheel-title">'+(names?'Ai lên bảng hôm nay?':s().turn?.bonusRound&&!s().turn?.eventUsed?'Quay thẻ may mắn!':'Nhiệm vụ nào đang chờ?')+'</h2>'+(names?modeControls:'<p class="wheel-subtitle"><span class="selected-name">'+esc(activePlayer()?.name)+'</span></p>')+'<div class="turn-stats">'+(names?'<span class="pill">'+eligible+' bạn trong vòng</span><span class="pill purple">'+pool.reduce((n,e)=>n+e.weight,0)+' vé</span>':'<span class="pill">'+qCount+' ô nhiệm vụ'+(bundleCount?' · '+bundleCount+' tổ hợp':'')+'</span><span class="pill purple">'+eventCount+' thẻ hợp lệ</span>')+'</div>'+luckyRibbon(names)+pointerPreview(0,names)+'<p class="v4-scene-hint" '+(names?'id="v4-name-density-hint" data-default-text="Họ tên đầy đủ · kết quả giữ nguyên sau khi dừng" data-dense-text="Tên dày · Xem Họ tên & số vé để đọc đầy đủ"':'')+'>'+esc(names?'Họ tên đầy đủ · kết quả giữ nguyên sau khi dừng':taskHint)+'</p>'+control+B('wheel-map',icon('list')+(names?' Họ tên & số vé':' Đối chiếu số ô & xác suất'),'text-button wheel-legend-button')+(!pool.length?'<p class="help">'+(!ctx.questions().length?'Hãy bật câu hỏi trong Bộ lọc.':'Có người đang nghỉ hoặc sửa bài. Mở Sửa lỗi để tiếp tục.')+'</p>':'')+'</div></div>'+footer();
  }
@@ -370,14 +372,20 @@ export function createV3App(ctx){
  }
  function wheelMapBody(){
   const names=s().pendingDraw?s().pendingDraw.kind==='names':s().phase==='idle',list=s().pendingDraw?.entries?.map(presentEntry)||(names?nameLeaves():questionLeaves()),total=list.reduce((sum,e)=>sum+e.weight,0),format=value=>Number(value).toLocaleString('vi-VN',{maximumFractionDigits:2});
-  const projection=names?null:projectTaskWheel(individualWheelEntries(list));
+  const projection=names?null:projectForWheel(individualWheelEntries(list));
   const visible=projection?.grouped?projection.entries:list;
+  const exactMode=ui().taskWheelMode==='exact';
+  const switcher=names?'':'<div class="v68-view-switch" role="group" aria-label="Cách hiển thị vòng nhiệm vụ">'+
+    B('wheel-view-compact','Dễ nhìn · tối đa 24 ô','outline-button'+(!exactMode?' is-active':''),'aria-pressed="'+(!exactMode)+'"')+
+    B('wheel-view-exact','Chi tiết · mọi ô gốc','outline-button'+(exactMode?' is-active':''),'aria-pressed="'+exactMode+'"')+'</div>';
   const byId=new Map(list.map(entry=>[entry.id,entry]));
-  let html='<div class="notice">'+visible.length+' ô trên vòng'+(projection?.grouped?' (gộp từ '+list.length+' mẫu gói và thẻ), mỗi ô vẫn đúng tổng xác suất của các mẫu bên trong':'')+'. '+(names?'Sinh đôi chọn hai học sinh khác nhau, theo số vé.':'Mốc TL 01+02, TL 06+07 và TL 01–07 là câu cố định nếu đang có trong bộ đề. Các nhóm TL còn lại có thể chứa nhiều tổ hợp; bấm mở để xem đầy đủ.')+'</div><div class="v3-probability-list">'+visible.map((entry,index)=>{
+  let html=switcher+'<div class="notice">'+visible.length+' ô trên vòng'+(projection?.grouped?' (gộp từ '+list.length+' mẫu gói và thẻ), mỗi ô vẫn đúng tổng xác suất của các mẫu bên trong':'')+'. '+(names?'Sinh đôi chọn hai học sinh khác nhau, theo số vé.':'Mốc TL 01+02, TL 06+07 và TL 01–07 là câu cố định nếu đang có trong bộ đề. Các nhóm TL còn lại có thể chứa nhiều tổ hợp; bấm mở để xem đầy đủ.')+'</div><div class="v3-probability-list">'+visible.map((entry,index)=>{
    const members=entry.kind==='task-group'?(entry.memberIds||[]).map(id=>byId.get(id)).filter(Boolean):[entry];
    const group=entry.kind==='task-group';
    const details=group&&!entry.exactNumbers&&members.length>1
-    ?'<details class="v66-legend-details"><summary>Đối chiếu '+members.length+' tổ hợp</summary><p>'+members.map(item=>esc(item.fullLabel||item.label)).join(' · ')+'</p></details>':'';
+    ?'<details class="v66-legend-details"><summary>Đối chiếu '+members.length+' tổ hợp và xác suất từng tổ hợp</summary><div class="v68-probability-members">'+
+       members.map(item=>'<div class="v68-probability-member"><span>'+esc(item.fullLabel||item.label)+'</span><strong>'+Number(total?item.weight/total*100:0).toLocaleString('vi-VN',{maximumFractionDigits:4})+'%</strong></div>').join('')+
+     '</div></details>':'';
    return '<div class="'+(entry.exactNumbers?'v66-exact-essay':'')+'"><strong>'+(names?'':'Ô '+(index+1)+' · ')+esc(entry.fullLabel||entry.label)+'</strong><span>'+(group?(entry.exactNumbers?'TL cố định':members.length+' mẫu'):names?format(entry.weight)+' vé':entry.kind==='event'?'Thẻ':(entry.taskCount||entry.questionIds?.length||1)+' câu')+'</span><b>'+format(total?entry.weight/total*100:0)+'%</b>'+details+'</div>';
   }).join('')+'</div>';
   if(!names){
@@ -411,6 +419,13 @@ export function createV3App(ctx){
   }).join('')+'</div>';
  }
  async function action(action,el){
+  if(action==='wheel-view-compact'||action==='wheel-view-exact'){
+   if(ctx.spinning()||s().pendingDraw||!['idle','namesDone'].includes(s().phase)){
+    ctx.toast('Hãy hoàn thành lượt đang quay trước khi đổi chế độ hiển thị.');return true;
+   }
+   ui().taskWheelMode=action==='wheel-view-exact'?'exact':'compact';
+   ctx.save();ctx.render();ctx.renderModal?.();return true;
+  }
   if(action==='v5-max-menu'){if(ctx.spinning())return true;ui().maxMenu=!ui().maxMenu;ctx.save();ctx.render();return true;}
   if(action==='v5-tv-layout'){if(ctx.spinning())return true;settings().tvMax=false;ui().maxMenu=false;ctx.save();ctx.render();return true;}
   if(action==='v5-tv-max'){if(ctx.spinning())return true;settings().tv=true;settings().tvMax=true;ctx.closeModal();ctx.save();ctx.render();return true;}
