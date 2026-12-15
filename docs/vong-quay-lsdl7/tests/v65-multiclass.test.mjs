@@ -2,7 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import * as rules from '../v3-rules.mjs';
-import {canEditClassRoster,applyClassChange} from '../class-state.mjs';
+import {canEditClassRoster,applyClassChange,selectClassSafely} from '../class-state.mjs';
 import {createAssessment,removeAssessmentClass,syncAssessmentSession,assessmentSummary,validateAssessmentBook} from '../assessment.mjs';
 import {validateState} from '../validation.mjs';
 
@@ -31,11 +31,11 @@ test('Switching classes preserves each pending game and returns to the prior ses
  s.sessions['7C']=rules.beginNameDraw(s.sessions['7C'],{rng:()=>.01});
  assert.equal(canEditClassRoster(s,'7C'),false);
  const pending=structuredClone(s.sessions['7C'].pendingDraw);
- assert.equal(applyClassChange(s,()=>{s.selectedClassId='7C';},()=>true),true);
+ assert.equal(selectClassSafely(s,'7C',()=>true),true);
  assert.equal(s.selectedClassId,'7C');
  assert.deepEqual(s.sessions['7C'].pendingDraw,pending);
  assert.equal(canEditClassRoster(s,'7A'),true);
- assert.equal(applyClassChange(s,()=>{s.selectedClassId='7A';},()=>true),true);
+ assert.equal(selectClassSafely(s,'7A',()=>true),true);
  assert.equal(s.sessions['7A'].phase,'idle');
  assert.deepEqual(s.sessions['7C'].pendingDraw,pending);
  assert.equal(validateState(JSON.parse(JSON.stringify(s))).selectedClassId,'7A');
@@ -90,4 +90,16 @@ test('Deleting 7A KTTX removes ONLY 7A and retains 7C entries, audits and grades
  assert.equal(after.activeByClass['7C'],book.activeByClass['7C']);
  assert.equal(assessmentSummary(after,{classId:'7C',studentId:'p0'}).pending,beforeC.pending);
  assert.equal(validateAssessmentBook(after).entries.length,1);
+});
+
+test('Switching many classes does not clone or modify other class histories on failed save',()=>{
+ const s=twoClassState();
+ const beforeA=s.sessions['7A'],beforeC=s.sessions['7C'];
+ assert.equal(selectClassSafely(s,'7C',()=>false),false);
+ assert.equal(s.selectedClassId,'7A');
+ assert.equal(s.sessions['7A'],beforeA);
+ assert.equal(s.sessions['7C'],beforeC);
+ assert.throws(()=>selectClassSafely(s,'missing',()=>true),/Không tìm thấy/);
+ assert.throws(()=>selectClassSafely(s,'7C',()=>{throw Error('quota');}),/quota/);
+ assert.equal(s.selectedClassId,'7A');
 });
