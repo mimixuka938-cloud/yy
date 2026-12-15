@@ -854,6 +854,37 @@ export function teacherAdjustPlayer(session,{playerId,action,weight}={}){
   return s;
 }
 
+
+/** Restore several safe pupils in ONE auditable teacher action and undo snapshot.
+ * Scores, KTTX credit history, previous results and correction tasks are preserved.
+ * If a pupil has an unfinished recall task, they stay unavailable until it clears.
+ */
+export function teacherRestoreSafePlayers(session,{playerIds}={}){
+  const s=edit(session);
+  invariant(s.phase==='idle'&&!s.turn&&!s.pendingDraw,
+    'Hãy hoàn thành lượt hiện tại trước khi thêm học sinh vào vòng.');
+  const targetIds=Array.isArray(playerIds)?playerIds:[];
+  invariant(targetIds.length>0&&targetIds.length<=s.players.length,
+    'Chưa chọn học sinh đã an toàn để thêm lại.');
+  invariant(new Set(targetIds).size===targetIds.length,'Có mã học sinh bị trùng.');
+  const targets=targetIds.map(id=>player(s,id));
+  for(const p of targets){
+    invariant(p.safe&&!p.archived&&!p.absent&&p.present!==false,
+      'Chỉ có thể đưa học sinh đã an toàn và đang tham gia lớp trở lại.');
+  }
+  checkpoint(s);
+  const previous=targets.map(p=>({id:p.id,score:p.score,weight:p.weight,
+    safe:p.safe,awaitingSafety:!!p.awaitingSafety,pendingRecall:taskPending(s,p.id)}));
+  for(const p of targets){
+    p.safe=false;p.teacherHidden=false;p.awaitingSafety=false;
+    p.weight=1;p.remaining=0;p.cooldown=0;p.eligibleFromRound=s.round;
+    p.onBoard=taskPending(s,p.id);
+  }
+  addLog(s,'teacher-restore-safe',{playerIds:targetIds,count:targetIds.length,
+    previous,reason:'Giáo viên chủ động thêm học sinh đã thoát trở lại vòng'});
+  return s;
+}
+
 export function teacherAddPlayer(session,{id,name}={}){
   const s=edit(session);
   invariant(s.phase==='idle'&&!s.pendingDraw&&!s.turn,'Hãy kết thúc lượt hiện tại trước khi thêm học sinh.');
