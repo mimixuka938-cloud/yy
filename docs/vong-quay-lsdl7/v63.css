@@ -172,3 +172,39 @@
  .v63-safe-entry{flex-wrap:wrap;}
  .v63-safe-restore{width:100%;}
 }
+
+/* V6.4 — responsive and accessibility hardening, no change to wheel logic. */
+.stage .v63-name-scene .scene-panel.v63-compact-panel { box-sizing:border-box; }
+.v63-compact-panel .v63-title-line,
+.v63-compact-panel .v63-lucky,
+.v63-compact-panel .v63-panel-tools,
+.v63-compact-panel .v63-status-row { min-width:0; }
+.v63-status-row .v63-stat { max-width:100%; white-space:normal; overflow-wrap:anywhere; }
+.v63-safe-trigger { white-space:normal; text-align:center; overflow-wrap:anywhere; }
+.v63-compact-panel .v4-pointer-preview { min-width:0; overflow-wrap:anywhere; }
+.v63-safe-entry { min-width:0; }
+.v63-safe-ident { flex:1 1 180px; }
+.v63-safe-list { overscroll-behavior:contain; }
+.v63-safe-restore { touch-action:manipulation; }
+.v63-panel-tools button { max-width:100%; white-space:normal; }
+@media (max-width:680px) and (orientation:portrait) {
+ .stage .v63-name-scene .scene-panel.v63-compact-panel { flex:0 0 auto; }
+ .stage .v63-name-scene .spin-controls .primary-button,
+ .stage .v63-name-scene .spin-controls .skip-effect { min-height:52px; font-size:clamp(20px,5.5vw,29px); }
+ .v63-name-scene>.wheel-zone { height:min(86vw,52dvh); min-height:220px; }
+ .v63-safe-list { max-height:45dvh; }
+}
+@media (max-width:410px) {
+ .v63-safe-entry { align-items:stretch; flex-direction:column; }
+ .v63-safe-restore { width:100%; }
+ .v63-status-row { gap:4px; }
+ .v63-stat { padding:5px 7px; }
+}
+@media (max-height:650px) and (min-width:681px) {
+ .stage .v63-name-scene .scene-panel.v63-compact-panel { gap:3px; padding:5px 8px; }
+ .v63-compact-panel .v63-title-line .wheel-title { font-size:clamp(22px,2vw,31px); }
+ .v63-name-scene .v63-lucky .v62-lucky-ribbon { padding:3px 6px; }
+}
+@media (prefers-reduced-motion:reduce) {
+ .v63-safe-trigger,.v63-safe-restore { transition:none!important; }
+}
