@@ -442,6 +442,29 @@ function drawLabel(ctx, layout, segment, c, color, layoutRotation) {
   ctx.restore();
 }
 
+/** For crowded task wheels, show a numbered sector keyed to the full legend.
+ * The precise arc/weight never changes. Names are never replaced with numbers.
+ */
+function drawDenseTaskNumber(ctx, segment, center, radius, color, layoutRotation) {
+  const arcPixels = segment.sweep * radius;
+  if (arcPixels < 13) return 0;
+  const mid=segment.mid-Math.PI/2;
+  let direction=mid;
+  const facing=normalizeAngle(direction+layoutRotation);
+  if(facing>Math.PI/2&&facing<Math.PI*1.5)direction+=Math.PI;
+  const fontSize=Math.max(9,Math.min(12,Math.floor(arcPixels*.55)));
+  ctx.save();
+  ctx.translate(center+Math.cos(mid)*radius*.8,center+Math.sin(mid)*radius*.8);
+  ctx.rotate(direction);
+  ctx.textAlign='center';
+  ctx.textBaseline='middle';
+  ctx.fillStyle=color;
+  ctx.font=`800 ${fontSize}px ${FONT}`;
+  ctx.fillText(String(segment.index+1),0,0);
+  ctx.restore();
+  return fontSize;
+}
+
 function paintDisk(canvas, state) {
   const ctx = canvas.getContext('2d');
   if (!ctx) return;
@@ -453,7 +476,7 @@ function paintDisk(canvas, state) {
   const segments = geometry.segments.length ? geometry.segments : wheelGeometry([
     { label: 'Chưa có mục', sublabel: 'Thêm lớp hoặc câu hỏi', weight: 1 },
   ]).segments;
-  let compactCount = 0, overflowCount = 0, missingMetadataCount = 0, minLabelSize = Infinity, denseUnreadableCount = 0;
+  let compactCount = 0, overflowCount = 0, missingMetadataCount = 0, minLabelSize = Infinity, denseUnreadableCount = 0, numberedTaskCount = 0;
   for (const segment of segments) {
     const { entry, index } = segment;
     const fill = rgb(entry.color) ? entry.color : WHEEL_PALETTE[((entry.colorIndex ?? index) % WHEEL_PALETTE.length + WHEEL_PALETTE.length) % WHEEL_PALETTE.length];
@@ -500,6 +523,16 @@ function paintDisk(canvas, state) {
       minLabelSize = Math.min(minLabelSize, ...layout.lines.filter(line => !line.secondary).map(line => line.size));
       if (layout.compact) compactCount += 1;
       if ((entry.sublabel || entry.meta || entry.badge) && !layout.metadataVisible) missingMetadataCount += 1;
+    } else if (!isName && (segments.length >= 55 || arcPixels < 28)) {
+      const numberedSize=drawDenseTaskNumber(ctx, segment, c, radius, ink, layoutRotation);
+      if(numberedSize){
+        numberedTaskCount+=1;
+        minLabelSize=Math.min(minLabelSize,numberedSize);
+        if(entry.sublabel||entry.meta||entry.badge)missingMetadataCount+=1;
+      }else{
+        overflowCount+=1;
+        denseUnreadableCount+=1;
+      }
     } else {
       overflowCount += 1;
       if (!isName) denseUnreadableCount += 1;
@@ -518,6 +551,7 @@ function paintDisk(canvas, state) {
     canvas.dataset.segmentCount = String(geometry.segments.length);
     canvas.dataset.denseDisk = String(geometry.segments.length>80);
     canvas.dataset.denseUnlabeled = String(denseUnreadableCount);
+    canvas.dataset.denseNumbered = String(numberedTaskCount);
   }
 }
 
