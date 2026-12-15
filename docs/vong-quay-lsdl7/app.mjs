@@ -13,12 +13,13 @@ import {parseWheelSlots,defaultWheelSlots,formatSlotLabel,inspectWheelSlots} fro
 import {prepareV4Deck,applyV4Defaults,syncIdleV4Settings,questionsForFilters,deckInventory,filterDescription,inventoryHtml,mergeSlotDraft,editorScopeQuestions,slotEditorBody,REFERENCE_DECK_ID} from './admin-v4.mjs?v=5.1.1';
 import {prepareV5Deck,installV51Templates,installV51State,appendExpandedTemplates,applyV5Defaults,syncIdleV5Settings,queueFilters,applyPendingV5,mergeWorksheet,templateInventory,inventoryHtmlV5,templateEditorBody,ALL_FILTERS,WORKSHEET_SET_ID,assessmentLedgerBody,assessmentReviewBody,assessmentNumber} from './admin-v5.mjs?v=5.1.1';
 import {expandedTaskTemplates} from './task-templates.mjs?v=5.1.1';
-import {ensureAssessmentBook,createAssessment,setActiveAssessment,configureAssessment,syncAssessmentSession,assessmentSummary,reviewAssessmentEntry,assessmentRows,exportAssessmentCSV,assessmentActive} from './assessment.mjs?v=5.1.1';
+import {ensureAssessmentBook,createAssessment,setActiveAssessment,configureAssessment,syncAssessmentSession,assessmentSummary,reviewAssessmentEntry,assessmentRows,exportAssessmentCSV,assessmentActive,removeAssessmentClass} from './assessment.mjs?v=6.5.0';
+import {applyClassChange,canEditClassRoster} from './class-state.mjs?v=6.5.0';
 
 const QA_MODE=new URLSearchParams(location.search).get('qa')==='1';
 const TV_PRESET=new URLSearchParams(location.search).get('tv')==='1';
 const KEY=QA_MODE?'vong-quay-lop-hoc.v2.qa':'vong-quay-lop-hoc.v1';
-const APP_VERSION='V6.4.1';
+const APP_VERSION='V6.5.0';
 const $=function(s){return document.querySelector(s);};
 const copy=function(v){return structuredClone(v);};
 let state,modal=null,spinning=false,entries=[],angle=0,toastTimer,storageFailed=false,gradeAt=0,wheelObserver=null,revealDuration=360;
@@ -354,8 +355,8 @@ function wheelMapModal(){
 function openClasses(id){if(locked()){openModal({name:'classes-readonly'});return;}const classId=id===null?null:(id||getClass().id),c=state.classes.find(x=>x.id===classId);openModal({name:'classes',classId,column:null,matches:{},rowEdits:{},sourceText:c?.students.filter(s=>!s.archived).map(s=>s.name).join('\n')||'',sourceIds:c?.students.filter(s=>!s.archived).map(s=>s.id)||[]});}
 function classModal(){
  const c=state.classes.find(function(x){return x.id===modal.classId;});
- const list=state.classes.map(function(x){return '<button class="class-card '+(x.id===modal.classId?'active':'')+'" data-action="edit-class" data-id="'+esc(x.id)+'"><span class="avatar">'+icon('users')+'</span><span><strong>'+esc(x.name)+'</strong><small>'+x.students.filter(s=>!s.archived).length+' học sinh</small></span></button>';}).join('');
- const body='<div class="class-layout"><aside class="class-sidebar"><div class="class-cards">'+list+button('new-class',icon('plus')+' Lớp mới','outline-button')+'</div><p class="help">Lớp được lưu trên trình duyệt này. Bạn có thể tải bản sao để chuyển sang máy khác.</p></aside><div>'+
+ const list=state.classes.map(function(x){const selected=x.id===state.selectedClassId;return '<div class="v65-class-item"><button class="class-card '+(x.id===modal.classId?'active':'')+'" data-action="edit-class" data-id="'+esc(x.id)+'" aria-label="Chỉnh sửa danh sách '+esc(x.name)+'"><span class="avatar">'+icon('users')+'</span><span><strong>'+esc(x.name)+'</strong><small>'+x.students.filter(s=>!s.archived).length+' học sinh'+(selected?' · Đang chơi':'')+'</small></span></button>'+(selected?'<span class="v65-current-class">Đang chơi lớp này</span>':button('select-class','▶ Chơi lớp này','v65-class-play','data-id="'+esc(x.id)+'"'))+'</div>';}).join('');
+ const body='<div class="class-layout"><aside class="class-sidebar"><div class="class-cards">'+list+button('new-class',icon('plus')+' Lớp mới','outline-button')+'</div><p class="help">Có '+state.classes.length+' lớp · chọn <strong>Chơi lớp này</strong> để chuyển lớp mà không phải lưu lại danh sách. Điểm, vòng quay và sổ KTTX của từng lớp được giữ riêng. Dữ liệu nằm trên trình duyệt này; hãy tải bản sao khi đổi máy.</p></aside><div>'+
  '<div class="form-row"><label class="field-label" for="class-name">Tên lớp</label><input class="input" id="class-name" maxlength="60" placeholder="Ví dụ: Lớp 7A" value="'+esc(c?.name||'')+'"></div>'+
  '<div class="form-row"><label class="field-label" for="class-names">Dán hai cột: Họ và tên đệm + Tên</label><textarea class="paste-text" id="class-names" placeholder="Họ và tên đệm&#9;Tên&#10;Nguyễn Thị Minh&#9;Anh&#10;Trần Hoàng&#9;Gia Hân">'+esc(modal.sourceText||'')+'</textarea><p class="help">Mỗi hàng là một học sinh. Có thể dán nguyên bảng Word/Excel, có hoặc không có tiêu đề và STT. Tên trùng giữ thành hai học sinh riêng.</p></div><div id="roster-preview"></div>'+
  (c?'<p class="help">Sửa tên giữ nguyên mã học sinh, điểm, thẻ và lịch sử. Người bỏ khỏi danh sách được ngừng tham gia, vẫn giữ hồ sơ của ván này.</p><details class="attendance-panel"><summary>Điểm danh · bỏ chọn người vắng</summary><div class="attendance-grid">'+c.students.filter(student=>!student.archived).map(student=>{const present=modal.presence?.[student.id]??!state.sessions[c.id]?.players.find(p=>p.id===student.id)?.absent;return '<label><input class="attendance-toggle" type="checkbox" data-id="'+esc(student.id)+'" '+(present?'checked':'')+'><span>'+esc(student.name)+'</span></label>';}).join('')+'</div></details>':'')+'</div></div>';
@@ -386,17 +387,22 @@ function saveClass(){
  if((modal.roster.rows||[]).some(row=>row.incomplete||row.name.length>200)){toast('Hãy sửa các hàng thiếu ô hoặc tên quá dài trong bản xem trước.');return;}
  if(modal.reconciliation.hasConflicts){toast('Hãy đối chiếu rõ các tên trùng; mỗi mã học sinh chỉ được dùng một lần.');return;}
  const existing=state.classes.find(function(c){return c.id===modal.classId;});
+ if(!existing&&state.classes.length>=100){toast('Đã đạt tối đa 100 lớp trong một bản dữ liệu.');return;}
+ if(existing&&!canEditClassRoster(state,existing.id)){toast('Lớp này đang có lượt dang dở. Hãy vào lớp đó hoàn tất lượt trước khi sửa danh sách.');return;}
  const id=existing?.id||uid();
  const students=modal.reconciliation.rows.map(row=>({id:row.id||uid(),name:row.name,archived:false}));
  const retained=new Set(students.map(s=>s.id));
  for(const old of existing?.students||[])if(!retained.has(old.id))students.push({...old,archived:true});
  if(students.length>100){toast('Tổng số mã học sinh đang lưu vượt 100. Hãy đối chiếu các hàng với mã cũ hoặc tạo lớp mới để giữ hồ sơ hiện tại.');return;}
  const c={id,name,students,isDemo:false};
- if(existing)state.classes[state.classes.indexOf(existing)]=c;else state.classes.push(c);
- state.selectedClassId=id;
- if(existing&&state.sessions[id]){const s=state.sessions[id],beforeIds=new Set(s.players.map(p=>p.id));s.players=students.map(student=>{const old=s.players.find(p=>p.id===student.id);return old?{...old,name:student.name,archived:student.archived,absent:student.archived?true:modal.presence?.[student.id]!==undefined?!modal.presence[student.id]:old.archived?false:old.absent}:s.rulesVersion===3?createV3Session([student],s.settings).players[0]:{...makePlayers([student.name])[0],id:student.id,archived:false,absent:false};});if(modal.reconciliation.removed.length||students.some(student=>!beforeIds.has(student.id)))s.history=[];else for(const snapshot of s.history||[])for(const p of (snapshot.snapshot||snapshot).players||[]){p.name=students.find(student=>student.id===p.id)?.name||p.name;p.absent=s.players.find(current=>current.id===p.id)?.absent??p.absent;}}
- else state.sessions[id]=newSession(c.students);
- const ok=save();closeModal();render();if(ok)toast('Đã lưu '+name+' · '+names.length+' học sinh.');
+ const ok=applyClassChange(state,()=>{
+  if(existing)state.classes[state.classes.indexOf(existing)]=c;else state.classes.push(c);
+  state.selectedClassId=id;
+  if(existing&&state.sessions[id]){const s=state.sessions[id],beforeIds=new Set(s.players.map(p=>p.id));s.players=students.map(student=>{const old=s.players.find(p=>p.id===student.id);return old?{...old,name:student.name,archived:student.archived,absent:student.archived?true:modal.presence?.[student.id]!==undefined?!modal.presence[student.id]:old.archived?false:old.absent}:s.rulesVersion===3?createV3Session([student],s.settings).players[0]:{...makePlayers([student.name])[0],id:student.id,archived:false,absent:false};});if(modal.reconciliation.removed.length||students.some(student=>!beforeIds.has(student.id)))s.history=[];else for(const snapshot of s.history||[])for(const p of (snapshot.snapshot||snapshot).players||[]){p.name=students.find(student=>student.id===p.id)?.name||p.name;p.absent=s.players.find(current=>current.id===p.id)?.absent??p.absent;}}
+  else state.sessions[id]=newSession(c.students);
+ },save);
+ if(!ok){toast('Chưa lưu được lớp. Danh sách và điểm cũ vẫn được giữ nguyên.');return;}
+ closeModal();render();toast('Đã lưu '+name+' · '+names.length+' học sinh.');
 }
 
 function openBank(){if(locked()){openModal({name:'bank-readonly'});return;}openModal({name:'bank',draft:copy(getDeck()||{id:uid(),title:'Đề cương mới',questions:[],warnings:[]}),search:'',type:'all',subject:'all',limit:60});}
@@ -898,15 +904,28 @@ document.addEventListener('click',async function(event){
  if(action==='classes'){openClasses();return;}
  if(action==='new-class'){openClasses(null);return;}
  if(action==='edit-class'){openClasses(el.dataset.id);return;}
+ if(action==='select-class'){
+  if(!requireIdle())return;
+  const target=state.classes.find(c=>c.id===el.dataset.id);
+  if(!target){toast('Không tìm thấy lớp này trong danh sách.');return;}
+  if(!applyClassChange(state,()=>{state.selectedClassId=target.id;},save))return;
+  closeModal();render();toast('Đã chuyển sang '+target.name+' · dữ liệu các lớp khác giữ nguyên.');return;
+ }
  if(action==='save-class'){saveClass();return;}
  if(action==='delete-class'){
   if(!requireIdle())return;
   if(state.classes.length<=1){toast('Hãy tạo một lớp khác trước khi xóa lớp cuối cùng.');return;}
   const c=state.classes.find(function(x){return x.id===modal.classId;});
-  if(!confirm('Xóa '+c.name+' và lượt chơi của lớp này?'))return;
-  state.classes=state.classes.filter(function(x){return x.id!==c.id;});delete state.sessions[c.id];
-  if(state.selectedClassId===c.id)state.selectedClassId=state.classes[0].id;
-  save();openClasses();render();return;
+  if(!c)return;
+  if(!canEditClassRoster(state,c.id)){toast('Lớp này còn lượt dang dở. Hãy kết thúc lượt trước khi xóa.');return;}
+  if(!confirm('Xóa vĩnh viễn '+c.name+' cùng điểm, lịch sử và sổ KTTX của riêng lớp này? Hãy tải bản sao nếu cần lưu trước khi xóa.'))return;
+  if(!applyClassChange(state,()=>{
+   state.classes=state.classes.filter(x=>x.id!==c.id);
+   delete state.sessions[c.id];
+   if(state.kttx)state.kttx=removeAssessmentClass(state.kttx,c.id);
+   if(state.selectedClassId===c.id)state.selectedClassId=state.classes[0].id;
+  },save))return;
+  openClasses();render();toast('Đã xóa riêng '+c.name+'; dữ liệu các lớp khác được giữ.');return;
  }
  if(action==='bank'){openBank();return;}
  if(action==='wheel-slots'){openSlots();return;}
