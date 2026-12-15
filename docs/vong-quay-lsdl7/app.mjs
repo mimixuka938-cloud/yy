@@ -700,7 +700,7 @@ function teacherRosterModal(){
    '<select class="select v6-weight" data-id="'+esc(p.id)+'" aria-label="Số vé của '+esc(p.name)+'" '+attr+'>'+
    [1,2,3,4,6,8].map(n=>'<option value="'+n+'" '+(p.weight===n?'selected':'')+'>'+n+' vé</option>').join('')+'</select>':'';
   const nameIndex=game.players.findIndex(person=>person.id===p.id)+1;
-  const search=(p.name||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase();
+  const search=(p.name||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[đĐ]/g,'d').toLowerCase();
   const triple=!blocked&&!p.safe&&!p.teacherHidden&&p.weight<8?
    button('teacher-triple','×3 Nói chuyện','v62-triple-button',attr+' data-id="'+esc(p.id)+'"'):'';
   return '<article class="v6-roster-row" data-search="'+esc(search)+'"><div class="v6-roster-info"><strong>'+esc(p.name)+'</strong><small>HS '+nameIndex+' · '+status+' · '+p.weight+' vé · '+p.score+' điểm game'+(p.safe?' · Không nằm trong vòng':'')+'</small></div>'+
@@ -927,7 +927,7 @@ document.addEventListener('click',async function(event){
 document.addEventListener('input',function(event){
  const el=event.target;if(el.id==='class-names'){modal.rowEdits={};modal.matches={};updateRosterPreview();}
  if(el.id==='v62-chat-search'&&modal?.name==='teacher-roster'){
-  const query=el.value.normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLocaleLowerCase('vi-VN').trim();
+  const query=el.value.normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[đĐ]/g,'d').toLocaleLowerCase('vi-VN').trim();
   let shown=0;
   document.querySelectorAll('.v6-roster-row').forEach(row=>{
     const match=!query||(row.dataset.search||'').includes(query);
