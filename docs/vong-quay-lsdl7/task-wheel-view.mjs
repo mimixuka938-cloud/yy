@@ -50,7 +50,7 @@ function compact(g,index,total){
   memberIds:g.members.map(e=>e.id),groupKey:g.key,groupsTotal:total};
 }
 /** Returns one wheel of readable group sectors plus the precise winner mapping. */
-export function projectTaskWheel(entries,winningId=null,{threshold=42,targetShare=.045,maxGroups=36}={}){
+export function projectTaskWheel(entries,winningId=null,{threshold=42,targetShare=.033,maxGroups=45}={}){
  if(!Array.isArray(entries))throw new TypeError('Phải có các ô nhiệm vụ.');
  const originals=entries.map(e=>({...e,memberIds:[e.id]}));
  const winner=winningId===null?-1:originals.findIndex(e=>e.id===winningId);
@@ -80,7 +80,7 @@ export function projectTaskWheel(entries,winningId=null,{threshold=42,targetShar
  const groups=[];
  for(const g of [...merged.values()].sort((a,b)=>a.first-b.first)){
   const size=g.members.length;
-  const n=Math.min(size,9,Math.max(1,Math.ceil(g.weight/(total*targetShare))));
+  const n=Math.min(size,16,Math.max(1,Math.ceil(g.weight/(total*targetShare))));
   if(n===1){groups.push(g);continue;}
   const partitions=Array.from({length:n},(_,i)=>({...g,members:[],weight:0,suffix:String(i+1)}));
   let current=0;
