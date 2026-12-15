@@ -1,4 +1,4 @@
-import * as R from './v7-rules.mjs?v=7.4.0';
+import * as R from './v7-rules.mjs?v=7.4.1';
 import {drawWheel,animateWheel,skipWheel,setSoundEnabled,stopAudio,random} from './wheel.mjs?v=6.6.1';
 import {parseRoster} from './core.mjs?v=5.1.1';
 import {esc} from './ui.mjs?v=5.1.1';
@@ -168,9 +168,9 @@ function classDialogContent(g){
   const rows=shown.map(p=>'<div class="v74-edit-row"><input type="checkbox" data-change="student-select" data-id="'+E(p.id)+'" aria-label="Chọn '+E(p.name)+'" '+(studentSelection.has(p.id)?'checked ':'')+(ready?'':'disabled')+'><span class="v74-index">'+(g.students.findIndex(x=>x.id===p.id)+1)+'</span><div class="v74-edit-name"><strong>'+E(p.name)+'</strong><small>'+quickStatus(p)+' · '+p.weight+' vé</small></div>'+btn('delete-student','Xóa','v74-danger',attr('id',p.id)+(ready?'':'disabled'))+'</div>').join('');
   return {title:'Học sinh · '+g.name,body:tabs+error+'<div class="v74-summary"><strong>'+g.students.length+' học sinh</strong><span>Đã chọn '+studentSelection.size+'</span></div><input id="v74-class-search" type="search" placeholder="Tìm tên học sinh…" aria-label="Tìm học sinh trong lớp" value="'+E(classFilter)+'"><div class="v74-bulk">'+btn('student-select-all',classFilter?'Chọn tất cả kết quả':'Chọn tất cả','',shown.length&&ready?'':'disabled')+btn('student-select-none','Bỏ chọn','',studentSelection.size?'':'disabled')+btn('delete-selected-students','Xóa đã chọn ('+studentSelection.size+')','v74-danger',ready&&studentSelection.size?'':'disabled')+'</div><div id="v74-class-list" class="v74-list">'+(rows||'<p class="v73-empty">'+(classFilter?'Không tìm thấy tên.':'Lớp chưa có học sinh.')+'</p>')+'</div><details class="v74-add-box" '+(addDraft?'open':'')+'><summary>+ Nhập thêm học sinh</summary><textarea id="v74-add-names" rows="4" placeholder="Dán danh sách từ Word hoặc Excel">'+E(addDraft)+'</textarea><p id="v74-add-preview" class="v7-muted">'+E(previewNames(addDraft))+'</p>'+btn('add-students','Lưu học sinh','v7-primary',ready?'':'disabled')+'</details><p class="v7-muted">'+(ready?'Xóa học sinh sẽ bỏ mọi vé và nhiệm vụ ôn của bạn đó. Có thể hoàn tác ngay.':'Hoàn thành lượt đang chơi trước khi thêm/xóa học sinh.')+'</p>'};
  }
- const removable=state.classes.filter(x=>x.phase==='names');
- const rows=state.classes.map(x=>'<div class="v74-edit-row"><input type="checkbox" data-change="class-select" data-id="'+E(x.id)+'" aria-label="Chọn lớp '+E(x.name)+'" '+(classSelection.has(x.id)?'checked ':'')+(x.phase==='names'?'':'disabled')+'><div class="v74-edit-name"><strong>'+E(x.name)+(x.id===g.id?' <small class="v74-active">Đang dùng</small>':'')+'</strong><small>'+x.students.length+' học sinh'+(x.phase==='names'?'':' · Đang có lượt chơi')+'</small></div>'+btn('class-edit-students','Mở','',attr('id',x.id))+btn('delete-class','Xóa','v74-danger',attr('id',x.id)+(x.phase==='names'?'':'disabled'))+'</div>').join('');
- return {title:'Quản lý lớp',body:tabs+error+'<div class="v74-summary"><strong>'+state.classes.length+' lớp</strong><span>Đã chọn '+classSelection.size+'</span></div><div class="v74-bulk">'+btn('class-select-all','Chọn tất cả','',removable.length?'':'disabled')+btn('class-select-none','Bỏ chọn','',classSelection.size?'':'disabled')+btn('delete-selected-classes','Xóa đã chọn ('+classSelection.size+')','v74-danger',classSelection.size?'':'disabled')+'</div><div id="v74-class-list" class="v74-list">'+rows+'</div><div class="v74-save">'+btn('class-tab','+ Tạo lớp mới','v7-primary',attr('tab','create'))+btn('backup','Tải bản sao')+'</div><details class="v74-add-box"><summary>Nhập dữ liệu cũ</summary><p class="v7-muted">Dữ liệu V6 không bị xóa bởi thao tác V7.</p>'+btn('import-legacy','Nhập thêm lớp từ V6')+'</details><p class="v7-muted">Xóa lớp sẽ xóa dữ liệu V7 của lớp đó; nên tải bản sao trước. Nếu xóa hết lớp, web tạo một lớp trống.</p>'};
+ const removable=state.classes;
+ const rows=state.classes.map(x=>'<div class="v74-edit-row"><input type="checkbox" data-change="class-select" data-id="'+E(x.id)+'" aria-label="Chọn lớp '+E(x.name)+'" '+(classSelection.has(x.id)?'checked ':'')+disabled()+'><div class="v74-edit-name"><strong>'+E(x.name)+(x.id===g.id?' <small class="v74-active">Đang dùng</small>':'')+'</strong><small>'+x.students.length+' học sinh'+(x.phase==='names'?'':' · Đang có lượt chơi')+'</small></div>'+btn('class-edit-students','Mở','',attr('id',x.id))+btn('delete-class','Xóa','v74-danger',attr('id',x.id)+disabled())+'</div>').join('');
+ return {title:'Quản lý lớp',body:tabs+error+'<div class="v74-summary"><strong>'+state.classes.length+' lớp</strong><span>Đã chọn '+classSelection.size+'</span></div><div class="v74-bulk">'+btn('class-select-all','Chọn tất cả','',removable.length?'':'disabled')+btn('class-select-none','Bỏ chọn','',classSelection.size?'':'disabled')+btn('delete-selected-classes','Xóa đã chọn ('+classSelection.size+')','v74-danger',classSelection.size?'':'disabled')+'</div><div id="v74-class-list" class="v74-list">'+rows+'</div><div class="v74-save">'+btn('class-tab','+ Tạo lớp mới','v7-primary',attr('tab','create'))+btn('backup','Tải bản sao')+'</div><details class="v74-add-box"><summary>Nhập dữ liệu cũ</summary><p class="v7-muted">Dữ liệu V6 không bị xóa bởi thao tác V7.</p>'+btn('import-legacy','Nhập thêm lớp từ V6')+'</details><p class="v7-muted">Mọi lớp đều xóa được, kể cả lớp có lượt chơi dở. Xóa lớp sẽ xóa dữ liệu V7 của lớp đó; nên tải bản sao trước. Nếu xóa hết lớp, web tạo một lớp trống.</p>'};
 }
 function dialogContent(){
  const g=c(),filter=dialogFilter.toLowerCase();
@@ -263,7 +263,7 @@ document.addEventListener('click',async e=>{
    renderDialog();return;
   }
   if(a==='class-select-all'||a==='class-select-none'){
-   if(a==='class-select-all'){for(const x of state.classes)if(x.phase==='names')classSelection.add(x.id);}else classSelection.clear();
+   if(a==='class-select-all'){for(const x of state.classes)classSelection.add(x.id);}else classSelection.clear();
    renderDialog();return;
   }
   if(a==='delete-student'||a==='delete-selected-students'){
@@ -277,9 +277,14 @@ document.addEventListener('click',async e=>{
   if(a==='delete-class'||a==='delete-selected-classes'){
    const ids=a==='delete-class'?[id]:[...classSelection];
    if(!ids.length)return;
-   const label=ids.length===1?(state.classes.find(x=>x.id===ids[0])?.name||'lớp'):(ids.length+' lớp');
-   if(!confirm('Xóa '+label+' và dữ liệu V7 của lớp? Thao tác này chỉ khôi phục được bằng bản sao đã tải.'+(ids.length===state.classes.length?' Web sẽ tạo lớp trống mới.':'')))return;
-   mutate((g,s)=>R.deleteClasses(s,ids));classSelection.clear();studentSelection.clear();classError='';renderDialog();toast('Đã xóa '+ids.length+' lớp.');return;
+   const targets=state.classes.filter(x=>ids.includes(x.id));
+   if(targets.length!==ids.length)throw Error('Danh sách lớp đã thay đổi; chọn lại lớp.');
+   const label=ids.length===1?targets[0].name:ids.length+' lớp';
+   const pending=targets.filter(x=>x.phase!=='names');
+   const warning=pending.length?'\n\nLớp đang có lượt chưa hoàn thành: '+pending.map(x=>x.name).join(', ')+'. Xác nhận sẽ hủy lượt chơi của lớp bị xóa.':'';
+   if(!confirm('Xóa '+label+' và dữ liệu V7 của lớp? Chỉ khôi phục được bằng bản sao đã tải.'+warning+(ids.length===state.classes.length?'\n\nWeb sẽ tạo một lớp trống mới, không tự tạo lại 7C.':'')))return;
+   mutate((g,s)=>R.deleteClasses(s,ids,{discardPending:pending.length>0}));
+   classSelection.clear();studentSelection.clear();classError='';renderDialog();toast('Đã xóa '+label+'.');return;
   }
   if(a==='create-class'||a==='add-students'){
    classError='';
