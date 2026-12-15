@@ -312,7 +312,7 @@ export function eventEligibility(s,questions,{participantId,deckId,wheelSlots=[]
     const reject=reason=>{result.eligible=false;result.reason=reason;};
     if(!p)reject('Cần gọi học sinh trước.');
     else if(!config.events&&!s.turn?.bonusRound)reject('Biến cố đang tắt.');
-    else if(config.eventPreset==='compact'&&!COMPACT_EVENT_WEIGHTS[def.id])reject('Thẻ nằm trong thư viện mở rộng; bộ gọn hiện dùng 7 loại thẻ.');
+    else if(config.eventPreset==='compact'&&!s.turn?.bonusRound&&!COMPACT_EVENT_WEIGHTS[def.id])reject('Thẻ nằm trong thư viện mở rộng; bộ gọn hiện dùng 7 loại thẻ.');
     else if(s.turn.eventUsed)reject('Lượt này đã nhận một biến cố.');
     else if(p.pack.length||p.result)reject('Gói câu của học sinh đã được chốt.');
     else if(!distinct)reject('Chưa có câu trong phạm vi để tiếp tục học bài.');
