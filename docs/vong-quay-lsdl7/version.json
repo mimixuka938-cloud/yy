@@ -1,5 +1,5 @@
 {
-  "version": "6.5.3",
-  "stage": "Multi-class switching and data separation; atomic class save/delete; class-specific KTTX cleanup; numbered sector labels with full legend; lucky 3+1, triple talking tickets, safe-roster return preserved; GitHub regression CI",
+  "version": "6.6.0",
+  "stage": "Numbered TL essay milestones (01 through 07, 01+02, 06+07, 01+02+03, 01-07) on task wheel; accurate sector-to-source legend with original odds; multi-class data safety and V6.5 features preserved",
   "date": "2026-12-15"
 }
