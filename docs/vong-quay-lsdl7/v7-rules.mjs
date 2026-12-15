@@ -1,5 +1,5 @@
 /* V7.0 — manual classroom picker. No DOM, storage, or automatic grading. */
-export const VERSION='V7.3.0';
+export const VERSION='V7.4.0';
 export const COLORS=['#643ab1','#e6b447','#176b61','#96345b','#315ba2','#e99a49','#247d53','#f5d679'];
 export const WEIGHTS=[1,2,3,4,8];
 const EVENTS=[
@@ -11,7 +11,11 @@ const EVENTS=[
  ['Ra chơi ôn bài','review',false],['Chép 30 lần trên bảng','write',false],['Thử thách bất ngờ','challenge',false]
 ];
 const eventByLabel=new Map(EVENTS.map(x=>[x[0].toLowerCase(),x]));
-export const newId=()=>globalThis.crypto?.randomUUID?.()||Date.now().toString(36)+'-'+Math.random().toString(36).slice(2);
+let idCounter=0;
+export const newId=()=>{
+ try{const id=globalThis.crypto?.randomUUID?.();if(id)return id;}catch{}
+ return 'v7-'+Date.now().toString(36)+'-'+(++idCounter).toString(36)+'-'+Math.random().toString(36).slice(2);
+};
 export const clone=x=>JSON.parse(JSON.stringify(x));
 export const normalize=s=>String(s??'').normalize('NFC').trim().replace(/\s+/gu,' ');
 const short=s=>normalize(s).slice(0,200);
@@ -37,6 +41,54 @@ export function makeStudent(id,name,old={}){
 }
 export function makeClass(id,name,students=[],legacy={}){
  return {id:String(id),name:short(name)||'Lớp mới',students:students.map(p=>makeStudent(p.id,p.name,p)),slots:defaultSlots(),round:safeInt(legacy.round,1,999999,1),normalCompleted:Math.min(3,safeInt(legacy.luckyCycle?.normalCompleted,0,3,0)),bonusDue:!!legacy.luckyCycle?.bonusDue,mode:'single',phase:'names',selected:[],assignments:[],tasks:[],log:[],history:[]};
+}
+/** All roster edits happen on a cloned state before the application persists it.
+ * Empty classes are intentional: teachers may save a class before pasting names.
+ */
+function checkedNames(names,limit=100){
+ if(!Array.isArray(names)||names.length>limit)throw Error('Tối đa 100 học sinh mỗi lớp.');
+ return names.map(n=>{
+  const name=normalize(n);
+  if(name.length<1||name.length>200||!/[\p{L}]/u.test(name))throw Error('Có họ tên không hợp lệ; kiểm tra danh sách trước khi lưu.');
+  return name;
+ });
+}
+export function createClass(data,label,names=[],id=newId()){
+ const name=normalize(label);
+ if(!name||name.length>80)throw Error('Nhập tên lớp từ 1 đến 80 ký tự.');
+ if(data.classes.length>=50)throw Error('Tối đa 50 lớp. Hãy xóa lớp không dùng.');
+ if(data.classes.some(c=>c.id===String(id)))throw Error('Mã lớp bị trùng.');
+ const students=checkedNames(names).map(n=>makeStudent(newId(),n));
+ const c=makeClass(id,name,students);
+ data.classes.push(c);data.selectedClassId=c.id;return c;
+}
+export function addStudents(c,names){
+ if(c.phase!=='names')throw Error('Hoàn thành lượt hiện tại trước khi sửa danh sách.');
+ const clean=checkedNames(names,100-c.students.length);
+ if(!clean.length)throw Error('Dán ít nhất một họ tên hợp lệ.');
+ const students=clean.map(n=>makeStudent(newId(),n));
+ checkpoint(c);c.students.push(...students);
+ audit(c,'teacher','Thêm '+students.length+' học sinh vào lớp');
+ return students;
+}
+export function deleteStudents(c,ids){
+ if(c.phase!=='names')throw Error('Hoàn thành lượt hiện tại trước khi xóa học sinh.');
+ if(!Array.isArray(ids)||!ids.length||new Set(ids).size!==ids.length||ids.some(id=>!c.students.some(p=>p.id===id)))throw Error('Chọn đúng học sinh cần xóa.');
+ const selected=new Set(ids);
+ checkpoint(c);
+ c.students=c.students.filter(p=>!selected.has(p.id));
+ c.tasks=c.tasks.filter(t=>!selected.has(t.studentId));
+ audit(c,'teacher','Xóa '+ids.length+' học sinh khỏi lớp và tất cả vé tên tương ứng');
+ return ids.length;
+}
+export function deleteClasses(data,ids){
+ if(!Array.isArray(ids)||!ids.length||new Set(ids).size!==ids.length||ids.some(id=>!data.classes.some(c=>c.id===id)))throw Error('Chọn đúng lớp cần xóa.');
+ const selected=new Set(ids),targets=data.classes.filter(c=>selected.has(c.id));
+ if(targets.some(c=>c.phase!=='names'))throw Error('Hoàn thành lượt đang chơi của các lớp cần xóa trước.');
+ data.classes=data.classes.filter(c=>!selected.has(c.id));
+ if(!data.classes.length)data.classes.push(makeClass(newId(),'Lớp mới',[]));
+ if(!data.classes.some(c=>c.id===data.selectedClassId))data.selectedClassId=data.classes[0].id;
+ return ids.length;
 }
 export function fromLegacy(data){
  const groups=Array.isArray(data?.classes)?data.classes:[],out=[];
