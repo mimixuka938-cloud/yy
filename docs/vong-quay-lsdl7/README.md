@@ -1,8 +1,15 @@
-# Vòng quay tử thần V5.1 · Lịch sử & Địa lí 7
+# Vòng quay tử thần V6.5.3 · Lịch sử & Địa lí 7
 
 Trò chơi ôn tập bằng tiếng Việt cho giáo viên trình chiếu trên TV lớp học. Vòng thứ nhất chọn học sinh; vòng thứ hai giao một gói câu hỏi cố định, ngẫu nhiên hoặc hỗn hợp. Điểm game giữ riêng; sổ KTTX nội bộ ghi từng bài làm và cần giáo viên duyệt, không kết nối với sổ điểm nhà trường.
 
-## Thay đổi V5.1 — nhiều ô tổ hợp
+## Thay đổi V6.5.3 — dùng nhiều lớp an toàn
+
+- Mỗi lớp có dữ liệu lượt quay và KTTX riêng. Nút **Chơi lớp này** cho phép chuyển lớp nhanh mà không phải sửa danh sách. Không được sửa danh sách/xóa lớp có lượt chưa kết thúc.
+- Lưu lớp là giao dịch có hoàn tác nếu bộ nhớ trình duyệt đầy hoặc có tab xung đột; xóa lớp chỉ xóa đúng điểm/sổ của lớp ấy sau cảnh báo.
+- Vòng nhiệm vụ rất dày có số thứ tự để đối chiếu tên đầy đủ và xác suất ở **Đối chiếu số ô & xác suất**. Hệ thống quay vẫn tính đúng mọi trọng số.
+- Chạy kiểm thử tự động trong GitHub Actions; chi tiết xem [Báo cáo sửa lỗi V6.5](BAO_CAO_SUA_LOI_V65.md).
+
+## Nền tảng V5.1 — nhiều ô tổ hợp
 
 - **156 mẫu gói** trên bộ 42 câu tham chiếu cộng 14 nguồn trong phiếu, tăng từ 26 mẫu. Bao gồm đủ 30 ô TN 01–30, đủ 7 ô TL riêng, 21 cặp TL, 35 bộ ba TL, các bộ 4–7 TL, 15 tổ hợp TN cố định, gói TN ngẫu nhiên 1–10 câu, gói trộn và gói tính/Đúng–Sai trong phiếu.
 - Các ô giống mẫu PickerWheel như **TN 01+02**, **TN 02+04+08**, **TN 02+04+08+10**, **TL 01+02+03** và **6 TN + TL 01+02+03** giao đúng cơ cấu đã công bố. Số sau dấu cộng là số câu nguồn; số trước TN/TL là số câu bốc ngẫu nhiên.
