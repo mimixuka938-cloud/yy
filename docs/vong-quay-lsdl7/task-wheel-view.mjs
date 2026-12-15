@@ -34,7 +34,17 @@ function category(entry){
  if(tn&&tl)return {key:'task:mixed:tn-tl',label:'TN + TL',event:false};
  if(ds&&(tn||tl||calc))return {key:'task:mixed:ds',label:'GÓI ĐÚNG SAI',event:false};
  if(tn&&calc)return {key:'task:mixed:calc',label:'TN + TÍNH',event:false};
- if(tn)return {key:'task:tn:'+band(n,'TN'),label:band(n,'TN'),event:false};
+ if(tn){
+  // Distinct A/B/C labels are only shown when the ORIGINAL template declares
+  // them. A generic 1 TN task is never falsely called 1 TN A.
+  const variant=label.match(/(?:^|\s)(?:1|2[–-]3)\s+TN\s+([ABC])(?:\s|$)/u);
+  if(variant){
+   const bandLabel=n===1?'1 TN':n>=2&&n<=3?'2–3 TN':band(n,'TN');
+   return {key:'task:tn:variant:'+bandLabel+':'+variant[1],
+    label:bandLabel+' '+variant[1],event:false};
+  }
+  return {key:'task:tn:'+band(n,'TN'),label:band(n,'TN'),event:false};
+ }
  if(tl)return {key:'task:tl:'+band(n,'TL'),label:n===1?'TL NGẪU NHIÊN':n<=3?'TL TỔ HỢP':n<=6?'TL 4–6 CÂU':'TL NHIỀU CÂU',event:false};
  if(ds||/MALACCA|GUPTA|ĐỊA HÌNH|TỰ NHIÊN.*A.D/u.test(label))
   return {key:'task:tf',label:'ĐÚNG / SAI',event:false};
@@ -47,9 +57,11 @@ function category(entry){
  * "other combinations" buckets. Never give a group a false exact label.
  */
 const TL_MILESTONES=Object.freeze([
- [1,2,3,4,5,6,7],
- [1],[2],[3],[4],[5],[6],[7],
- [1,2],[2,3],[3,4],[4,5],[5,6],[6,7],[1,3],[1,7],
+ // Most recognisable exact-source landmarks go first, so they survive the
+ // compact 24-sector cap whenever those templates exist in the task bank.
+ [1,2,3,4,5,6,7],[1],[1,2],[6,7],
+ [2],[3],[4],[5],[6],[7],
+ [2,3],[3,4],[4,5],[5,6],[1,3],[1,7],
  [1,2,3],[2,3,4],[3,4,5],[4,5,6],[5,6,7],[1,2,3,4]
 ]);
 const keyOfNumbers=numbers=>numbers.join(',');
@@ -78,7 +90,7 @@ function compact(g,index,total){
   memberIds:g.members.map(e=>e.id),groupKey:g.key,groupsTotal:total};
 }
 /** Returns one wheel of readable group sectors plus the precise winner mapping. */
-export function projectTaskWheel(entries,winningId=null,{threshold=42,targetShare=.033,maxGroups=45}={}){
+export function projectTaskWheel(entries,winningId=null,{threshold=24,targetShare=.045,maxGroups=24}={}){
  if(!Array.isArray(entries))throw new TypeError('Phải có các ô nhiệm vụ.');
  const originals=entries.map(e=>({...e,memberIds:[e.id]}));
  const winner=winningId===null?-1:originals.findIndex(e=>e.id===winningId);
@@ -99,7 +111,7 @@ export function projectTaskWheel(entries,winningId=null,{threshold=42,targetShar
   if(preferred.has(signature)&&!candidates.has(signature))
    candidates.set(signature,{entry,index,numbers,priority:preferred.get(signature)});
  });
- const pinLimit=Math.max(0,Math.min(TL_MILESTONES.length,maxGroups-6));
+ const pinLimit=Math.max(0,Math.min(6,TL_MILESTONES.length,maxGroups-12));
  const pins=[...candidates.values()].sort((a,b)=>a.priority-b.priority).slice(0,pinLimit)
    .map(({entry,index,numbers})=>pinnedEssay(entry,index,numbers));
  const pinnedIds=new Set(pins.flatMap(group=>group.members.map(entry=>entry.id)));
@@ -113,7 +125,7 @@ export function projectTaskWheel(entries,winningId=null,{threshold=42,targetShar
  // Merge undersized groups instead of rendering illegible hairline captions.
  const merged=new Map();
  for(const g of categorized.values()){
-  const rare=g.weight<total*.023;
+  const rare=g.weight<total*.023&&!g.key.startsWith('task:tn:variant:');
   const c=rare?(g.event?{key:'event:other',label:'THẺ BÍ ẨN',event:true}:
                             {key:'task:other',label:'GÓI BẤT NGỜ',event:false}):g;
   if(!merged.has(c.key))merged.set(c.key,{key:c.key,label:c.label,event:c.event,members:[],weight:0,first:g.first});
