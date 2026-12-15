@@ -73,7 +73,7 @@ export function createV3App(ctx){
  const part=()=>rules.activeParticipant(s());
  const B=ctx.button;
  const setGame=next=>{const previous=s();ctx.onSessionChange?.(previous,next);ctx.setSession(next);return next;};
- const persist=(next,{render=true}={})=>{setGame(next);const ok=ctx.save();if(render)ctx.render();return ok;};
+ const persist=(next,{render=true}={})=>{const previous=s(),priorLedger=structuredClone(ctx.state().kttx);setGame(next);const ok=ctx.save();if(!ok){ctx.setSession(previous);ctx.state().kttx=priorLedger;ctx.toast('Không thể lưu lượt này. Trạng thái đã được khôi phục; hãy kiểm tra bộ nhớ hoặc tab khác.');}if(render)ctx.render();return ok;};
  const ui=()=>s().ui||(s().ui={});
  const activePlayer=()=>person(s(),part()?.playerId);
  const slotMode=()=>(s().turn?.settings||s().settings).taskMode==='slots';
@@ -327,7 +327,7 @@ export function createV3App(ctx){
  async function spin(){
   if(ctx.spinning()||ctx.modal()||ui().maxMenu||!['idle','namesDone'].includes(s().phase))return;
   unlockAudio();ctx.tryTVFullscreen();
-  if(s().pendingDraw){if(ctx.save())persist(rules.resolvePending(s()));return;}
+  if(s().pendingDraw){persist(rules.resolvePending(s()));return;}
   if(!ctx.questions().length){ctx.toast('Bật ít nhất một câu trong Bộ lọc để bắt đầu.');return;}
   if(needsSharedQuestion()&&!ui().allowSharedQuestion){ctx.openModal({name:'v3-shared'});return;}
   let rng=random;
@@ -339,7 +339,7 @@ export function createV3App(ctx){
   }
   pointerReadouts=[null,null];sequenceIndex=0;skipRequested=false;
   let next=s().phase==='idle'?rules.beginNameDraw(s(),{mode:s().settings.nameMode,rng:random}):rules.beginQuestionDraw(s(),{questions:ctx.questions(),...deckOptions(),rng});
-  setGame(next);if(!ctx.save()){ctx.toast('Kết quả đã chốt trong bộ nhớ. Cần lưu được trước khi chạy hiệu ứng.');ctx.render();return;}
+  if(!persist(next,{render:false})){ctx.toast('Chưa thể lưu kết quả quay. Vòng quay chưa bắt đầu và chưa tính lượt.');ctx.render();return;}
   const pending=s().pendingDraw;if(!pending){ctx.render();return;}
   ctx.setSpinning(true);ctx.render();const wheels=displayWheels();
   const animateOne=async(wheel,index,audioOwner=true)=>{const canvas=$('#wheel-canvas'+(index?'-2':'')),win=wheel.winningIndex??wheel.entries.findIndex(e=>e.id===wheel.winningId);const finalAngle=await animateWheel(canvas,wheel.entries,win,angles[index]||0,{motion:skipRequested?'reduced':settings().motion,speed:settings().spinSpeed,audioOwner,delay:audioOwner?0:index?350:0,sound:()=>settings().sound,onPointer:detail=>handlePointer(detail,index),onPhase:audioOwner?(phase,detail)=>{const stage=$('#stage');if(stage){stage.dataset.motionPhase=phase;if(detail?.revealDuration)stage.style.setProperty('--reveal-ms',detail.revealDuration+'ms');}const mascot=$('#stage .mascot');if(mascot){const status=['press','charge','accelerate'].includes(phase)?'activate':'suspense';mascot.src=ctx.mascotSource(status);mascot.dataset.state=status;}}:undefined});angles[index]=finalAngle;};
