@@ -1,0 +1,33 @@
+name: Vong quay - regression and multi-class safety
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'docs/vong-quay-lsdl7/**'
+      - '.github/workflows/vong-quay-tests.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    defaults:
+      run:
+        working-directory: docs/vong-quay-lsdl7
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+      - name: Verify JavaScript module syntax
+        run: |
+          node --check app.mjs
+          node --check v3-app.mjs
+          node --check v3-rules.mjs
+          node --check assessment.mjs
+          node --check class-state.mjs
+      - name: Install test dependencies
+        run: npm install --ignore-scripts --no-audit --no-fund
+      - name: Run all regression tests
+        run: npm test
