@@ -1,1 +1,5 @@
-{"version":"6.3.0","stage":"TV wheel enlarged with compact controls; on-demand safe roster, search and one-click return (single or all) with undo and preserved score/KTTX","date":"2026-12-15"}
+{
+  "version": "6.5.2",
+  "stage": "Multi-class switching and data separation; atomic class save/delete; class-specific KTTX cleanup; numbered sector labels with full legend; lucky 3+1, triple talking tickets, safe-roster return preserved; GitHub regression CI",
+  "date": "2026-12-15"
+}
