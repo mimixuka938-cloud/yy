@@ -129,3 +129,22 @@ test('bulk class deletion is isolated, protects pending turns, and replaces the 
  R.undo(a);R.deleteClasses(data,['a']);assert.equal(data.classes.length,1);assert.equal(data.classes[0].students.length,0);
  assert.equal(R.validate(R.clone(data)).selectedClassId,data.classes[0].id);
 });
+
+test('teacher-confirmed deletion of a legacy 7C class with an unfinished turn never restores the old class',()=>{
+ const data=R.fromLegacy({classes:[{id:'legacy-7c',name:'7C',students:[{id:'a',name:'An'},{id:'b',name:'Bình'}]}],selectedClassId:'legacy-7c'});
+ const original=data.classes[0];R.drawName(original,()=>0);
+ assert.throws(()=>R.deleteClasses(data,['legacy-7c']));
+ assert.equal(data.classes[0].phase,'tasks');
+ R.deleteClasses(data,['legacy-7c'],{discardPending:true});
+ const saved=R.validate(R.clone(data));
+ assert.equal(saved.classes.length,1);
+ assert.ok(saved.classes.every(c=>c.name!=='7C'&&c.id!=='legacy-7c'));
+ assert.equal(saved.classes[0].students.length,0);
+});
+test('confirmed bulk deletion cancels pending turns only in targeted classes',()=>{
+ const data=R.fromLegacy(null),a=R.createClass(data,'7C',['An'],'a'),b=R.createClass(data,'7B',['Bình'],'b'),c=R.createClass(data,'7D',['Chi'],'c');
+ R.drawName(a,()=>0);R.drawName(c,()=>0);
+ const before=JSON.stringify(c);R.deleteClasses(data,['a','b'],{discardPending:true});
+ assert.equal(JSON.stringify(data.classes.find(x=>x.id==='c')),before);
+ assert.ok(!data.classes.some(x=>x.id==='a'||x.id==='b'));
+});
