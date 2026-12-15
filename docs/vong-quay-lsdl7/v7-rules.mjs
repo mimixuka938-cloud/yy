@@ -1,5 +1,5 @@
 /* V7.0 — manual classroom picker. No DOM, storage, or automatic grading. */
-export const VERSION='V7.4.1';
+export const VERSION='V7.4.2';
 export const COLORS=['#643ab1','#e6b447','#176b61','#96345b','#315ba2','#e99a49','#247d53','#f5d679'];
 export const WEIGHTS=[1,2,3,4,8];
 const EVENTS=[
@@ -214,9 +214,11 @@ export function finishTurn(c){
 }
 export function adjust(c,id,action,value){
  const p=c.students.find(p=>p.id===id);if(!p)throw Error('Không tìm thấy học sinh.');
- if(!['weight','multiply','safe','restore','attendance','hide','shield','score'].includes(action))throw Error('Thao tác không hợp lệ.');
+ if(!['weight','multiply','decrement','safe','restore','attendance','hide','shield','score'].includes(action))throw Error('Thao tác không hợp lệ.');
+ if(action==='decrement'&&(p.safe||p.hidden||p.absent||p.weight<=1))throw Error('Chỉ gỡ vé bổ sung của học sinh đang trong vòng. Giữ ít nhất 1 vé; dùng Thoát vòng nếu muốn bỏ hết.');
  checkpoint(c);
  if(action==='weight')p.weight=safeInt(Number(value),1,8,1);
+ if(action==='decrement')p.weight-=1;
  if(action==='multiply'){if(!WEIGHTS.includes(Number(value)))throw Error('Mức nhân không hợp lệ.');p.weight=Math.min(8,p.weight*Number(value));}
  if(action==='safe'){p.safe=true;p.hidden=false;p.weight=1;}
  if(action==='restore'){p.safe=false;p.hidden=false;p.weight=1;}
@@ -224,7 +226,7 @@ export function adjust(c,id,action,value){
  if(action==='hide')p.hidden=!!value;
  if(action==='shield')p.shield=Math.max(0,Math.min(99,p.shield+Number(value||0)));
  if(action==='score')p.score=Math.max(0,p.score+Number(value||0));
- audit(c,'teacher',p.name+' · '+({weight:'Đặt vé '+p.weight,multiply:'Số vé → '+p.weight,safe:'Cho thoát vòng',restore:'Thêm lại vòng',attendance:p.absent?'Vắng':'Có mặt',hide:p.hidden?'Tạm ẩn':'Hiện lại',shield:'Thẻ bảo vệ '+p.shield,score:'Điểm trò chơi '+p.score}[action]));
+ audit(c,'teacher',p.name+' · '+({weight:'Đặt vé '+p.weight,multiply:'Số vé → '+p.weight,decrement:'Gỡ 1 vé → '+p.weight+' vé',safe:'Cho thoát vòng',restore:'Thêm lại vòng',attendance:p.absent?'Vắng':'Có mặt',hide:p.hidden?'Tạm ẩn':'Hiện lại',shield:'Thẻ bảo vệ '+p.shield,score:'Điểm trò chơi '+p.score}[action]));
 }
 /** Compact roster manager: move whole pupils, never individual name tickets.
  * Absence, temporary hiding and successful completion stay distinct. */
