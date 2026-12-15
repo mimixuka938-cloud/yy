@@ -1,4 +1,4 @@
-import * as rules from './v3-rules.mjs?v=6.2.0';
+import * as rules from './v3-rules.mjs?v=6.3.0';
 import {projectTaskWheel} from './task-wheel-view.mjs?v=6.2.0';
 import {slotQuestionExposure} from './wheel-slots.mjs?v=5.1.1';
 import {drawWheel,animateWheel,skipWheel,random} from './wheel.mjs?v=6.0.0';
