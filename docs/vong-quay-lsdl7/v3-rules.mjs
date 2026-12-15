@@ -62,9 +62,16 @@ export function createSessionV3(students,config={}){
   invariant(new Set(players.map(p=>p.id)).size===players.length,'Mỗi học sinh cần một mã riêng.');
   return {rulesVersion:3,id:str(config.id)||'game-v3',round:1,phase:'idle',settings:settings(config),
     players,turn:null,pendingDraw:null,lastDraw:null,history:[],log:[],tasks:[],questionStats:{},
-    revivalCount:0,octUsed:false,nextId:1};
+    revivalCount:0,octUsed:false,nextId:1,luckyCycle:{normalCompleted:0,bonusDue:false,bonusCompleted:0}};
 }
 function assertSession(s){invariant(s?.rulesVersion===3&&Array.isArray(s.players),'Ván này không dùng luật V3.');}
+function luckyStatus(s){
+ const c=s.luckyCycle||{};
+ const completed=Number.isInteger(c.normalCompleted)?Math.min(3,Math.max(0,c.normalCompleted)):0;
+ return {normalCompleted:completed,bonusDue:!!c.bonusDue,bonusCompleted:c.bonusCompleted||0,
+  bonusActive:!!s.turn?.bonusRound,remaining:Math.max(0,3-completed)};
+}
+export function luckyScheduleStatus(session){assertSession(session);return luckyStatus(session);}
 function edit(s){assertSession(s);return clone(s);}
 function allocate(s,prefix){const id=`${s.id}:${prefix}:${s.nextId}`;s.nextId+=1;return id;}
 function addLog(s,type,details={}){s.log.push({id:allocate(s,'log'),type,round:s.round,...clone(details)});if(s.log.length>250)s.log.splice(0,s.log.length-250);}
@@ -138,7 +145,7 @@ export function beginNameDraw(session,{mode,rng=Math.random}={}){
   checkpoint(s);
   const first=pick(entries,rng),selectedIds=[first.id],wheels=[wheel(entries,first)];
   if(selectedMode==='twins'){const rest=entries.filter(e=>e.id!==first.id),second=pick(rest,rng);selectedIds.push(second.id);wheels.push(wheel(rest,second));}
-  s.pendingDraw={id:allocate(s,'draw'),kind:'names',mode:selectedMode,entries:clone(entries),eligibleIds:entries.map(e=>e.id),selectedIds,wheels,settings:clone(s.settings),restAdvance:poolInfo.restAdvance,
+  s.pendingDraw={id:allocate(s,'draw'),kind:'names',mode:selectedMode,entries:clone(entries),eligibleIds:entries.map(e=>e.id),selectedIds,wheels,settings:clone(s.settings),bonusRound:luckyStatus(s).bonusDue,restAdvance:poolInfo.restAdvance,
     warnings:poolInfo.restAdvance?['Các bạn còn lại đã hoàn tất lượt nghỉ; mở lại nhóm đủ điều kiện.']:[]};
   return s;
 }
@@ -304,7 +311,7 @@ export function eventEligibility(s,questions,{participantId,deckId,wheelSlots=[]
     if(exact&&def.id==='teacher')result.description='Thầy/cô chọn một ô nhiệm vụ hoàn chỉnh; không tự thêm câu.';
     const reject=reason=>{result.eligible=false;result.reason=reason;};
     if(!p)reject('Cần gọi học sinh trước.');
-    else if(!config.events)reject('Biến cố đang tắt.');
+    else if(!config.events&&!s.turn?.bonusRound)reject('Biến cố đang tắt.');
     else if(config.eventPreset==='compact'&&!COMPACT_EVENT_WEIGHTS[def.id])reject('Thẻ nằm trong thư viện mở rộng; bộ gọn hiện dùng 7 loại thẻ.');
     else if(s.turn.eventUsed)reject('Lượt này đã nhận một biến cố.');
     else if(p.pack.length||p.result)reject('Gói câu của học sinh đã được chốt.');
@@ -339,6 +346,18 @@ export function eventEligibility(s,questions,{participantId,deckId,wheelSlots=[]
   });
 }
 export function questionEntriesV3(s,questions,{participantId,deckId,wheelSlots=[],taskTemplates}={}){
+  // Guaranteed lucky round after three COMPLETED answering rounds.
+  // Only beneficial event cards appear on the first question draw; the pupil
+  // still receives and answers a real task afterward. The ordinary template
+  // pool and all previously earned grades remain untouched.
+  if(s.turn?.bonusRound&&!s.turn.eventUsed){
+    const eligible=eventEligibility(s,questions,{participantId,deckId,wheelSlots,taskTemplates})
+      .filter(e=>e.eligible&&['lucky','shield','hint','choose','teacher','retry','time','swap'].includes(e.id));
+    const total=eligible.reduce((sum,e)=>sum+e.weight,0);
+    invariant(total>0,'Lượt may mắn cần ít nhất một thẻ đủ điều kiện. Hãy bật câu hỏi trước khi quay.');
+    return eligible.map(e=>({...e,id:'event:'+e.id,eventId:e.id,kind:'event',
+      sourceWeight:e.weight,weight:e.weight/total*100}));
+  }
   if(usesExactTasks(s)){
     const info=exactPool(s,questions,{participantId,deckId,wheelSlots,taskTemplates});
     const events=eventEligibility(s,questions,{participantId,deckId,wheelSlots,taskTemplates}).filter(e=>e.eligible).map(e=>({...e,id:'event:'+e.id,eventId:e.id,kind:'event'}));
@@ -483,7 +502,7 @@ export function resolvePending(session,drawId){
     const participants=draw.selectedIds.map(id=>{player(s,id).onBoard=true;return participant(s,id);});
     s.turn={id:allocate(s,'turn'),round:s.round,mode:draw.mode,participantIds:draw.selectedIds.slice(),
       activeParticipantId:draw.selectedIds[0],participants,nameSnapshot:{entries:clone(draw.entries),eligibleIds:draw.eligibleIds.slice()},
-      eventUsed:false,settings:clone(draw.settings)};
+      eventUsed:false,settings:clone(draw.settings),bonusRound:!!draw.bonusRound};
     if(own(draw,'assessmentContext'))s.turn.assessmentContext=clone(draw.assessmentContext);
     s.phase='nameReveal';
     addLog(s,'names',{turnId:s.turn.id,playerIds:draw.selectedIds});
@@ -773,6 +792,11 @@ export function nextTurn(session){
   const s=edit(session);if(!s.turn&&s.phase==='idle'&&!s.pendingDraw)return s;
   invariant(!s.pendingDraw&&s.turn&&s.turn.participants.every(p=>p.result),'Cần chốt kết quả riêng của tất cả học sinh trong lượt.');
   for(const p of s.turn.participants){const owner=player(s,p.playerId);owner.onBoard=taskPending(s,owner.id);}
+  const bonus=!!s.turn.bonusRound;
+  const cycle=luckyStatus(s);
+  s.luckyCycle=bonus?{normalCompleted:0,bonusDue:false,bonusCompleted:cycle.bonusCompleted+1}:
+    {normalCompleted:Math.min(3,cycle.normalCompleted+1),bonusDue:cycle.normalCompleted+1>=3,bonusCompleted:cycle.bonusCompleted};
+  addLog(s,bonus?'lucky-round-complete':'answered-round-complete',{turnId:s.turn.id,normalCompleted:s.luckyCycle.normalCompleted,bonusDue:s.luckyCycle.bonusDue});
   s.turn=null;s.phase='idle';s.round+=1;s.lastDraw=null;delete s.ui;return s;
 }
 
@@ -784,13 +808,18 @@ export function teacherAdjustPlayer(session,{playerId,action,weight}={}){
   invariant(s.phase==='idle'&&!s.pendingDraw&&!s.turn,'Hãy kết thúc lượt hiện tại trước khi can thiệp danh sách.');
   const p=player(s,playerId);
   invariant(!p.archived&&!p.absent&&p.present!==false,'Học sinh đã vắng hoặc ngừng tham gia. Hãy điểm danh trước.');
-  invariant(['hide','return','safe','weight'].includes(action),'Thao tác giáo viên chưa hợp lệ.');
+  invariant(['hide','return','safe','weight','triple'].includes(action),'Thao tác giáo viên chưa hợp lệ.');
   if(action==='hide')invariant(!p.safe&&!p.teacherHidden,'Tên đang được ẩn hoặc đã an toàn.');
   if(action==='safe')invariant(!taskPending(s,p.id),'Học sinh còn nhiệm vụ sửa lỗi; hãy hoàn thành trước khi đánh dấu an toàn.');
   if(action==='weight'){
-    invariant([1,2,4,8].includes(weight),'Số vé phải là 1, 2, 4 hoặc 8.');
+    invariant([1,2,3,4,6,8].includes(weight),'Số vé phải là 1, 2, 3, 4, 6 hoặc 8.');
     invariant(!p.safe&&!p.teacherHidden&&!p.onBoard&&!taskPending(s,p.id),'Chỉ chỉnh vé cho học sinh đang đủ điều kiện.');
     if(weight===8)invariant(eligiblePlayersV3(s).length>=10,'Dưới 10 học sinh không sử dụng 8 vé; chọn 1, 2 hoặc 4.');
+  }
+  if(action==='triple'){
+    invariant(!p.safe&&!p.teacherHidden&&!p.onBoard&&!taskPending(s,p.id),
+      'Chỉ nhân tên học sinh đang đủ điều kiện quay; dùng Cho quay lại nếu đã an toàn.');
+    invariant(p.weight<8,'Tên đã có tối đa 8 vé.');
   }
   checkpoint(s);
   const previous={safe:p.safe,teacherHidden:!!p.teacherHidden,weight:p.weight,remaining:p.remaining};
@@ -807,7 +836,17 @@ export function teacherAdjustPlayer(session,{playerId,action,weight}={}){
   if(action==='weight'){
     p.weight=weight;p.remaining=weight===1?0:weight===8?1:2;
   }
-  addLog(s,'teacher-adjust',{playerId,action,previous,current:{safe:p.safe,teacherHidden:!!p.teacherHidden,weight:p.weight,remaining:p.remaining}});
+  if(action==='triple'){
+    // Teacher-only talking rule: 1 -> 3, 2 -> 6, 3+ -> at most 8.
+    // An eight-ticket name is prohibited with fewer than ten eligible pupils
+    // or after the existing once-per-game octuple limit has been reached.
+    const target=Math.min(8,p.weight*3);
+    const poolSize=eligiblePlayersV3(s).length;
+    const capped=target===8&&(poolSize<10||s.octUsed)?6:target;
+    p.weight=capped;p.remaining=capped===8?1:2;
+    if(capped===8)s.octUsed=true;
+  }
+  addLog(s,'teacher-adjust',{playerId,action,reason:action==='triple'?'Giáo viên xác nhận học sinh nói chuyện':'',previous,current:{safe:p.safe,teacherHidden:!!p.teacherHidden,weight:p.weight,remaining:p.remaining}});
   return s;
 }
 
