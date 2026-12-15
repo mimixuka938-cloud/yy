@@ -7,7 +7,7 @@ import {icon,esc,fold,initials,TYPE_LABELS,SUBJECT_LABELS,qlabel,questionNumber,
 import {drawWheel,animateWheel,random,skipWheel,setSoundEnabled,stopAudio,loadWheelFonts,playCue} from './wheel.mjs?v=6.0.0';
 import {clipboardTableText,matchRoster} from './roster-ui.mjs?v=5.1.1';
 import {createV3App,createV3Session} from './v3-app.mjs?v=6.2.0';
-import {teacherAdjustPlayer,teacherAddPlayer} from './v3-rules.mjs?v=6.2.0';
+import {teacherAdjustPlayer,teacherAddPlayer,teacherRestoreSafePlayers} from './v3-rules.mjs?v=6.3.0';
 import {previewReferenceMerge,mergeReferenceContent} from './bank-v3.mjs?v=5.1.1';
 import {parseWheelSlots,defaultWheelSlots,formatSlotLabel,inspectWheelSlots} from './wheel-slots.mjs?v=5.1.1';
 import {prepareV4Deck,applyV4Defaults,syncIdleV4Settings,questionsForFilters,deckInventory,filterDescription,inventoryHtml,mergeSlotDraft,editorScopeQuestions,slotEditorBody,REFERENCE_DECK_ID} from './admin-v4.mjs?v=5.1.1';
@@ -716,11 +716,50 @@ function teacherRosterModal(){
  button('close','Đóng')+button('history','Xem lịch sử','outline-button'),'wide');
 }
 
+
+function safeRosterModal(){
+ const g=session();
+ const pupils=g.players.filter(p=>p.safe&&!p.archived&&!p.absent&&p.present!==false);
+ const idle=!spinning&&g.rulesVersion===3&&g.phase==='idle'&&!g.turn&&!g.pendingDraw;
+ const pending=p=>g.tasks.some(task=>task.playerId===p.id&&task.status==='pending');
+ if(modal?.confirmAll){
+  return modalShell('Thêm lại tất cả học sinh đã thoát',
+   'Giáo viên xác nhận khôi phục vòng quay.',
+   '<div class="v63-safe-confirm"><strong>Thêm lại '+pupils.length+' học sinh?</strong>'+
+   '<p>Tất cả trở lại với 1 vé; điểm game, KTTX, lịch sử câu và việc sửa lỗi giữ nguyên. Những bạn còn nhiệm vụ nhớ lại vẫn cần hoàn thành trước khi quay.</p></div>',
+   button('safe-cancel-restore','Quay lại','outline-button')+
+   button('safe-restore-all','Xác nhận thêm lại','primary-button',idle?'':'disabled'),'wide');
+ }
+ const search=modal?.safeSearch||'';
+ const rows=pupils.map((p,i)=>{
+  const recall=pending(p);
+  return '<div class="v63-safe-entry" data-search="'+esc(fold(p.name))+'">'+
+   '<div class="v63-safe-ident"><strong>'+esc(p.name)+'</strong>'+
+   '<small>'+esc('Đã hoàn thành')+' · '+p.score+' điểm game'+(recall?' · Còn bước kiểm tra nhớ lại':'')+'</small></div>'+
+   button('safe-restore-one','+ Thêm lại','v63-safe-restore', (idle?'':'disabled')+' data-id="'+esc(p.id)+'" aria-label="Đưa '+esc(p.name)+' trở lại vòng quay"')+
+   '</div>';
+ }).join('');
+ const body='<div class="v63-safe-tally">'+
+  '<strong><span aria-hidden="true">✓</span> '+pupils.length+' học sinh đã thoát vòng</strong>'+
+  '<span>Đạt trên 50% bài làm · đã gỡ mọi vé tên</span></div>'+
+  (pupils.length?'<label class="v63-safe-label" for="v63-safe-search">Tìm học sinh muốn thêm lại</label>'+
+  '<input id="v63-safe-search" class="input v63-safe-search" type="search" autocomplete="off" value="'+esc(search)+'" placeholder="Nhập họ tên đầy đủ hoặc tên không dấu">'+
+  '<div class="v63-safe-list">'+rows+'</div><p id="v63-safe-match" class="help"></p>':
+  '<div class="v63-safe-empty">Chưa có học sinh nào được gỡ khỏi vòng. Khi trả bài đạt, tên sẽ tự xuất hiện trong danh sách này.</div>')+
+  '<p class="help">Thêm lại không xoá điểm, không cấp lại điểm KTTX. Bạn có thể bấm Hoàn tác nếu chọn nhầm.</p>'+
+  (!idle?'<p class="notice amber">Danh sách chỉ xem trong lúc đang có lượt. Kết thúc lượt trước khi thêm tên lại.</p>':'');
+ return modalShell('Đã thoát vòng · Thêm lại',
+  'Ghi nhớ những học sinh đã an toàn, thêm lại bằng một lần bấm.',
+  body,button('close','Đóng')+
+  (pupils.length?button('safe-restore-all-request','+ Thêm lại tất cả','outline-button',idle?'':'disabled'):''),'wide');
+}
+
 function renderModal(){
  if(!modal){closeModal();return;}
  let html='';
  if(modal.name==='classes')html=classModal();
  if(modal.name==='teacher-roster')html=teacherRosterModal();
+ if(modal.name==='safe-roster')html=safeRosterModal();
  if(modal.name==='classes-readonly')html=readonlyClassModal();
  if(modal.name==='bank')html=bankModal();
  if(modal.name==='wheel-slots')html=slotsModal();
@@ -782,6 +821,38 @@ document.addEventListener('click',async function(event){
  if(action==='recover-download'){const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([localStorage.getItem(KEY)||''],{type:'application/json'}));a.download='du-lieu-can-khoi-phuc.json';a.click();return;}
  if(action==='recover-reset'){if(confirm('Đã tải bản dữ liệu cần khôi phục? Bắt đầu mới sẽ xóa dữ liệu lỗi trên trình duyệt này.')){localStorage.removeItem(KEY);state=undefined;location.reload();}return;}
  if(action==='reload-current'){location.reload();return;}
+
+ 
+ if(action==='safe-roster'){
+  if(spinning){toast('Đang quay, hãy mở danh sách sau khi bánh xe dừng.');return;}
+  openModal({name:'safe-roster',safeSearch:'',confirmAll:false});return;
+ }
+ if(action==='safe-cancel-restore'){
+  if(modal?.name==='safe-roster'){modal.confirmAll=false;renderModal();}
+  return;
+ }
+ if(action==='safe-restore-all-request'){
+  if(modal?.name!=='safe-roster')return;
+  modal.confirmAll=true;renderModal();return;
+ }
+ if(['safe-restore-one','safe-restore-all'].includes(action)){
+  if(modal?.name!=='safe-roster')return;
+  const g=session(),c=getClass();
+  if(spinning||g.rulesVersion!==3||g.phase!=='idle'||g.turn||g.pendingDraw){
+   toast('Kết thúc lượt hiện tại trước khi thêm học sinh trở lại vòng.');return;
+  }
+  const ids=action==='safe-restore-one'?[el.dataset.id]:
+   g.players.filter(p=>p.safe&&!p.archived&&!p.absent&&p.present!==false).map(p=>p.id);
+  const previous=g;
+  const next=teacherRestoreSafePlayers(g,{playerIds:ids});
+  state.sessions[c.id]=next;
+  if(!save()){state.sessions[c.id]=previous;return;}
+  modal.confirmAll=false;modal.safeSearch='';
+  render();renderModal();
+  toast(ids.length===1?'Đã thêm lại '+next.players.find(p=>p.id===ids[0])?.name+' vào vòng (1 vé).':
+    'Đã thêm lại '+ids.length+' học sinh, mỗi bạn 1 vé.');
+  return;
+ }
 
  if(action==='teacher-roster'){if(spinning){toast('Đang quay; đợi vòng dừng rồi mở can thiệp.');return;}openModal({name:'teacher-roster'});return;}
  if(['teacher-hide','teacher-return','teacher-safe','teacher-add','teacher-triple'].includes(action)){
@@ -926,6 +997,19 @@ document.addEventListener('click',async function(event){
 });
 document.addEventListener('input',function(event){
  const el=event.target;if(el.id==='class-names'){modal.rowEdits={};modal.matches={};updateRosterPreview();}
+ 
+ if(el.id==='v63-safe-search'&&modal?.name==='safe-roster'){
+  modal.safeSearch=el.value;
+  const query=fold(el.value).trim();
+  let count=0;
+  document.querySelectorAll('.v63-safe-entry').forEach(row=>{
+   const visible=!query||(row.dataset.search||'').includes(query);
+   row.hidden=!visible;if(visible)count++;
+  });
+  const status=$('#v63-safe-match');
+  if(status)status.textContent=query?count+' học sinh khớp tên':'';
+ }
+
  if(el.id==='v62-chat-search'&&modal?.name==='teacher-roster'){
   const query=el.value.normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[đĐ]/g,'d').toLocaleLowerCase('vi-VN').trim();
   let shown=0;
