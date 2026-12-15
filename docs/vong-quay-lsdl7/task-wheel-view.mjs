@@ -60,9 +60,9 @@ const TL_MILESTONES=Object.freeze([
  // Most recognisable exact-source landmarks go first, so they survive the
  // compact 24-sector cap whenever those templates exist in the task bank.
  [1,2,3,4,5,6,7],[1],[1,2],[6,7],
- [2],[3],[4],[5],[6],[7],
+ [2],[3],[4],[5],[6],[7],[1,2,3],[5,6,7],
  [2,3],[3,4],[4,5],[5,6],[1,3],[1,7],
- [1,2,3],[2,3,4],[3,4,5],[4,5,6],[5,6,7],[1,2,3,4]
+ [2,3,4],[3,4,5],[4,5,6],[1,2,3,4]
 ]);
 const keyOfNumbers=numbers=>numbers.join(',');
 function exactEssayNumbers(entry){
