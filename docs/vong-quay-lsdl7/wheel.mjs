@@ -465,6 +465,35 @@ function drawDenseTaskNumber(ctx, segment, center, radius, color, layoutRotation
   return fontSize;
 }
 
+/** Fit the exact TL code radially into a very narrow but real weighted wedge.
+ * Unlike a random number, this text is the actual frozen source combination.
+ * Squash only its cross-sector height; preserve the full text along the spoke.
+ */
+function drawThinEssayCode(ctx,segment,center,radius,color,layoutRotation){
+ const arcPixels=segment.sweep*radius;
+ if(arcPixels<4.8)return 0;
+ const label=String(segment.entry.label||'');
+ if(!/^TL\s+[0-9]/u.test(label))return 0;
+ const mid=segment.mid-Math.PI/2;
+ let direction=mid;
+ const facing=normalizeAngle(direction+layoutRotation);
+ if(facing>Math.PI/2&&facing<Math.PI*1.5)direction+=Math.PI;
+ const fontSize=Math.max(10,Math.min(13,Math.floor(arcPixels*1.55)));
+ // Compressed vertically to stay within the true arc without changing odds.
+ const verticalScale=Math.min(1,Math.max(.42,(arcPixels*.77)/fontSize));
+ ctx.save();
+ ctx.translate(center+Math.cos(mid)*radius*.68,center+Math.sin(mid)*radius*.68);
+ ctx.rotate(direction);
+ ctx.scale(1,verticalScale);
+ ctx.font=`850 ${fontSize}px ${FONT}`;
+ ctx.fillStyle=color;
+ ctx.textAlign='center';
+ ctx.textBaseline='middle';
+ ctx.fillText(label,0,0,radius*.56);
+ ctx.restore();
+ return fontSize*verticalScale;
+}
+
 function paintDisk(canvas, state) {
   const ctx = canvas.getContext('2d');
   if (!ctx) return;
@@ -476,7 +505,7 @@ function paintDisk(canvas, state) {
   const segments = geometry.segments.length ? geometry.segments : wheelGeometry([
     { label: 'Chưa có mục', sublabel: 'Thêm lớp hoặc câu hỏi', weight: 1 },
   ]).segments;
-  let compactCount = 0, overflowCount = 0, missingMetadataCount = 0, minLabelSize = Infinity, denseUnreadableCount = 0, numberedTaskCount = 0;
+  let compactCount = 0, overflowCount = 0, missingMetadataCount = 0, minLabelSize = Infinity, denseUnreadableCount = 0, numberedTaskCount = 0, essayCodeCount = 0;
   for (const segment of segments) {
     const { entry, index } = segment;
     const fill = rgb(entry.color) ? entry.color : WHEEL_PALETTE[((entry.colorIndex ?? index) % WHEEL_PALETTE.length + WHEEL_PALETTE.length) % WHEEL_PALETTE.length];
@@ -523,6 +552,15 @@ function paintDisk(canvas, state) {
       minLabelSize = Math.min(minLabelSize, ...layout.lines.filter(line => !line.secondary).map(line => line.size));
       if (layout.compact) compactCount += 1;
       if ((entry.sublabel || entry.meta || entry.badge) && !layout.metadataVisible) missingMetadataCount += 1;
+    } else if (!isName && entry.exactNumbers) {
+      const exactSize=drawThinEssayCode(ctx,segment,c,radius,ink,layoutRotation);
+      if(exactSize){
+        essayCodeCount+=1;
+        minLabelSize=Math.min(minLabelSize,exactSize);
+      }else{
+        overflowCount+=1;
+        denseUnreadableCount+=1;
+      }
     } else if (!isName && (segments.length >= 55 || arcPixels < 28)) {
       const numberedSize=drawDenseTaskNumber(ctx, segment, c, radius, ink, layoutRotation);
       if(numberedSize){
@@ -552,6 +590,7 @@ function paintDisk(canvas, state) {
     canvas.dataset.denseDisk = String(geometry.segments.length>80);
     canvas.dataset.denseUnlabeled = String(denseUnreadableCount);
     canvas.dataset.denseNumbered = String(numberedTaskCount);
+    canvas.dataset.exactEssayCodes = String(essayCodeCount);
   }
 }
 
