@@ -1,11 +1,11 @@
-import * as R from './v7-rules.mjs?v=7.2.0';
+import * as R from './v7-rules.mjs?v=7.3.0';
 import {drawWheel,animateWheel,skipWheel,setSoundEnabled,stopAudio,random} from './wheel.mjs?v=6.6.1';
 import {parseRoster} from './core.mjs?v=5.1.1';
 import {esc} from './ui.mjs?v=5.1.1';
 
 const KEY='vong-quay-lop-hoc.v7.manual',LEGACY='vong-quay-lop-hoc.v1';
 const $=s=>document.querySelector(s),E=s=>esc(String(s??''));
-let state,lastRaw=null,spinning=false,angle=0,panel='',notice='',timer,blocked=false,selectedTeacher='',dialogFilter='',quickId='',quickQuery='',quickClass='';
+let state,lastRaw=null,spinning=false,angle=0,panel='',notice='',timer,blocked=false,selectedTeacher='',dialogFilter='',quickId='',quickQuery='',quickClass='',rosterTab='out';
 const c=()=>state.classes.find(x=>x.id===state.selectedClassId)||state.classes[0];
 const pupil=id=>c().students.find(p=>p.id===id);
 const name=id=>pupil(id)?.name||'Học sinh';
@@ -52,11 +52,11 @@ function compactTools(g){return '<div class="v72-compact-tools">'+btn('undo','�
 function render(){
  if(quickClass!==c().id){quickClass=c().id;quickId='';quickQuery='';}
  if(quickId&&!pupil(quickId)){quickId='';quickQuery='';}
- const g=c(),list=pool(),n=R.activeStudents(g).length,safe=g.students.filter(p=>p.safe&&!p.absent).length,pending=g.tasks.filter(t=>!t.done).length;
+ const g=c(),list=pool(),n=R.activeStudents(g).length,safe=R.rosterGroups(g).out.length,pending=g.tasks.filter(t=>!t.done).length;
  const canSpin=g.phase==='names'?n>=(g.mode==='twins'?2:1):g.phase==='tasks'&&list.length>0;
  const view=g.phase==='review'?reviewHTML():wheelHTML(list,canSpin);
  $('#app').innerHTML='<header class="v7-top"><div class="v7-brand"><img src="assets/wheel.svg" alt=""><div><strong>Vòng quay tử thần</strong><small>'+R.VERSION+' · THẦY PHÚ · QUAY CHỌN</small></div></div><select id="v7-class" aria-label="Chọn lớp" '+disabled()+'>'+state.classes.map(x=>'<option value="'+E(x.id)+'" '+(x.id===g.id?'selected':'')+'>'+E(x.name)+'</option>').join('')+'</select><div class="v7-top-tools">'+btn('classes','Lớp')+btn('slots','Các ô quay')+btn('teacher','Giáo viên')+btn('sound',state.sound?'🔊':'🔇','', ' aria-label="Âm thanh" ')+btn('fullscreen','⛶ TV','v72-tv', ' aria-label="Toàn màn hình" title="Phóng vòng quay theo màn hình TV" ')+btn('menu','☰','', ' aria-label="Menu" ')+'</div></header>'+
- '<main class="v7-main"><section class="v7-stage"><div class="v7-steps"><span class="'+(g.phase==='names'?'current':'')+'">① Chọn bạn</span><span class="'+(g.phase==='tasks'?'current':'')+'">② Nhận câu</span><span class="'+(g.phase==='review'?'current':'')+'">③ Trả bài</span><strong>LƯỢT '+g.round+'</strong></div><div class="v7-body">'+view+'<aside class="v7-control">'+compactProgress(g)+'<div class="v7-kicker">'+E(g.name)+' · '+(g.bonusDue?'✨ MAY MẮN':'LỊCH SỬ & ĐỊA LÍ')+'</div><h1>'+phaseLabel()+'</h1><div class="v7-counts">'+btn('safe-list','Đã thoát <b>'+safe+'</b>','v7-safe')+btn('tasks','Cần ôn / viết bảng <b>'+pending+'</b>','v7-amber')+'</div><div class="v7-status '+(g.bonusDue?'v7-bonus':'')+'">'+bonusText()+'<small>'+(g.bonusDue?'Quay thẻ tích cực · thầy quyết định quyền lợi':'Sau 3 lượt hoàn thành có 1 lượt may mắn')+'</small></div>'+
+ '<main class="v7-main"><section class="v7-stage"><div class="v7-steps"><span class="'+(g.phase==='names'?'current':'')+'">① Chọn bạn</span><span class="'+(g.phase==='tasks'?'current':'')+'">② Nhận câu</span><span class="'+(g.phase==='review'?'current':'')+'">③ Trả bài</span><strong>LƯỢT '+g.round+'</strong></div><div class="v7-body">'+view+'<aside class="v7-control">'+compactProgress(g)+'<div class="v7-kicker">'+E(g.name)+' · '+(g.bonusDue?'✨ MAY MẮN':'LỊCH SỬ & ĐỊA LÍ')+'</div><h1>'+phaseLabel()+'</h1><div class="v7-counts">'+btn('manage-roster','Trong <b>'+n+'</b>','v73-roster-chip')+btn('safe-list','Ngoài <b>'+safe+'</b>','v7-safe v73-roster-chip')+btn('tasks','Cần ôn <b>'+pending+'</b>','v7-amber v73-roster-chip')+'</div><div class="v7-status '+(g.bonusDue?'v7-bonus':'')+'">'+bonusText()+'<small>'+(g.bonusDue?'Quay thẻ tích cực · thầy quyết định quyền lợi':'Sau 3 lượt hoàn thành có 1 lượt may mắn')+'</small></div>'+
  (g.phase==='names'?'<div class="v7-mode">'+btn('mode','Cá nhân',g.mode==='single'?'active':'',attr('mode','single')+disabled())+btn('mode','Sinh đôi',g.mode==='twins'?'active':'',attr('mode','twins')+disabled())+'</div><p class="v7-muted">'+n+' học sinh · '+list.length+' ô vé bằng nhau</p>':'<p class="v7-names">'+E(g.phase==='tasks'?name(currentTaskStudent()):selectedText())+'</p>')+
  (g.phase==='names'?quickHTML():'')+
  (g.phase!=='review'?'<div class="v7-read" id="v7-read">Sẵn sàng quay<small>'+(g.phase==='names'?'Mỗi vé là một ô bằng nhau':'Mỗi ô có xác suất bằng nhau')+'</small></div>'+btn('spin','QUAY','v7-primary',canSpin&&!spinning&&!blocked?'':'disabled')+btn('legend','Xem ô & xác suất','',disabled())+'<small class="v7-muted">Nhấn Space hoặc nút tâm vòng.</small>':'<p class="v7-muted">Thầy tự kiểm tra bài. Không tự sinh câu, tự chấm hoặc tự phạt.</p>'+btn('finish','XONG · LƯỢT MỚI','v7-primary',g.assignments.every(a=>a.outcome)&&!blocked?'':'disabled'))+
@@ -78,9 +78,9 @@ function quickDetail(){
   const data=attr('id',p.id);
   return '<div class="v71-quick-selected"><div><strong>'+E(p.name)+'</strong><small>'+quickStatus(p)+' · '+p.weight+' vé · '+fmt(chance)+'%</small></div>'+btn('quick-clear','×','v71-clear','aria-label="Bỏ chọn học sinh"')+'</div>'+
    '<div class="v71-multipliers">'+[2,3,4,8].map(n=>btn('quick-multiply','×'+n,n===8?'v71-x8':'',data+attr('value',n)+(eligible&&p.weight<8&&idle()?'':'disabled'))).join('')+'</div>'+
-   '<div class="v71-quick-actions">'+btn('reset-weight','1 vé','',data+(idle()?'':'disabled'))+
-   (p.absent?btn('attendance','Có mặt','v7-good',data+(idle()?'':'disabled')):p.safe?btn('restore','Thêm lại','v7-good',data+(idle()?'':'disabled')):p.hidden?btn('quick-restore','Thêm lại','v7-good',data+(idle()?'':'disabled')):btn('hide','Bỏ tên','v7-amber',data+(idle()?'':'disabled')))+
-   (!p.safe&&!p.hidden&&!p.absent?btn('safe','Cho thoát','v7-good',data+(idle()?'':'disabled')):'')+'</div>';
+   '<div class="v71-quick-actions v73-quick-actions">'+
+   (p.absent?btn('attendance','Có mặt','v7-good',data+(idle()?'':'disabled')):p.safe||p.hidden?btn('roster-move','+ Thêm vòng','v7-good',data+attr('move','restore')+(R.canMoveRoster(c(),p.id,'restore')?'':'disabled')):btn('reset-weight','1 vé','',data+(idle()?'':'disabled'))+btn('roster-move','Thoát vòng','v7-good',data+attr('move','exit')+(idle()?'':'disabled'))+btn('roster-move','Tạm ẩn','',data+attr('move','hide')+(idle()?'':'disabled')))+
+   '</div>';
  }
  const query=R.normalize(quickQuery);if(!query)return '';
  const matches=quickMatches();
@@ -90,7 +90,7 @@ function quickDetail(){
  '<small>Chưa có học sinh khớp tên.</small>'+btn('quick-add','+ Thêm '+E(query.slice(0,70)),'v7-good',query.length>=2&&query.length<=200&&idle()?'':'disabled'))+'</div>';
 }
 function quickHTML(){
- return '<section class="v71-quick"><div class="v71-quick-title"><strong>Can thiệp nhanh</strong>'+btn('teacher','Danh sách','v71-link')+'</div><input id="v71-quick-search" type="search" autocomplete="off" maxlength="200" placeholder="Nhập tên học sinh…" aria-label="Tìm hoặc thêm học sinh" value="'+E(quickQuery)+'" '+disabled()+'><div id="v71-quick-detail">'+quickDetail()+'</div><small class="v71-quick-note">Tăng vé, bỏ tên hoặc thêm lại. Tối đa 8 vé.</small></section>';
+ return '<section class="v71-quick"><div class="v71-quick-title"><strong>Can thiệp nhanh</strong>'+btn('teacher','Danh sách','v71-link')+'</div><input id="v71-quick-search" type="search" autocomplete="off" maxlength="200" placeholder="Nhập tên học sinh…" aria-label="Tìm hoặc thêm học sinh" value="'+E(quickQuery)+'" '+disabled()+'><div id="v71-quick-detail">'+quickDetail()+'</div><small class="v71-quick-note">Tìm tên · tăng vé · chuyển vòng.</small></section>';
 }
 function refreshQuick(){
  const detail=$('#v71-quick-detail');if(detail)detail.innerHTML=quickDetail();
@@ -128,20 +128,35 @@ async function spin(){
   }
  }finally{spinning=false;angle=0;render();if(c().phase==='tasks'&&draws[0]?.pool[0]?.kind==='name')toast('Đã gọi: '+selectedText());}
 }
-function open(which,id=''){panel=which;selectedTeacher=id;dialogFilter='';renderDialog();}
+function open(which,id=''){rosterTab=which==='manage-roster'?'in':'out';panel=which==='manage-roster'?'safe-list':which;selectedTeacher=id;dialogFilter='';renderDialog();if(panel==='safe-list')$('#v73-roster-search')?.focus();}
 function close(){panel='';$('#v7-dialog-root').innerHTML='';}
 function renderDialog(){
  const root=$('#v7-dialog-root');if(!root)return;
  if(!panel){root.innerHTML='';return;}
- const g=c(),content=dialogContent();
- root.innerHTML='<div class="v7-shade" data-v7="backdrop"><section class="v7-dialog" role="dialog" aria-modal="true" aria-label="'+E(content.title)+'"><header><h2>'+E(content.title)+'</h2>'+btn('close','✕','', ' aria-label="Đóng" ')+'</header><div class="v7-dialog-body">'+content.body+'</div><footer>'+btn('close','Đóng','v7-primary')+'</footer></section></div>';
+ const g=c(),content=dialogContent(),scroll=panel==='safe-list'?$('#v73-roster-list')?.scrollTop||0:0;
+ root.innerHTML='<div class="v7-shade" data-v7="backdrop"><section class="v7-dialog '+(panel==='safe-list'?'v73-roster-dialog':'')+'" role="dialog" aria-modal="true" aria-label="'+E(content.title)+'"><header><h2>'+E(content.title)+'</h2>'+btn('close','✕','', ' aria-label="Đóng" ')+'</header><div class="v7-dialog-body">'+content.body+'</div><footer>'+(panel==='safe-list'?btn('undo','↶ Hoàn tác','',g.history.length?disabled():'disabled'):'')+btn('close','Đóng','v7-primary')+'</footer></section></div>';
+ if(panel==='safe-list'){const list=$('#v73-roster-list');if(list)list.scrollTop=scroll;}
 }
 function dialogContent(){
  const g=c(),filter=dialogFilter.toLowerCase();
  if(panel==='participant'){const a=g.assignments.find(x=>x.studentId===selectedTeacher),event=a?.slot?.event;return {title:event==='twins'?'Chọn bạn cùng trả bài':'Chọn người thay thế',body:'<p>Chỉ thực hiện khi học sinh đồng ý và thầy xác nhận.</p><div class="v7-list">'+R.activeStudents(g).filter(p=>!g.selected.includes(p.id)).map(p=>'<div class="v7-row"><strong>'+E(p.name)+'</strong>'+btn('confirm-participant','Chọn','v7-primary',attr('id',p.id)+attr('event',event))+'</div>').join('')+'</div>'};}
  if(panel==='classes')return {title:'Quản lý lớp',body:'<p class="v7-muted">Danh sách V7 được lưu riêng. Muốn sửa đề cương hoặc sổ điểm KTTX cũ, mở bản V6.</p><div class="v7-list">'+state.classes.map(x=>'<div class="v7-row"><strong>'+E(x.name)+'</strong><span>'+x.students.length+' học sinh</span>'+btn('choose-class','Chọn','',attr('id',x.id))+'</div>').join('')+'</div><label>Tên lớp mới<input id="v7-new-class" placeholder="7A"></label><label>Dán danh sách học sinh (mỗi dòng một tên)<textarea id="v7-class-names" rows="5" placeholder="Nguyễn Văn An&#10;Trần Thị Bình"></textarea></label>'+btn('create-class','+ Tạo lớp','v7-primary')+btn('add-students','+ Thêm tên vào lớp hiện tại','',idle()?'':'disabled')+'<p>'+btn('import-legacy','Nhập thêm lớp từ dữ liệu V6')+'</p>'};
  if(panel==='slots')return {title:'Danh sách ô quay · mỗi ô 1 vé',body:'<p class="v7-muted">Không có nhóm ẩn. Tự luận ghi 1/2/3, không ghi 1–3. Các dạng câu khác do thầy chọn. Có '+g.slots.filter(s=>s.enabled).length+'/'+g.slots.length+' ô bật. Chỉ sửa giữa các lượt.</p><div class="v7-list">'+g.slots.map((s,i)=>'<div class="v7-row v7-slot-row"><input type="checkbox" aria-label="Bật ô '+E(s.label)+'" data-change="slot-enabled" data-id="'+E(s.id)+'" '+(s.enabled?'checked':'')+(idle()?'':' disabled')+'><input aria-label="Nội dung ô" data-change="slot-label" data-id="'+E(s.id)+'" value="'+E(s.label)+'" maxlength="80" '+(idle()?'':'disabled')+'><input type="color" aria-label="Màu ô" data-change="slot-color" data-id="'+E(s.id)+'" value="'+(s.color||R.COLORS[i%R.COLORS.length])+'" '+(idle()?'':'disabled')+'><span>1 vé</span>'+btn('delete-slot','Xóa','',attr('id',s.id)+(idle()?'':'disabled'))+'</div>').join('')+'</div><label>Thêm nhiều ô (mỗi dòng một ô)<textarea id="v7-slot-input" rows="4" placeholder="1/3/5&#10;2/6/7"></textarea></label>'+btn('add-slots','+ Thêm ô','v7-primary',idle()?'':'disabled')+btn('reset-slots','Khôi phục bộ ô mẫu','',idle()?'':'disabled')};
- if(panel==='safe-list')return {title:'Học sinh đã thoát vòng',body:'<p class="v7-muted">Thầy có thể thêm lại mỗi bạn với 1 vé tên.</p><div class="v7-list">'+(g.students.filter(p=>p.safe&&!p.absent).map(p=>'<div class="v7-row"><strong>'+E(p.name)+'</strong>'+btn('restore','+ Thêm lại','v7-good',attr('id',p.id)+(canRestore(p.id)?'':'disabled'))+'</div>').join('')||'<p>Chưa có học sinh đã thoát.</p>')+'</div>'+btn('restore-all','Thêm lại tất cả','',idle()&&g.students.some(p=>p.safe&&!p.absent)?'':'disabled')};
+ if(panel==='safe-list'){
+  const groups=R.rosterGroups(g),rows=groups[rosterTab]||groups.out;
+  const ids=new Set(dialogFilter?R.searchStudents(g,dialogFilter).map(p=>p.id):rows.map(p=>p.id));
+  const shown=rows.filter(p=>ids.has(p.id)),allRestore=groups.out.filter(p=>R.canMoveRoster(g,p.id,'restore'));
+  const tabs='<div class="v73-roster-tabs" role="group" aria-label="Chọn danh sách">'+
+   btn('roster-tab','Trong vòng <b>'+groups.in.length+'</b>',rosterTab==='in'?'active':'',attr('tab','in')+'aria-pressed="'+(rosterTab==='in')+'"')+
+   btn('roster-tab','Ngoài vòng <b>'+groups.out.length+'</b>',rosterTab==='out'?'active':'',attr('tab','out')+'aria-pressed="'+(rosterTab==='out')+'"')+'</div>';
+  const list=shown.map(p=>{
+   const data=attr('id',p.id),ordinal=g.students.findIndex(x=>x.id===p.id)+1;
+   const actions=rosterTab==='out'?btn('roster-move','+ Thêm vòng','v7-good',data+attr('move','restore')+(R.canMoveRoster(g,p.id,'restore')?'':'disabled')):
+    btn('roster-move','Thoát vòng','v7-good',data+attr('move','exit')+(R.canMoveRoster(g,p.id,'exit')?'':'disabled'))+btn('roster-move','Tạm ẩn','',data+attr('move','hide')+(R.canMoveRoster(g,p.id,'hide')?'':'disabled'));
+   return '<div class="v73-roster-row"><span class="v73-roster-index">'+ordinal+'</span><div class="v73-roster-name"><strong>'+E(p.name)+'</strong><small>'+(rosterTab==='out'?(p.safe?'Đã thoát':'Tạm ẩn')+' · thêm lại 1 vé':p.weight+' vé')+'</small></div><div class="v73-roster-actions">'+actions+'</div></div>';
+  }).join('');
+  return {title:'Quản lý vòng quay',body:tabs+'<div class="v73-roster-search"><input id="v73-roster-search" type="search" aria-label="Tìm học sinh" placeholder="Tìm tên học sinh…" value="'+E(dialogFilter)+'"><span>'+shown.length+'/'+rows.length+'</span></div><div id="v73-roster-list" class="v73-roster-list">'+(list||'<p class="v73-empty">'+(dialogFilter?'Không tìm thấy học sinh.':rosterTab==='out'?'Chưa có học sinh ngoài vòng.':'Không còn học sinh trong vòng.')+'</p>')+'</div><div class="v73-roster-bottom"><small>'+groups.absent.length+' vắng · '+(g.phase==='names'?'Thao tác có hiệu lực ngay.':'Đang có lượt chơi; giữ nguyên người đang trả bài.')+'</small>'+(rosterTab==='out'?btn('roster-restore-all','+ Thêm tất cả','',allRestore.length&&g.phase==='names'?'':'disabled'):'')+'</div>'};
+ }
  if(panel==='tasks')return {title:'Theo dõi ôn lại & viết bảng',body:'<p class="v7-muted">Chỉ ghi nhận khi thầy xác nhận. Ưu tiên ôn tập, bảo đảm thời gian nghỉ và không tự động xử lý.</p><div class="v7-list">'+(g.tasks.map(t=>'<div class="v7-row v7-task-row"><div><strong>'+E(name(t.studentId))+'</strong><small>'+E(t.kind==='write'?'Viết 30 lần trên bảng (có thể điều chỉnh)':'Ra chơi ôn bài')+' · '+E(t.note||'Thầy chỉ định nội dung')+'</small></div>'+btn('task-done',t.done?'Đã xong ✓':'Xác nhận xong',t.done?'v7-good':'',attr('id',t.id))+btn('task-remove','Hủy','',attr('id',t.id))+'</div>').join('')||'<p>Chưa có nhiệm vụ cần theo dõi.</p>')+'</div>'};
  if(panel==='teacher'){
   const students=filter?R.searchStudents(g,dialogFilter):g.students;
@@ -152,7 +167,7 @@ function dialogContent(){
   return {title:'Các ô và xác suất thực',body:'<p class="v7-muted">'+total+' ô bằng nhau · '+(names?entries.length+' học sinh. Xác suất = số vé của học sinh / tổng vé.':'Tất cả ô nhiệm vụ cùng 1 vé.')+'</p><div class="v7-list">'+entries.map(e=>'<div class="v7-row"><span class="v7-dot" style="background:'+E(e.color)+'"></span><strong>'+E(e.label)+(names?' <small>· HS '+(g.students.findIndex(p=>p.id===e.playerId)+1)+'</small>':'')+'</strong>'+(names?'<span>'+e.weight+' ô</span>':'')+'<span>'+fmt(total?100*e.weight/total:0)+'%</span></div>').join('')+'</div>'};
  }
  if(panel==='history')return {title:'Lịch sử lượt quay',body:'<div class="v7-list">'+(g.log.slice().reverse().map(x=>'<div class="v7-row"><small>Lượt '+E(x.round)+'</small><strong>'+E(x.message)+'</strong></div>').join('')||'<p>Chưa có lịch sử.</p>')+'</div>'};
- return {title:'Cài đặt & dữ liệu',body:'<p>V7.2 tối ưu toàn màn hình, mỗi vé tên là một lát riêng. Dữ liệu V6 vẫn giữ nguyên trên trình duyệt này.</p><div class="v7-menu-grid">'+btn('backup','Tải bản sao V7')+btn('restore-backup','Nhập bản sao V7')+btn('motion',state.motion==='reduced'?'Hiệu ứng: giảm':'Hiệu ứng: đầy đủ')+btn('fullscreen','Toàn màn hình')+btn('reset-round','Bắt đầu ván mới','',idle()?'':'disabled')+'</div><input type="file" accept=".json,application/json" id="v7-file" hidden><p><a href="./?legacy=1">Mở bản V6 · đề cương & KTTX</a></p><p class="v7-muted">Nên tải bản sao V7 và bản sao V6 riêng trước khi đổi máy.</p>'};
+ return {title:'Cài đặt & dữ liệu',body:'<p>V7.3 quản lý trong/ngoài vòng gọn hơn, mỗi vé tên là một lát riêng. Dữ liệu V6 vẫn giữ nguyên trên trình duyệt này.</p><div class="v7-menu-grid">'+btn('backup','Tải bản sao V7')+btn('restore-backup','Nhập bản sao V7')+btn('motion',state.motion==='reduced'?'Hiệu ứng: giảm':'Hiệu ứng: đầy đủ')+btn('fullscreen','Toàn màn hình')+btn('reset-round','Bắt đầu ván mới','',idle()?'':'disabled')+'</div><input type="file" accept=".json,application/json" id="v7-file" hidden><p><a href="./?legacy=1">Mở bản V6 · đề cương & KTTX</a></p><p class="v7-muted">Nên tải bản sao V7 và bản sao V6 riêng trước khi đổi máy.</p>'};
 }
 function confirmTask(id,kind){
  const assignment=c().assignments.find(a=>a.studentId===id);
@@ -172,12 +187,15 @@ document.addEventListener('click',async e=>{
   if(a==='raw-backup'){download(localStorage.getItem(KEY)||'','v7-recovery.json');return;}
   if(spinning||blocked)return;
   if(a==='close'||a==='backdrop'){close();return;}
+  if(a==='roster-tab'){if(!['in','out'].includes(el.dataset.tab))return;rosterTab=el.dataset.tab;dialogFilter='';renderDialog();const list=$('#v73-roster-list');if(list)list.scrollTop=0;return;}
+  if(a==='roster-move'){const move=el.dataset.move;mutate(g=>R.moveRoster(g,[id],move));toast((move==='restore'?'Đã thêm vòng: ':move==='exit'?'Đã thoát vòng: ':'Đã tạm ẩn: ')+name(id));return;}
+  if(a==='roster-restore-all'){if(!idle())return;const ids=R.rosterGroups(c()).out.filter(p=>R.canMoveRoster(c(),p.id,'restore')).map(p=>p.id);if(!ids.length||!confirm('Thêm lại '+ids.length+' học sinh ngoài vòng, mỗi bạn 1 vé?'))return;mutate(g=>R.moveRoster(g,ids,'restore'));toast('Đã thêm lại '+ids.length+' học sinh.');return;}
   if(a==='quick-select'){if(!idle()||!pupil(id))return;quickId=id;quickQuery=pupil(id).name;const input=$('#v71-quick-search');if(input)input.value=quickQuery;refreshQuick();return;}
   if(a==='quick-clear'){quickId='';quickQuery='';const input=$('#v71-quick-search');if(input){input.value='';input.focus();}refreshQuick();return;}
   if(a==='quick-add'){if(!idle()||quickMatches().length)throw Error('Chọn học sinh đã có hoặc nhập tên mới.');const value=R.normalize(quickQuery);if(!confirm('Thêm '+value+' vào lớp '+c().name+'?'))return;const newId=R.newId();quickId=newId;quickQuery=value;try{mutate(g=>R.addStudent(g,value,newId));}catch(err){quickId='';throw err;}toast('Đã thêm học sinh với 1 vé.');return;}
   if(a==='quick-multiply'){if(!idle()||quickId!==id||!R.activeStudents(c()).some(p=>p.id===id))throw Error('Chọn học sinh đang trong vòng.');mutate(g=>R.adjust(g,id,'multiply',Number(el.dataset.value)));toast('Đã cập nhật '+name(id)+': '+pupil(id).weight+' vé.');return;}
   if(a==='quick-restore'){if(!idle()||quickId!==id||!pupil(id)?.hidden||pupil(id)?.absent)throw Error('Chỉ thêm lại học sinh đang tạm ẩn.');mutate(g=>R.adjust(g,id,'restore'));return;}
-  if(['classes','slots','safe-list','tasks','teacher','legend','history','menu','participant'].includes(a)){open(a,id||'');return;}
+  if(['classes','slots','safe-list','manage-roster','tasks','teacher','legend','history','menu','participant'].includes(a)){open(a,id||'');return;}
   if(a==='confirm-participant'){if(!confirm('Xác nhận học sinh đồng ý tham gia?'))return;const original=selectedTeacher,event=el.dataset.event;mutate(g=>R.changeParticipant(g,original,id,event));close();return;}
   if(a==='spin'){await spin();return;}
   if(a==='fullscreen'){if(document.fullscreenElement)await document.exitFullscreen();else await document.documentElement.requestFullscreen();return;}
@@ -241,7 +259,7 @@ document.addEventListener('change',async e=>{
   }
  }catch(err){toast(err.message);renderDialog();}
 });
-document.addEventListener('input',e=>{if(e.target.id==='v71-quick-search'){quickQuery=e.target.value;quickId='';refreshQuick();return;}if(e.target.id==='v7-student-search'){dialogFilter=e.target.value;const pos=e.target.selectionStart;renderDialog();const next=$('#v7-student-search');next?.focus();try{next?.setSelectionRange(pos,pos);}catch{}}});
+document.addEventListener('input',e=>{if(e.target.id==='v71-quick-search'){quickQuery=e.target.value;quickId='';refreshQuick();return;}if(e.target.id==='v73-roster-search'){dialogFilter=e.target.value;const pos=e.target.selectionStart;renderDialog();const next=$('#v73-roster-search');next?.focus();try{next?.setSelectionRange(pos,pos);}catch{}return;}if(e.target.id==='v7-student-search'){dialogFilter=e.target.value;const pos=e.target.selectionStart;renderDialog();const next=$('#v7-student-search');next?.focus();try{next?.setSelectionRange(pos,pos);}catch{}}});
 document.addEventListener('keydown',e=>{
  if(e.key==='Enter'&&e.target.id==='v71-quick-search'){e.preventDefault();const matches=quickMatches();if(matches.length===1&&!spinning&&!blocked){quickId=matches[0].id;quickQuery=matches[0].name;e.target.value=quickQuery;refreshQuick();}return;}
  if(e.key==='Escape'&&panel){close();return;}
