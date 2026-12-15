@@ -195,3 +195,8 @@
 .v74-class-dialog .v7-dialog-body>label{margin:5px 0}
 .v74-class-dialog .v7-dialog-body>label textarea{min-height:100px}
 @media(max-width:460px){.v74-class-dialog .v7-dialog-body{padding:8px}.v74-tabs .v7-btn{font-size:11px}.v74-bulk .v7-btn{font-size:11px;padding:5px 7px}.v74-bulk .v74-danger{margin-left:0}.v74-edit-row{gap:5px}.v74-index{display:none}}
+
+/* V7.4.2: single-ticket removal, next to the four multipliers. */
+.v71-multipliers{grid-template-columns:repeat(5,minmax(0,1fr))}
+.v71-quick .v71-multipliers .v742-minus,.v742-minus{background:#225848;border-color:#72c8a5;color:#e1fff0;white-space:nowrap}
+.v71-quick .v71-multipliers .v742-minus{font-size:11px;padding-inline:2px}
