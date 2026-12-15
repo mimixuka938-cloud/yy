@@ -698,11 +698,16 @@ function teacherRosterModal(){
   const safeButton=!p.safe&&!pending?button('teacher-safe','Đánh dấu an toàn','text-button',attr+' data-id="'+esc(p.id)+'"'):'';
   const weights=!p.safe&&!p.teacherHidden&&!pending&&!p.absent?
    '<select class="select v6-weight" data-id="'+esc(p.id)+'" aria-label="Số vé của '+esc(p.name)+'" '+attr+'>'+
-   [1,2,4,8].map(n=>'<option value="'+n+'" '+(p.weight===n?'selected':'')+'>'+n+' vé</option>').join('')+'</select>':'';
-  return '<article class="v6-roster-row"><div class="v6-roster-info"><strong>'+esc(p.name)+'</strong><small>'+status+' · '+p.score+' điểm game'+(p.safe?' · Không nằm trong vòng':'')+'</small></div>'+
-   '<div class="v6-roster-actions">'+weights+button(action,verb,'outline-button',attr+' data-id="'+esc(p.id)+'"')+safeButton+'</div></article>';
+   [1,2,3,4,6,8].map(n=>'<option value="'+n+'" '+(p.weight===n?'selected':'')+'>'+n+' vé</option>').join('')+'</select>':'';
+  const nameIndex=game.players.findIndex(person=>person.id===p.id)+1;
+  const search=(p.name||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase();
+  const triple=!blocked&&!p.safe&&!p.teacherHidden&&p.weight<8?
+   button('teacher-triple','×3 Nói chuyện','v62-triple-button',attr+' data-id="'+esc(p.id)+'"'):'';
+  return '<article class="v6-roster-row" data-search="'+esc(search)+'"><div class="v6-roster-info"><strong>'+esc(p.name)+'</strong><small>HS '+nameIndex+' · '+status+' · '+p.weight+' vé · '+p.score+' điểm game'+(p.safe?' · Không nằm trong vòng':'')+'</small></div>'+
+   '<div class="v6-roster-actions">'+weights+triple+button(action,verb,'outline-button',attr+' data-id="'+esc(p.id)+'"')+safeButton+'</div></article>';
  }).join('');
- const body='<div class="v6-roster-totals"><span>'+active+' đang quay</span><span>'+safe+' an toàn</span><span>'+hidden+' tạm ẩn</span></div>'+note+
+ const chatBox='<div class="v62-chat-panel"><strong>🗣️ Bạn nào nói chuyện? Bấm ×3 tên</strong><label for="v62-chat-search">Nhập họ tên để tìm học sinh</label><input class="input" type="search" id="v62-chat-search" autocomplete="off" placeholder="Ví dụ: Nguyễn Hoàng Bảo Nhi" /><small id="v62-chat-count">Chọn đúng người trong danh sách bên dưới. ×3 tăng vé tên, không trừ KTTX.</small></div>';
+ const body='<div class="v6-roster-totals"><span>'+active+' đang quay</span><span>'+safe+' an toàn</span><span>'+hidden+' tạm ẩn</span></div>'+note+chatBox+
  '<div class="v6-roster-list">'+rows+'</div><div class="v6-teacher-add"><label class="field-label" for="v6-student-name">Thêm học sinh mới vào lớp và vòng quay</label>'+
  '<div class="row"><input class="input" id="v6-student-name" maxlength="200" placeholder="Họ và tên đầy đủ" '+(isIdle?'':'disabled')+'>'+
  button('teacher-add','+ Thêm học sinh','primary-button',isIdle?'':'disabled')+'</div></div>'+
@@ -779,7 +784,7 @@ document.addEventListener('click',async function(event){
  if(action==='reload-current'){location.reload();return;}
 
  if(action==='teacher-roster'){if(spinning){toast('Đang quay; đợi vòng dừng rồi mở can thiệp.');return;}openModal({name:'teacher-roster'});return;}
- if(['teacher-hide','teacher-return','teacher-safe','teacher-add'].includes(action)){
+ if(['teacher-hide','teacher-return','teacher-safe','teacher-add','teacher-triple'].includes(action)){
   if(modal?.name!=='teacher-roster')return;
   const game=session(),c=getClass();
   if(spinning||game.rulesVersion!==3||game.phase!=='idle'||game.turn||game.pendingDraw){
@@ -795,11 +800,11 @@ document.addEventListener('click',async function(event){
    c.students.push({id,name,archived:false});
   }else{
    const id=el.dataset.id;if(!game.players.some(p=>p.id===id)){toast('Không tìm thấy học sinh.');return;}
-   next=teacherAdjustPlayer(game,{playerId:id,action:action==='teacher-hide'?'hide':action==='teacher-safe'?'safe':'return'});
+   next=teacherAdjustPlayer(game,{playerId:id,action:action==='teacher-hide'?'hide':action==='teacher-safe'?'safe':action==='teacher-triple'?'triple':'return'});
   }
   state.sessions[c.id]=next;
   if(!save()){state.sessions[c.id]=previousGame;c.students=previousStudents;return;}
-  render();renderModal();toast(action==='teacher-hide'?'Đã ẩn tên khỏi vòng quay.':action==='teacher-safe'?'Đã chuyển học sinh sang An toàn.':action==='teacher-add'?'Đã thêm học sinh vào vòng.':'Đã cho học sinh quay lại với 1 vé.');
+  render();renderModal();toast(action==='teacher-hide'?'Đã ẩn tên khỏi vòng quay.':action==='teacher-safe'?'Đã chuyển học sinh sang An toàn.':action==='teacher-add'?'Đã thêm học sinh vào vòng.':action==='teacher-triple'?'Đã nhân vé ×3 cho '+next.players.find(p=>p.id===el.dataset.id)?.name+' ('+next.players.find(p=>p.id===el.dataset.id)?.weight+' vé).':'Đã cho học sinh quay lại với 1 vé.');
   return;
  }
 
@@ -921,6 +926,16 @@ document.addEventListener('click',async function(event){
 });
 document.addEventListener('input',function(event){
  const el=event.target;if(el.id==='class-names'){modal.rowEdits={};modal.matches={};updateRosterPreview();}
+ if(el.id==='v62-chat-search'&&modal?.name==='teacher-roster'){
+  const query=el.value.normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLocaleLowerCase('vi-VN').trim();
+  let shown=0;
+  document.querySelectorAll('.v6-roster-row').forEach(row=>{
+    const match=!query||(row.dataset.search||'').includes(query);
+    row.hidden=!match;if(match)shown++;
+  });
+  const count=$('#v62-chat-count');
+  if(count)count.textContent=query?shown+' học sinh khớp tên · chọn đúng nút ×3 ở dòng cần xử lý.':'Chọn đúng người trong danh sách bên dưới. ×3 tăng vé tên, không trừ KTTX.';
+ }
  if(modal?.name==='v5-kttx-review'&&el.classList.contains('v5-review-criterion-input')){const row=currentAssessmentRows().find(item=>item.id===modal.entryId);if(row){const total=row.criteria.reduce((sum,item,index)=>sum+(Number($('#v5-review-criterion-'+index)?.value)||0),0),output=$('#v5-review-sum');if(output)output.textContent=assessmentNumber(total)+' / '+assessmentNumber(row.maxPoints);}}
  if(state&&session().rulesVersion===3)v3.input(el);
  if(/^statement-\d+$/.test(el.id)){const answer=$('#statement-answer-'+el.id.split('-')[1]);if(answer)answer.value='';}
