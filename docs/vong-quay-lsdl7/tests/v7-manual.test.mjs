@@ -70,3 +70,35 @@ test('quick name lookup, duplicate identities, add, hide and restore all tickets
  R.addStudent(g,'Học sinh mới','new');assert.equal(R.nameTicketPool(g).length,11);
  R.undo(g);assert.equal(R.nameTicketPool(g).length,10);
 });
+
+test('compact roster manager removes every ticket, distinguishes absence, and restores in one undo',()=>{
+ const g=make();
+ R.adjust(g,'a','multiply',8);
+ R.moveRoster(g,['a'],'exit');
+ assert.equal(R.nameTicketPool(g).length,2);
+ R.moveRoster(g,['b'],'hide');
+ assert.equal(R.rosterGroups(g).out.length,2);
+ assert.equal(R.nameTicketPool(g).length,1);
+ R.adjust(g,'c','attendance',true);
+ assert.equal(R.rosterGroups(g).absent.length,1);
+ assert.throws(()=>R.moveRoster(g,['a','c'],'restore'));
+ assert.equal(R.rosterGroups(g).out.length,2);
+ R.moveRoster(g,['a','b'],'restore');
+ assert.equal(R.nameTicketPool(g).length,2);
+ assert.ok(g.students.slice(0,2).every(p=>p.weight===1));
+ R.undo(g);
+ assert.equal(R.rosterGroups(g).out.length,2);
+ assert.equal(R.rosterGroups(g).absent.length,1);
+});
+test('roster manager protects a current assignment and allows a teacher-confirmed revival at review',()=>{
+ const g=make();
+ R.moveRoster(g,['c'],'exit');R.drawName(g,()=>0);
+ assert.equal(R.canMoveRoster(g,'c','restore'),false);
+ assert.throws(()=>R.moveRoster(g,['b'],'exit'));
+ R.drawTask(g,()=>0);
+ assert.equal(R.canMoveRoster(g,'c','restore'),true);
+ const before=JSON.stringify(g.assignments);
+ R.moveRoster(g,['c'],'restore');
+ assert.equal(JSON.stringify(g.assignments),before);
+ assert.equal(g.phase,'review');
+});
