@@ -1,5 +1,5 @@
 /* V7.0 — manual classroom picker. No DOM, storage, or automatic grading. */
-export const VERSION='V7.0.0';
+export const VERSION='V7.1.0';
 export const COLORS=['#643ab1','#e6b447','#176b61','#96345b','#315ba2','#e99a49','#247d53','#f5d679'];
 export const WEIGHTS=[1,2,3,4,8];
 const EVENTS=[
@@ -53,6 +53,41 @@ export const activeStudents=c=>c.students.filter(p=>!p.safe&&!p.absent&&!p.hidde
 export function namePool(c,exclude=[]){
  return activeStudents(c).filter(p=>!exclude.includes(p.id)).map((p,i)=>({id:p.id,playerId:p.id,kind:'name',label:p.name,fullName:p.name,weight:p.weight,badge:p.weight>1?'×'+p.weight:'',colorIndex:i%8,color:COLORS[i%COLORS.length]}));
 }
+/** A real ticket is a distinct, equally sized sector, not a weighted wedge.
+ * Anchor the largest group and spread all other groups across the gaps.
+ * If the largest group has <= half the tickets, the cyclic wheel has no
+ * adjacent tickets for the same pupil. If it has > half, distribute the
+ * unavoidable adjacent tickets evenly. Selection and geometry share this list.
+ */
+export function nameTicketPool(c,exclude=[]){
+ const groups=namePool(c,exclude).sort((a,b)=>b.weight-a.weight);
+ if(!groups.length)return [];
+ const anchor=groups[0],count=anchor.weight;
+ const others=groups.slice(1),remaining=others.reduce((sum,g)=>sum+g.weight,0);
+ const gaps=Array.from({length:count},()=>[]);
+ const ticket=(g,index)=>({...g,id:JSON.stringify([g.playerId,index+1]),weight:1,badge:'',ticketIndex:index+1,ticketTotal:g.weight});
+ let cursor=0;
+ for(const g of others){
+  for(let i=0;i<g.weight;i++){
+   const at=remaining<count?Math.floor(cursor*count/remaining):cursor%count;
+   gaps[at].push(ticket(g,i));cursor++;
+  }
+ }
+ return gaps.flatMap((gap,i)=>[ticket(anchor,i),...gap]);
+}
+export function searchStudents(c,query){
+ const fold=s=>normalize(s).normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[đĐ]/g,'d').toLocaleLowerCase('vi-VN');
+ const q=fold(query);if(!q)return [];
+ const tokens=q.split(' ');
+ return c.students.filter(p=>tokens.every(t=>fold(p.name).includes(t)));
+}
+export function addStudent(c,name,id=newId()){
+ if(c.phase!=='names')throw Error('Chỉ thêm học sinh giữa các lượt.');
+ const value=normalize(name);
+ if(value.length<2||value.length>200||!String(id)||c.students.length>=100)throw Error('Nhập họ tên hợp lệ; tối đa 100 học sinh mỗi lớp.');
+ if(c.students.some(p=>p.id===String(id)))throw Error('Mã học sinh bị trùng.');
+ checkpoint(c);const p=makeStudent(id,value);c.students.push(p);audit(c,'teacher','Thêm học sinh: '+p.name);return p;
+}
 export function taskPool(c){
  const pool=c.slots.filter(s=>s.enabled&&(!c.bonusDue||s.lucky));
  return pool.map((s,i)=>({...s,kind:'question',slotKind:s.kind,weight:1,color:s.color||COLORS[i%COLORS.length],colorIndex:i%8,fullLabel:s.label,compactLabel:s.label}));
@@ -78,7 +113,7 @@ export function drawName(c,rng=Math.random){
  const draws=[];
  const ids=[];
  for(let i=0;i<count;i++){
-  const available=namePool(c,ids),chosen=choose(available,rng);ids.push(chosen.id);draws.push({pool:available,winnerId:chosen.id});
+  const available=nameTicketPool(c,ids),chosen=choose(available,rng);ids.push(chosen.playerId);draws.push({pool:available,winnerId:chosen.id,studentId:chosen.playerId});
  }
  c.selected=ids;c.assignments=ids.map(id=>({studentId:id,slot:null,outcome:null}));c.phase='tasks';
  audit(c,'names','Gọi tên: '+ids.map(id=>c.students.find(p=>p.id===id).name).join(' · '));
