@@ -99,6 +99,21 @@ export function setOutcome(c,id,outcome){
  const a=c.assignments.find(x=>x.studentId===id);if(!a)throw Error('Không có học sinh này trong lượt.');
  checkpoint(c);a.outcome=outcome;
 }
+export function changeParticipant(c,id,targetId,action){
+ if(c.phase!=='review')throw Error('Chỉ xác nhận sau khi quay ra thẻ.');
+ const assignment=c.assignments.find(a=>a.studentId===id),target=activeStudents(c).find(p=>p.id===targetId);
+ if(!assignment||!target||c.selected.includes(targetId)||assignment.outcome)throw Error('Chọn bạn khác đang trong vòng trước khi xác nhận kết quả.');
+ if(action==='substitute'&&assignment.slot.event!=='substitute'||action==='twins'&&(assignment.slot.event!=='twins'||c.assignments.length!==1)||!['substitute','twins'].includes(action))throw Error('Thẻ không cho phép thao tác này.');
+ checkpoint(c);
+ if(action==='substitute'){
+  c.selected=c.selected.map(x=>x===id?targetId:x);
+  assignment.studentId=targetId;
+  audit(c,'substitute',target.name+' đồng ý trả bài thay.');
+ }else{
+  c.selected.push(targetId);c.assignments.push({studentId:targetId,slot:null,outcome:null});c.phase='tasks';
+  audit(c,'twins',target.name+' cùng tham gia trả bài.');
+ }
+}
 export function finishTurn(c){
  if(c.phase!=='review'||!c.assignments.length||c.assignments.some(a=>!a.outcome))throw Error('Hãy xác nhận kết quả cho từng học sinh.');
  checkpoint(c);
