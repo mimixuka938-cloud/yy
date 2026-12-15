@@ -1,11 +1,11 @@
-# Vòng quay tử thần V6.6.0 · Lịch sử & Địa lí 7
+# Vòng quay tử thần V6.6.1 · Lịch sử & Địa lí 7
 
 Trò chơi ôn tập bằng tiếng Việt cho giáo viên trình chiếu trên TV lớp học. Vòng thứ nhất chọn học sinh; vòng thứ hai giao một gói câu hỏi cố định, ngẫu nhiên hoặc hỗn hợp. Điểm game giữ riêng; sổ KTTX nội bộ ghi từng bài làm và cần giáo viên duyệt, không kết nối với sổ điểm nhà trường.
 
-## Thay đổi V6.6.0 — mốc tự luận có số câu cụ thể
+## Thay đổi V6.6.1 — mốc tự luận có số câu cụ thể
 
 - Vòng nhiệm vụ TV ưu tiên hiện các ô **TL 01, 02, 03, 04, 05, 06, 07**, **TL 01+02**, **TL 06+07**, **TL 01+02+03**, **TL 05+06+07**, **TL 01–07** và nhiều tổ hợp có số thực khi nguồn câu tương ứng đang bật.
-- Mỗi mốc đánh số cố định chỉ trỏ đến đúng tổ hợp câu ấy; không gộp những câu khác dưới một tên tổ hợp chính xác. Nếu ngân hàng lớn, các mẫu khác được đưa vào nhóm tổng hợp có danh sách đối chiếu đầy đủ.
+- Các lát mỏng vẫn cố gắng in mã TL đánh số theo chiều bán kính; mã đầy đủ và xác suất luôn đọc được qua bảng đối chiếu.\n- Mỗi mốc đánh số cố định chỉ trỏ đến đúng tổ hợp câu ấy; không gộp những câu khác dưới một tên tổ hợp chính xác. Nếu ngân hàng lớn, các mẫu khác được đưa vào nhóm tổng hợp có danh sách đối chiếu đầy đủ.
 - Tại **Số ô & xác suất**, xem số ô thực trên vòng, tổng xác suất, các tổ hợp thành viên của nhóm và họ tên/mã câu nguồn. Vòng không rút lại kết quả, xác suất không đổi.
 - Thêm kiểm thử hồi quy các mốc 01–07, 01+02, 06+07, tình huống thiếu nguồn câu, giới hạn số lát, xác suất và kết quả chọn.
 
