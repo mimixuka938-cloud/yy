@@ -273,3 +273,14 @@
 @media(prefers-reduced-motion:reduce) {
  .v67-oral-controls button { transition:none!important; }
 }
+
+/* V6.8 — readable wheel projection and transparent probability comparison. */
+.v68-view-switch { display:flex;flex-wrap:wrap;gap:8px;margin:8px 0 12px; }
+.v68-view-switch .outline-button { min-height:40px;padding:8px 12px;font-size:clamp(14px,1vw,17px); }
+.v68-view-switch .outline-button.is-active { background:#285c4d;color:#fff7d9;border-color:#9be5c4;box-shadow:inset 0 0 0 1px #9be5c4; }
+.v68-view-switch .outline-button:focus-visible { outline:3px solid #ffeaa0;outline-offset:2px; }
+.v68-probability-members { display:grid;gap:5px;max-height:280px;overflow:auto;padding:6px 3px; }
+.v68-probability-member { display:flex;align-items:flex-start;justify-content:space-between;gap:12px;padding:5px 8px;border-bottom:1px solid #ffffff24; }
+.v68-probability-member span { min-width:0;overflow-wrap:anywhere; }
+.v68-probability-member strong { flex:0 0 auto;font-variant-numeric:tabular-nums;color:#ffe1a5; }
+@media(max-width:560px){ .v68-view-switch .outline-button { flex:1 1 180px; } }
