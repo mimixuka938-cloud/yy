@@ -1,5 +1,5 @@
 import * as rules from './v3-rules.mjs?v=6.7.0';
-import {projectTaskWheel} from './task-wheel-view.mjs?v=6.8.0';
+import {projectTaskWheel,equalTaskWheel} from './task-wheel-view.mjs?v=6.9.0';
 import {slotQuestionExposure} from './wheel-slots.mjs?v=5.1.1';
 import {drawWheel,animateWheel,skipWheel,random} from './wheel.mjs?v=6.6.1';
 import {configureAudio,unlockAudio,setAudioScene,playAudioCue,previewAudio,stopAllAudio} from './audio.mjs?v=5.1.1';
@@ -77,8 +77,7 @@ export function createV3App(ctx){
  const setGame=next=>{const previous=s();ctx.onSessionChange?.(previous,next);ctx.setSession(next);return next;};
  const persist=(next,{render=true}={})=>{const previous=s(),priorLedger=structuredClone(ctx.state().kttx);setGame(next);const ok=ctx.save();if(!ok){ctx.setSession(previous);ctx.state().kttx=priorLedger;ctx.toast('Không thể lưu lượt này. Trạng thái đã được khôi phục; hãy kiểm tra bộ nhớ hoặc tab khác.');}if(render)ctx.render();return ok;};
  const ui=()=>s().ui||(s().ui={});
- const projectForWheel=(entries,winningId=null)=>projectTaskWheel(entries,winningId,
-  ui().taskWheelMode==='exact'?{threshold:Number.POSITIVE_INFINITY}:{});
+ const projectForWheel=(entries,winningId=null)=>ui().taskWheelMode==='exact'?projectTaskWheel(entries,winningId,{threshold:Number.POSITIVE_INFINITY}):equalTaskWheel(entries,winningId);
  const activePlayer=()=>person(s(),part()?.playerId);
  const slotMode=()=>(s().turn?.settings||s().settings).taskMode==='slots';
  const templateMode=()=>(s().turn?.settings||s().settings).taskMode==='templates';
@@ -206,11 +205,11 @@ export function createV3App(ctx){
   const tlPins=taskView?.entries.filter(e=>e.exactNumbers)||[];
   const pinCodes=['TL 01+02','TL 06+07','TL 01–07']
     .filter(code=>tlPins.some(item=>item.label===code)).join(' · ');
-  const groupNotice=taskView?.grouped?'<p class="v61-group-note"><strong>'+tasks+' mẫu gói</strong> · <strong>'+tlPins.length+' mốc TL đánh số</strong>'+(pinCodes?' như '+esc(pinCodes):'')+'. Các tổ hợp còn lại được nhóm; xác suất không đổi.</p>':'';
+  const groupNotice=taskView?.grouped?'<p class="v61-group-note"><strong>'+tasks+' mẫu gói</strong> · <strong>'+tlPins.length+' mốc TL đánh số</strong>'+(pinCodes?' như '+esc(pinCodes):'')+'. Các tổ hợp còn lại được nhóm; xác suất không đổi. Lát đều chỉ để dễ đọc.</p>':'';
   const toolbar='<div class="v5-corner v5-corner-left">'+B('v5-max-menu',icon('list')+'<span>Menu</span>','outline-button','aria-expanded="'+!!ui().maxMenu+'" '+(ctx.spinning()?'disabled':''))+B('teacher-roster',icon('shield')+'<span>Giáo viên</span>','outline-button v6-teacher-corner',ctx.spinning()?'disabled':'')+'</div><div class="v5-corner v5-corner-right">'+B('sound',icon(settings().sound?'volume':'mute'),'icon-button','aria-label="'+(settings().sound?'Tắt âm thanh':'Bật âm thanh')+'"')+B('fullscreen',icon('fullscreen'),'icon-button','aria-label="Toàn màn hình"')+B('v5-tv-layout',icon('minimize'),'icon-button','aria-label="Hiện bố cục điều khiển đầy đủ" '+(ctx.spinning()?'disabled':''))+'</div>';
   const menu=ui().maxMenu?'<div class="v5-menu-shade" data-action="v5-max-menu"></div><aside class="v5-max-menu" role="dialog" aria-label="Menu lớp học"><div class="v5-menu-title"><strong>'+esc(ctx.getClass().name)+' · Lượt '+String(s().round).padStart(2,'0')+'</strong>'+B('v5-max-menu',icon('close'),'text-button','aria-label="Đóng menu"')+'</div><p>'+esc(ctx.deck()?.title||'Bộ câu hỏi')+'</p>'+modeControls+(twins?focusControls():'')+'<div class="v5-menu-grid">'+[['teacher-roster','shield','Giáo viên can thiệp'],['safe-roster','shield','Đã thoát vòng · Thêm lại'],['classes','users','Danh sách lớp'],['bank','book','Đề cương & phiếu'],['filters','filter','Phạm vi câu'],['v5-template-settings','wheel','Gói nhiệm vụ'],['kttx','trophy','Sổ KTTX'],['settings','settings','Âm thanh & TV'],['tasks','edit','Sửa lỗi'],['history','history','Lịch sử'],['rules','help','Luật chơi']].map(([action,ico,label])=>B(action,icon(ico)+label,'outline-button')).join('')+'</div><div class="row wrap">'+B('undo',icon('undo')+' Hoàn tác lượt','outline-button',!s().history.length?'disabled':'')+B('v5-tv-layout',icon('minimize')+' Bố cục điều khiển','outline-button')+'</div></aside>':'';
   const context='<aside class="v5-max-context"><div class="eyebrow">'+esc(ctx.getClass().name)+' · LƯỢT '+String(s().round).padStart(2,'0')+'</div><h2>'+(names?'Ai lên bảng<br>hôm nay?':s().turn?.bonusRound&&!s().turn?.eventUsed?'Vòng thẻ<br>may mắn':'Gói thử thách<br>nào đang chờ?')+'</h2>'+(names?modeControls:'<strong class="v5-current-student">'+esc(activePlayer()?.name)+'</strong>') +'<div class="v5-scope-pills">'+(names?'<span>'+eligible+' bạn trong vòng</span>':'<span>'+ctx.questions().length+' câu nguồn</span><span>'+(s().turn?.bonusRound&&!s().turn?.eventUsed?'✨ '+events+' thẻ may mắn':tasks+' mẫu · '+events+' thẻ')+'</span>')+'</div>'+luckyRibbon(names)+(names?safeQuickButton():'')+groupNotice+'<p class="v5-press-hint">Bấm tâm vòng để quay<br><kbd>Space</kbd> cũng được</p></aside>';
-  const reading=twins?'<div class="v5-twin-labels">'+pointerPreview(0,true,true)+pointerPreview(1,true,true)+'</div>':'<aside class="v5-max-reading">'+pointerPreview(0,names)+B('wheel-map',icon('list')+(names?' Họ tên & số vé':' Số ô & xác suất'),'outline-button')+'<p>'+(names?'Họ tên đầy đủ · hai bạn khác nhau':taskView?.grouped?'Mỗi lát là một nhóm nhiệm vụ. Quay xong sẽ hiện <b>đúng số câu cụ thể</b> của gói trúng.':templateMode()?'6 TN = sáu câu ngẫu nhiên<br>TN 06 = câu số 6':'Trúng số nào, làm đúng số đó')+'</p></aside>';
+  const reading=twins?'<div class="v5-twin-labels">'+pointerPreview(0,true,true)+pointerPreview(1,true,true)+'</div>':'<aside class="v5-max-reading">'+pointerPreview(0,names)+B('wheel-map',icon('list')+(names?' Họ tên & số vé':' Số ô & xác suất'),'outline-button')+'<p>'+(names?'Họ tên đầy đủ · hai bạn khác nhau':taskView?.grouped?'Các lát đều để dễ đọc; xem bảng để biết xác suất thật. Quay xong sẽ hiện <b>đúng số câu cụ thể</b> của gói trúng.':templateMode()?'6 TN = sáu câu ngẫu nhiên<br>TN 06 = câu số 6':'Trúng số nào, làm đúng số đó')+'</p></aside>';
   const footerButtons=twins?'<div class="v5-twin-quick">'+B('v5-max-menu',icon('users')+' '+(settings().twinFocus==='sequence'?'A → B':twinFocus()==='both'?'Hai vòng':'Phóng '+(twinFocus()==='0'?'A':'B')),'outline-button',ctx.spinning()?'disabled':'')+'</div>':'';
   return '<div class="v5-max-scene v6-max-scene" data-twins="'+twins+'" data-focus="'+(twins?twinFocus():'single')+'" data-kind="'+(names?'names':'tasks')+'">'+toolbar+(twins?luckyRibbon(names):context)+wheelMarkup(0,names,disabled)+(twins?wheelMarkup(1,true,disabled):'')+reading+footerButtons+(ctx.spinning()?'<div class="v5-skip">'+B('skip-effect',icon('skip')+' Bỏ qua hiệu ứng','outline-button')+'</div>':'')+(!pool.length&&!ctx.spinning()?'<div class="v5-empty-pool"><strong>Chưa có ô hợp lệ</strong><p>Mở Bộ lọc để xem câu còn thiếu hoặc Sửa lỗi để hoàn tất nhiệm vụ.</p>'+B('filters','Mở bộ lọc','primary-button')+'</div>':'')+menu+'</div>';
  }
@@ -362,8 +361,8 @@ export function createV3App(ctx){
  }
  function skip(){skipRequested=true;document.querySelectorAll('#stage canvas').forEach(canvas=>skipWheel(canvas));stopAllAudio();}
  function recover(){if(s().pendingDraw)setGame(rules.resolvePending(s(),s().pendingDraw.id));}
- function resetUi(){const old=s().ui||{},cache=old.perParticipant||{};if(part())delete cache[part().playerId];s().ui={timers:old.timers||{},perParticipant:cache};}
- function rememberParticipantUi(next){const previous=ui(),cache=previous.perParticipant||{},current=part();if(current){const draft={...previous};delete draft.timers;delete draft.perParticipant;cache[current.playerId]=draft;}next.ui={...(cache[next.turn?.activeParticipantId]||{}),timers:previous.timers||{},perParticipant:cache};return next;}
+ function resetUi(){const old=s().ui||{},cache=old.perParticipant||{};if(part())delete cache[part().playerId];s().ui={timers:old.timers||{},perParticipant:cache,taskWheelMode:old.taskWheelMode||'compact'};}
+ function rememberParticipantUi(next){const previous=ui(),cache=previous.perParticipant||{},current=part();if(current){const draft={...previous};delete draft.timers;delete draft.perParticipant;cache[current.playerId]=draft;}next.ui={...(cache[next.turn?.activeParticipantId]||{}),timers:previous.timers||{},perParticipant:cache,taskWheelMode:previous.taskWheelMode||'compact'};return next;}
  function updateTimer(){const timer=$('#v3-timer');if(!timer)return;const timers=ui().timers||{},current=timers[part()?.playerId];const seconds=current?.end?Math.max(0,Math.ceil((current.end-Date.now())/1000)):current?.remaining??((s().turn?.settings.timerSeconds||0)+(part()?.effects?.extraSeconds||part()?.effects?.bonusSeconds||0));timer.textContent=seconds+'s';timer.dataset.ended=seconds===0?'true':'false';}
  function readCorrectionDraft(){return [0,1,2].map(i=>({term:$('#v3-term-'+i)?.value.trim()||'',questionId:$('#v3-term-source-'+i)?.value||''}));}
  function tasksBody(){
@@ -373,20 +372,20 @@ export function createV3App(ctx){
  function wheelMapBody(){
   const names=s().pendingDraw?s().pendingDraw.kind==='names':s().phase==='idle',list=s().pendingDraw?.entries?.map(presentEntry)||(names?nameLeaves():questionLeaves()),total=list.reduce((sum,e)=>sum+e.weight,0),format=value=>Number(value).toLocaleString('vi-VN',{maximumFractionDigits:2});
   const projection=names?null:projectForWheel(individualWheelEntries(list));
-  const visible=projection?.grouped?projection.entries:list;
+  const visible=projection?projection.entries:list;
   const exactMode=ui().taskWheelMode==='exact';
   const switcher=names?'':'<div class="v68-view-switch" role="group" aria-label="Cách hiển thị vòng nhiệm vụ">'+
-    B('wheel-view-compact','Dễ nhìn · tối đa 24 ô','outline-button'+(!exactMode?' is-active':''),'aria-pressed="'+(!exactMode)+'"')+
-    B('wheel-view-exact','Chi tiết · mọi ô gốc','outline-button'+(exactMode?' is-active':''),'aria-pressed="'+exactMode+'"')+'</div>';
+    B('wheel-view-compact','Ô đều · tối đa 24 ô','outline-button'+(!exactMode?' is-active':''),'aria-pressed="'+(!exactMode)+'"')+
+    B('wheel-view-exact','Theo xác suất · mọi ô gốc','outline-button'+(exactMode?' is-active':''),'aria-pressed="'+exactMode+'"')+'</div>';
   const byId=new Map(list.map(entry=>[entry.id,entry]));
-  let html=switcher+'<div class="notice">'+visible.length+' ô trên vòng'+(projection?.grouped?' (gộp từ '+list.length+' mẫu gói và thẻ), mỗi ô vẫn đúng tổng xác suất của các mẫu bên trong':'')+'. '+(names?'Sinh đôi chọn hai học sinh khác nhau, theo số vé.':'Mốc TL 01+02, TL 06+07 và TL 01–07 là câu cố định nếu đang có trong bộ đề. Các nhóm TL còn lại có thể chứa nhiều tổ hợp; bấm mở để xem đầy đủ.')+'</div><div class="v3-probability-list">'+visible.map((entry,index)=>{
+  let html=switcher+(projection?.equalSectors?'<p class="help">Các lát có góc bằng nhau để dễ đọc; kích thước lát không biểu thị xác suất. Bảng dưới ghi xác suất thật.</p>':'')+'<div class="notice">'+visible.length+' ô trên vòng'+(projection?.grouped?' (gộp từ '+list.length+' mẫu gói và thẻ), xác suất thật bằng tổng xác suất của các mẫu bên trong':'')+'. '+(names?'Sinh đôi chọn hai học sinh khác nhau, theo số vé.':'Mốc TL 01+02, TL 06+07 và TL 01–07 là câu cố định nếu đang có trong bộ đề. Các nhóm TL còn lại có thể chứa nhiều tổ hợp; bấm mở để xem đầy đủ.')+'</div><div class="v3-probability-list">'+visible.map((entry,index)=>{
    const members=entry.kind==='task-group'?(entry.memberIds||[]).map(id=>byId.get(id)).filter(Boolean):[entry];
    const group=entry.kind==='task-group';
    const details=group&&!entry.exactNumbers&&members.length>1
     ?'<details class="v66-legend-details"><summary>Đối chiếu '+members.length+' tổ hợp và xác suất từng tổ hợp</summary><div class="v68-probability-members">'+
        members.map(item=>'<div class="v68-probability-member"><span>'+esc(item.fullLabel||item.label)+'</span><strong>'+Number(total?item.weight/total*100:0).toLocaleString('vi-VN',{maximumFractionDigits:4})+'%</strong></div>').join('')+
      '</div></details>':'';
-   return '<div class="'+(entry.exactNumbers?'v66-exact-essay':'')+'"><strong>'+(names?'':'Ô '+(index+1)+' · ')+esc(entry.fullLabel||entry.label)+'</strong><span>'+(group?(entry.exactNumbers?'TL cố định':members.length+' mẫu'):names?format(entry.weight)+' vé':entry.kind==='event'?'Thẻ':(entry.taskCount||entry.questionIds?.length||1)+' câu')+'</span><b>'+format(total?entry.weight/total*100:0)+'%</b>'+details+'</div>';
+   return '<div class="'+(entry.exactNumbers?'v66-exact-essay':'')+'"><strong>'+(names?'':'Ô '+(index+1)+' · ')+esc(entry.fullLabel||entry.label)+'</strong><span>'+(group?(entry.exactNumbers?'TL cố định':members.length+' mẫu'):names?format(entry.weight)+' vé':entry.kind==='event'?'Thẻ':(entry.taskCount||entry.questionIds?.length||1)+' câu')+'</span><b>'+format(total?(entry.probabilityWeight??entry.weight)/total*100:0)+'%</b>'+details+'</div>';
   }).join('')+'</div>';
   if(!names){
    const status=rules.questionPoolStatus(s(),ctx.questions(),deckOptions()),exposure=templateMode()?status.questionExposure||[]:slotMode()?slotQuestionExposure(list):[];
