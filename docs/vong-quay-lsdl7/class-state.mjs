@@ -3,6 +3,22 @@ export function canEditClassRoster(state, classId) {
   const game = state?.sessions?.[classId];
   return !game || (game.phase === 'idle' && !game.turn && !game.pendingDraw);
 }
+/** Switching classrooms is lightweight even with many large saved game histories. */
+export function selectClassSafely(state, classId, save) {
+  if (!state?.classes?.some(c=>c.id===classId)) throw new Error('Không tìm thấy lớp học cần chuyển.');
+  if (typeof save!=='function') throw new Error('Chưa có chức năng lưu dữ liệu.');
+  if (state.selectedClassId===classId) return true;
+  const previous=state.selectedClassId;
+  state.selectedClassId=classId;
+  try {
+    if (save()) return true;
+  } catch (error) {
+    state.selectedClassId=previous;
+    throw error;
+  }
+  state.selectedClassId=previous;
+  return false;
+}
 export function applyClassChange(state, change, save) {
   if (!state || !Array.isArray(state.classes) || typeof change !== 'function' || typeof save !== 'function')
     throw new Error('Thao tác lớp không hợp lệ.');
