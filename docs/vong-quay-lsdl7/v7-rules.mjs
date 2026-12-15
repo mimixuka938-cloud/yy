@@ -1,5 +1,5 @@
 /* V7.0 — manual classroom picker. No DOM, storage, or automatic grading. */
-export const VERSION='V7.4.0';
+export const VERSION='V7.4.1';
 export const COLORS=['#643ab1','#e6b447','#176b61','#96345b','#315ba2','#e99a49','#247d53','#f5d679'];
 export const WEIGHTS=[1,2,3,4,8];
 const EVENTS=[
@@ -81,10 +81,10 @@ export function deleteStudents(c,ids){
  audit(c,'teacher','Xóa '+ids.length+' học sinh khỏi lớp và tất cả vé tên tương ứng');
  return ids.length;
 }
-export function deleteClasses(data,ids){
+export function deleteClasses(data,ids,{discardPending=false}={}){
  if(!Array.isArray(ids)||!ids.length||new Set(ids).size!==ids.length||ids.some(id=>!data.classes.some(c=>c.id===id)))throw Error('Chọn đúng lớp cần xóa.');
  const selected=new Set(ids),targets=data.classes.filter(c=>selected.has(c.id));
- if(targets.some(c=>c.phase!=='names'))throw Error('Hoàn thành lượt đang chơi của các lớp cần xóa trước.');
+ if(targets.some(c=>c.phase!=='names')&&discardPending!==true)throw Error('Xác nhận hủy lượt chơi chưa hoàn thành trước khi xóa lớp.');
  data.classes=data.classes.filter(c=>!selected.has(c.id));
  if(!data.classes.length)data.classes.push(makeClass(newId(),'Lớp mới',[]));
  if(!data.classes.some(c=>c.id===data.selectedClassId))data.selectedClassId=data.classes[0].id;
