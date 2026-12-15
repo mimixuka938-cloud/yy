@@ -167,8 +167,9 @@ export function createV3App(ctx){
  function luckyRibbon(names=false){
   const c=rules.luckyScheduleStatus(s());
   const special=c.bonusActive||(names&&c.bonusDue);
-  const title=special?'✨ LƯỢT MAY MẮN':'✨ MAY MẮN SAU 3 LƯỢT';
-  const detail=special?(names?'Lượt này gọi tên rồi quay thẻ may mắn!':'Quay một thẻ may mắn trước khi nhận bài.')
+  const claimed=!!s().turn?.bonusRound&&!!s().turn?.eventUsed;
+  const title=claimed?'✨ ĐÃ NHẬN THẺ MAY MẮN':special?'✨ LƯỢT MAY MẮN':'✨ MAY MẮN SAU 3 LƯỢT';
+  const detail=claimed?'Tiếp tục làm bài để hoàn thành lượt đặc biệt.':special?(names?'Lượt này gọi tên rồi quay thẻ may mắn!':'Quay một thẻ may mắn trước khi nhận bài.')
     :c.bonusDue?'Lượt kế tiếp mở vòng thẻ may mắn.'
       :'Đã trả bài '+c.normalCompleted+'/3 lượt · còn '+c.remaining+' lượt.';
   return '<div class="v62-lucky-ribbon '+(special?'is-special':'')+'" role="status"><strong>'+title+'</strong><span>'+detail+'</span></div>';
@@ -418,7 +419,7 @@ export function createV3App(ctx){
    const targetId=$('#v3-target-choice')?.value||ui().targetId||ev.targetId||ev.targetIds?.[0];
    const consent=!!$('#v3-consent')?.checked;
    if(ev.id==='substitute'&&!consent){ctx.toast('Cần bạn được chọn đồng ý trước khi nhận vị trí trả lời thay.');return true;}
-   const next=rules.applyEvent(s(),{choiceId,targetId,consent,questions:ctx.questions(),...deckOptions(),rng:random});setGame(next);resetUi();if(['twin','substitute'].includes(ev.id))ui().revealParticipants=true;ctx.save();ctx.render();return true;
+   const next=rules.applyEvent(s(),{choiceId,targetId,consent,questions:ctx.questions(),...deckOptions(),rng:random});pointerReadouts=[null,null];setGame(next);resetUi();if(['twin','substitute'].includes(ev.id))ui().revealParticipants=true;ctx.save();ctx.render();return true;
   }
   if(action==='v3-event-choice'){ui().selectedChoice=el.dataset.id;ctx.save();ctx.render();return true;}
   if(action==='v3-share-confirm'){ui().allowSharedQuestion=true;ctx.save();ctx.closeModal();await spin();return true;}
