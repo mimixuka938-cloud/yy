@@ -1,8 +1,15 @@
-# Vòng quay tử thần V6.5.3 · Lịch sử & Địa lí 7
+# Vòng quay tử thần V6.6.0 · Lịch sử & Địa lí 7
 
 Trò chơi ôn tập bằng tiếng Việt cho giáo viên trình chiếu trên TV lớp học. Vòng thứ nhất chọn học sinh; vòng thứ hai giao một gói câu hỏi cố định, ngẫu nhiên hoặc hỗn hợp. Điểm game giữ riêng; sổ KTTX nội bộ ghi từng bài làm và cần giáo viên duyệt, không kết nối với sổ điểm nhà trường.
 
-## Thay đổi V6.5.3 — dùng nhiều lớp an toàn
+## Thay đổi V6.6.0 — mốc tự luận có số câu cụ thể
+
+- Vòng nhiệm vụ TV ưu tiên hiện các ô **TL 01, 02, 03, 04, 05, 06, 07**, **TL 01+02**, **TL 06+07**, **TL 01+02+03**, **TL 05+06+07**, **TL 01–07** và nhiều tổ hợp có số thực khi nguồn câu tương ứng đang bật.
+- Mỗi mốc đánh số cố định chỉ trỏ đến đúng tổ hợp câu ấy; không gộp những câu khác dưới một tên tổ hợp chính xác. Nếu ngân hàng lớn, các mẫu khác được đưa vào nhóm tổng hợp có danh sách đối chiếu đầy đủ.
+- Tại **Số ô & xác suất**, xem số ô thực trên vòng, tổng xác suất, các tổ hợp thành viên của nhóm và họ tên/mã câu nguồn. Vòng không rút lại kết quả, xác suất không đổi.
+- Thêm kiểm thử hồi quy các mốc 01–07, 01+02, 06+07, tình huống thiếu nguồn câu, giới hạn số lát, xác suất và kết quả chọn.
+
+## Nền tảng V6.5.3 — dùng nhiều lớp an toàn
 
 - Mỗi lớp có dữ liệu lượt quay và KTTX riêng. Nút **Chơi lớp này** cho phép chuyển lớp nhanh mà không phải sửa danh sách. Không được sửa danh sách/xóa lớp có lượt chưa kết thúc.
 - Lưu lớp là giao dịch có hoàn tác nếu bộ nhớ trình duyệt đầy hoặc có tab xung đột; xóa lớp chỉ xóa đúng điểm/sổ của lớp ấy sau cảnh báo.
