@@ -1,7 +1,7 @@
 import * as rules from './v3-rules.mjs?v=6.3.0';
 import {projectTaskWheel} from './task-wheel-view.mjs?v=6.2.0';
 import {slotQuestionExposure} from './wheel-slots.mjs?v=5.1.1';
-import {drawWheel,animateWheel,skipWheel,random} from './wheel.mjs?v=6.0.0';
+import {drawWheel,animateWheel,skipWheel,random} from './wheel.mjs?v=6.5.3';
 import {configureAudio,unlockAudio,setAudioScene,playAudioCue,previewAudio,stopAllAudio} from './audio.mjs?v=5.1.1';
 import {esc,icon,questionNumber,questionCode,questionTypeTitle,questionLocation,questionCriterion,questionMeta,individualWheelEntries,optionsHtml} from './ui.mjs?v=5.1.1';
 
@@ -180,7 +180,7 @@ export function createV3App(ctx){
     'v63-safe-trigger','aria-label="Xem '+count+' học sinh đã thoát vòng và thêm lại"');
  }
 
- function footer(){const count=(s().tasks||[]).filter(taskPending).length;return '<div class="stage-footer v3-stage-footer"><span>'+icon('shield')+' V6.2 · đạt trên 50%: gỡ tên ngay · sửa 10 lần/mục</span><div class="row">'+B('tasks','Sửa lỗi'+(count?' ('+count+')':''),'text-button')+B('undo',icon('undo')+' Hoàn tác','text-button',!s().history.length||ctx.spinning()?'disabled':'')+B('history',icon('history')+' Lịch sử','text-button')+'</div></div>';}
+ function footer(){const count=(s().tasks||[]).filter(taskPending).length;return '<div class="stage-footer v3-stage-footer"><span>'+icon('shield')+' V6.5 · đạt trên 50%: gỡ tên ngay · sửa 10 lần/mục</span><div class="row">'+B('tasks','Sửa lỗi'+(count?' ('+count+')':''),'text-button')+B('undo',icon('undo')+' Hoàn tác','text-button',!s().history.length||ctx.spinning()?'disabled':'')+B('history',icon('history')+' Lịch sử','text-button')+'</div></div>';}
  function header(extra=''){return ctx.stageHeader().replace('class="stage-header"','class="stage-header v4-stage-header"').replace('<span class="round-label">',extra+'<span class="round-label">');}
  function participantsStrip(){const turn=s().turn;if(!turn||turn.participants.length<2)return '';return '<div class="v3-participants" role="group" aria-label="Hai học sinh trong lượt">'+turn.participants.map((p,i)=>{const student=person(s(),p.playerId);return '<button class="v3-participant '+(turn.activeParticipantId===p.playerId?'active':'')+' '+(p.status==='graded'?'graded':'')+'" data-action="v3-participant" data-id="'+esc(p.playerId)+'"><span class="participant-number">'+(i+1)+'</span><span><strong>'+esc(student?.name)+'</strong><small>'+(p.result?p.result.correct+'/'+p.result.total+' đúng':p.pack.length?p.grades.length+'/'+p.pack.length+' đã chấm':'Chờ nhận gói')+'</small></span></button>';}).join('')+'</div>';}
  function wheelMarkup(index,names,disabled=false){return '<div class="wheel-zone" data-wheel-index="'+index+'"><div class="wheel-wrap" data-wheel-kind="'+(names?'names':'questions')+'"><div class="v6-energy-ring" aria-hidden="true"></div><div class="wheel-pointer"><svg viewBox="0 0 30 36" aria-hidden="true"><path d="M2 3h26L15 32z"/></svg></div><canvas id="wheel-canvas'+(index?'-2':'')+'" aria-label="'+(names?'Vòng họ và tên học sinh '+(index+1):'Mỗi câu, tổ hợp và thẻ hợp lệ có một ô riêng')+'" role="img"></canvas><button class="wheel-hub" data-action="spin" '+(ctx.spinning()||disabled||ui().maxMenu?'disabled':'')+' aria-label="Quay vòng">'+icon(names&&s().settings.nameMode==='twins'?'users':'wheel')+'<span>QUAY</span></button></div></div>';}
