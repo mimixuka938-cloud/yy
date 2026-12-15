@@ -800,6 +800,46 @@ export function nextTurn(session){
   s.turn=null;s.phase='idle';s.round+=1;s.lastDraw=null;delete s.ui;return s;
 }
 
+/** V6.7: teacher-directed oral Q&A points, separate from assigned-pack grades.
+ * Correct: +1/+2 at the teacher's discretion; wrong oral answer: ALWAYS -2.
+ * This only updates game points. KTTX, answer marks, name odds, and safety
+ * remain untouched. Safe outside an idle turn; do not change frozen draws.
+ */
+export function teacherOralScore(session,{playerId,correct,points=2}={}){
+  const s=edit(session);
+  invariant(!s.pendingDraw && s.phase!=='nameReveal',
+    'Đang quay hoặc công bố kết quả; hãy đợi vòng dừng trước khi cộng/trừ vấn đáp.');
+  invariant(typeof correct==='boolean','Cần xác nhận học sinh trả lời đúng hoặc sai.');
+  invariant(correct ? [1,2].includes(points) : points===2,
+    'Câu đúng cộng 1 hoặc 2 điểm; trả lời sai vấn đáp luôn trừ 2 điểm.');
+  const p=player(s,playerId);
+  invariant(!p.archived&&!p.absent&&p.present!==false,'Học sinh không tham gia lớp hoặc đang vắng.');
+  const before=p.score,requestedDelta=correct?points:-2;
+  const after=Math.max(0,Math.min(10000000,before+requestedDelta));
+  invariant(after!==before,correct?'Điểm đã chạm mức tối đa.':'Học sinh đã ở 0 điểm, không thể trừ thêm.');
+  p.score=after;
+  addLog(s,'teacher-oral-score',{playerId,reason:correct?'Vấn đáp đúng':'Vấn đáp sai',
+    requestedDelta,delta:after-before,before,after});
+  return s;
+}
+
+/** Undo only the latest teacher oral adjustment, never an entire classroom turn.
+ * If a later action changes the score, refuse rather than corrupt its result.
+ */
+export function undoTeacherOralScore(session,{playerId}={}){
+  const s=edit(session);
+  invariant(!s.pendingDraw&&s.phase!=='nameReveal','Hãy đợi vòng quay dừng trước khi hoàn tác điểm.');
+  const last=s.log.at(-1);
+  invariant(last?.type==='teacher-oral-score','Chỉ hoàn tác được lần cộng/trừ vấn đáp vừa thực hiện.');
+  invariant(!playerId||last.playerId===playerId,'Học sinh không khớp lần điều chỉnh gần nhất.');
+  const p=player(s,last.playerId);
+  invariant(p.score===last.after,'Điểm đã thay đổi sau đó; không thể hoàn tác tự động.');
+  p.score=last.before;
+  addLog(s,'teacher-oral-undo',{playerId:last.playerId,reason:'Giáo viên hoàn tác điểm vấn đáp',
+    before:last.after,after:last.before,undoneLogId:last.id,delta:last.before-last.after});
+  return s;
+}
+
 // V6 teacher controls are deliberate, auditable changes between completed turns.
 // Hide is not absence, safe is not deletion, and returning an already-safe pupil
 // keeps their previous scores and credited source history intact.
