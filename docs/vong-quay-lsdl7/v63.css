@@ -232,3 +232,19 @@
 @media (max-width:680px) {
  .class-layout .class-cards { max-height:32dvh; }
 }
+
+
+/* V6.6: numbered TL milestone sectors and readable exact source legend. */
+.v3-probability-list>div.v66-exact-essay {
+ border-color:#e2c078;
+ background:linear-gradient(125deg,#fff6dd,#f9eefc);
+}
+.v3-probability-list .v66-exact-essay strong {font-weight:850;color:#68418c;}
+.v66-legend-details {grid-column:1/-1;min-width:0;border-top:1px solid #a48ab3;padding-top:7px;}
+.v66-legend-details summary {cursor:pointer;font-weight:750;color:#68518a;line-height:1.35;}
+.v66-legend-details summary:focus-visible {outline:2px solid #dba65d;outline-offset:3px;}
+.v66-legend-details p {margin:8px 0 0;overflow-wrap:anywhere;font-size:14px;line-height:1.65;}
+@media(max-width:680px) {
+ .v3-probability-list>div {gap:5px;grid-template-columns:minmax(0,1fr) auto auto;}
+ .v66-legend-details p {font-size:13px;}
+}
