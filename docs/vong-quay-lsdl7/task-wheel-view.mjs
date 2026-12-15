@@ -90,7 +90,7 @@ function compact(g,index,total){
   memberIds:g.members.map(e=>e.id),groupKey:g.key,groupsTotal:total};
 }
 /** Returns one wheel of readable group sectors plus the precise winner mapping. */
-export function projectTaskWheel(entries,winningId=null,{threshold=24,targetShare=.045,maxGroups=24}={}){
+export function projectTaskWheel(entries,winningId=null,{threshold=42,targetShare=.033,maxGroups=45,maxPins=TL_MILESTONES.length}={}){
  if(!Array.isArray(entries))throw new TypeError('Phải có các ô nhiệm vụ.');
  const originals=entries.map(e=>({...e,memberIds:[e.id]}));
  const winner=winningId===null?-1:originals.findIndex(e=>e.id===winningId);
@@ -111,7 +111,7 @@ export function projectTaskWheel(entries,winningId=null,{threshold=24,targetShar
   if(preferred.has(signature)&&!candidates.has(signature))
    candidates.set(signature,{entry,index,numbers,priority:preferred.get(signature)});
  });
- const pinLimit=Math.max(0,Math.min(6,TL_MILESTONES.length,maxGroups-12));
+ const pinLimit=Math.max(0,Math.min(maxPins,TL_MILESTONES.length,maxGroups-6));
  const pins=[...candidates.values()].sort((a,b)=>a.priority-b.priority).slice(0,pinLimit)
    .map(({entry,index,numbers})=>pinnedEssay(entry,index,numbers));
  const pinnedIds=new Set(pins.flatMap(group=>group.members.map(entry=>entry.id)));
@@ -181,7 +181,7 @@ export function projectTaskWheel(entries,winningId=null,{threshold=24,targetShar
  * directly and still renders the true weighted geometry.
  */
 export function equalTaskWheel(entries,winningId=null,options={}){
- const projection=projectTaskWheel(entries,winningId,options);
+ const projection=projectTaskWheel(entries,winningId,{threshold:24,targetShare:.045,maxGroups:24,maxPins:12,...options});
  const taken=new Set(projection.entries.map(e=>e.label));
  const used=new Set();
  const counters=new Map();
