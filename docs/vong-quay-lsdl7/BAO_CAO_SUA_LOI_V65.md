@@ -1,4 +1,4 @@
-# Báo cáo sửa lỗi web Vòng quay tử thần — V6.5.2
+# Báo cáo sửa lỗi web Vòng quay tử thần — V6.5.3
 Ngày: 15/12/2026. Mã nguồn: `docs/vong-quay-lsdl7/`. Phạm vi: web dùng chung cho nhiều lớp học, không gắn cứng vào lớp 7C.
 
 ## 1. Những hạng mục đã sửa trong mã nguồn
