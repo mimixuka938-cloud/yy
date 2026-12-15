@@ -148,3 +148,28 @@ test('confirmed bulk deletion cancels pending turns only in targeted classes',()
  assert.equal(JSON.stringify(data.classes.find(x=>x.id==='c')),before);
  assert.ok(!data.classes.some(x=>x.id==='a'||x.id==='b'));
 });
+
+test('remove exactly one additional ticket at a time, keeping all sectors equal and identities separate',()=>{
+ const g=R.makeClass('7c','7C',[{id:'a',name:'An'},{id:'b',name:'An'},...Array.from({length:8},(_,i)=>({id:'p'+i,name:'HS '+i}))]);
+ R.adjust(g,'a','multiply',8);
+ for(let remaining=7;remaining>=1;remaining--){
+  R.adjust(g,'a','decrement');
+  const pool=R.nameTicketPool(g);
+  assert.equal(pool.length,9+remaining);assert.equal(pool.filter(e=>e.playerId==='a').length,remaining);
+  assert.equal(pool.filter(e=>e.playerId==='b').length,1);
+  assert.ok(pool.every(e=>e.weight===1));
+  assert.equal(g.students.find(p=>p.id==='a').weight,remaining);
+ }
+ const history=g.history.length;
+ assert.throws(()=>R.adjust(g,'a','decrement'));assert.equal(g.history.length,history);
+ assert.equal(R.nameTicketPool(g).length,10);
+ R.undo(g);assert.equal(g.students[0].weight,2);assert.equal(R.nameTicketPool(g).length,11);
+ R.moveRoster(g,['a'],'hide');assert.throws(()=>R.adjust(g,'a','decrement'));
+});
+test('decrement during review does not change the already selected assignment',()=>{
+ const g=make();R.adjust(g,'a','multiply',8);R.drawName(g,()=>0);R.drawTask(g,()=>0);
+ const before=JSON.stringify(g.assignments);R.adjust(g,'a','decrement');
+ assert.equal(g.students[0].weight,7);assert.equal(JSON.stringify(g.assignments),before);
+ R.setOutcome(g,'a','keep');R.finishTurn(g);
+ assert.equal(R.nameTicketPool(g).filter(e=>e.playerId==='a').length,7);
+});
