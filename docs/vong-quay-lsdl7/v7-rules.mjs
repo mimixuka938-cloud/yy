@@ -1,5 +1,5 @@
 /* V7.0 — manual classroom picker. No DOM, storage, or automatic grading. */
-export const VERSION='V7.1.0';
+export const VERSION='V7.2.0';
 export const COLORS=['#643ab1','#e6b447','#176b61','#96345b','#315ba2','#e99a49','#247d53','#f5d679'];
 export const WEIGHTS=[1,2,3,4,8];
 const EVENTS=[
