@@ -224,3 +224,11 @@
  .v65-class-item {padding:5px;}
  .v65-class-play {min-height:44px;}
 }
+
+/* A large school roster should scroll within the dialog instead of pushing Save offscreen. */
+.class-layout .class-cards { max-height:min(55dvh,570px); overflow-y:auto; overscroll-behavior:contain; padding:3px; }
+.class-layout .class-sidebar { min-width:0; }
+.class-layout .v65-class-item { box-sizing:border-box; }
+@media (max-width:680px) {
+ .class-layout .class-cards { max-height:32dvh; }
+}
