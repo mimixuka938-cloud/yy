@@ -418,6 +418,7 @@ function v3Draw(draw, playerIds, bankIds, taskMode='legacy') {
     if(entries[wheel.winningIndex].id!==wheel.winningId)fail('Kim chỉ không khớp kết quả đã lưu.');
   }
   if(draw.kind==='names'){
+    if(own(draw,'bonusRound'))boolean(draw.bonusRound,'Lượt may mắn đang chờ gọi tên');
     enumeration(draw.mode,new Set(['single','twins']),'Chế độ lượt tên');
     ids(draw.eligibleIds,100,'Học sinh đủ điều kiện');ids(draw.selectedIds,2,'Học sinh được chọn');
     if(draw.selectedIds.length!==(draw.mode==='twins'?2:1)||wheels.length!==draw.selectedIds.length)fail('Lượt Sinh đôi thiếu hai người riêng.');
@@ -459,7 +460,7 @@ function validateSessionV3(s,classroom,bankIds,snapshot=false){
   if(playerIds.size!==classroom.students.length||classroom.students.some(p=>!playerIds.has(p.id)))fail('Phiên V3 không khớp danh sách lớp.');
   for(const p of s.players){
     record(p,'Học sinh');id(p.id);text(p.name,200,'Họ tên');number(p.score,0,10000000,'Điểm game');
-    enumeration(p.weight,new Set([1,2,4,8]),'Số vé tên');number(p.remaining,0,2,'Thời hạn nhân bản',true);
+    enumeration(p.weight,new Set([1,2,3,4,6,8]),'Số vé tên');number(p.remaining,0,2,'Thời hạn nhân bản',true);
     number(p.cooldown,0,100,'Số lượt nghỉ',true);number(p.answered,0,10000000,'Số câu đã trả lời',true);
     for(const key of ['safe','absent','archived','awaitingSafety','onBoard'])boolean(p[key],'Trạng thái '+key);
     if(own(p,'teacherHidden'))boolean(p.teacherHidden,'Giáo viên tạm ẩn tên');
@@ -471,6 +472,13 @@ function validateSessionV3(s,classroom,bankIds,snapshot=false){
     if(p.safe&&(p.weight!==1||p.remaining!==0||p.awaitingSafety))fail('Trạng thái an toàn không khớp hiệu ứng.');
   }
   number(s.revivalCount,0,3,'Số lần hồi sinh',true);boolean(s.octUsed,'Lần nhân tám');
+  if(own(s,'luckyCycle')){
+    const c=record(s.luckyCycle,'Chu kỳ may mắn');
+    number(c.normalCompleted,0,3,'Số lượt trả bài đã hoàn thành trong chu kỳ',true);
+    boolean(c.bonusDue,'Đã mở lượt may mắn');
+    number(c.bonusCompleted,0,1000000,'Số lượt may mắn đã hoàn thành',true);
+    if(c.bonusDue&&c.normalCompleted!==3)fail('Chu kỳ may mắn chưa đủ ba lượt trả bài.');
+  }
   const tasks=list(s.tasks,1000,'Nhiệm vụ sửa V3');unique(tasks.map(t=>t.id),'Nhiệm vụ sửa V3');
   const waiting=new Set();
   for(const task of tasks){
@@ -499,6 +507,7 @@ function validateSessionV3(s,classroom,bankIds,snapshot=false){
       const snap=record(turn.templateSnapshot,'Nguồn đã chốt cho cả lượt');list(snap.questions,500,'Câu nguồn của lượt').forEach(question);unique(snap.questions.map(q=>q.id),'Nguồn đã chốt cho cả lượt');v5Templates(snap.taskTemplates,'Mẫu gói đã chốt cho cả lượt');
     }
     enumeration(turn.mode,new Set(['single','twins']),'Kiểu lượt');boolean(turn.eventUsed,'Biến cố đã dùng');
+    if(own(turn,'bonusRound'))boolean(turn.bonusRound,'Lượt may mắn đang chơi');
     const participants=list(turn.participants,2,'Người trong lượt',1);unique(participants.map(p=>p.playerId),'Người trong lượt');
     ids(turn.participantIds,2,'Mã người trong lượt');
     if(turn.participantIds.length!==participants.length||participants.some(p=>!turn.participantIds.includes(p.playerId)))fail('Danh sách người trong lượt không khớp.');
