@@ -35,18 +35,46 @@ function category(entry){
  if(ds&&(tn||tl||calc))return {key:'task:mixed:ds',label:'GÓI ĐÚNG SAI',event:false};
  if(tn&&calc)return {key:'task:mixed:calc',label:'TN + TÍNH',event:false};
  if(tn)return {key:'task:tn:'+band(n,'TN'),label:band(n,'TN'),event:false};
- if(tl)return {key:'task:tl:'+band(n,'TL'),label:band(n,'TL'),event:false};
+ if(tl)return {key:'task:tl:'+band(n,'TL'),label:n===1?'TL NGẪU NHIÊN':n<=3?'TL TỔ HỢP':n<=6?'TL 4–6 CÂU':'TL NHIỀU CÂU',event:false};
  if(ds||/MALACCA|GUPTA|ĐỊA HÌNH|TỰ NHIÊN.*A.D/u.test(label))
   return {key:'task:tf',label:'ĐÚNG / SAI',event:false};
  if(calc)return {key:'task:calc',label:'TÍNH TOÁN',event:false};
  if(/PHIẾU|CHỌN|CÂU/u.test(label))return {key:'task:sheet',label:'GÓI PHIẾU',event:false};
  return {key:'task:other',label:'GÓI TỔ HỢP',event:false};
 }
+/** Keep meaningful TL source-number milestones on the projected TV wheel.
+ * Other fixed tasks remain eligible, but are only represented by truthful
+ * "other combinations" buckets. Never give a group a false exact label.
+ */
+const TL_MILESTONES=Object.freeze([
+ [1,2,3,4,5,6,7],
+ [1],[2],[3],[4],[5],[6],[7],
+ [1,2],[2,3],[3,4],[4,5],[5,6],[6,7],[1,3],[1,7],
+ [1,2,3],[2,3,4],[3,4,5],[4,5,6],[5,6,7],[1,2,3,4]
+]);
+const keyOfNumbers=numbers=>numbers.join(',');
+function exactEssayNumbers(entry){
+ if(entry?.kind!=='question'||entry.slotKind!=='template')return null;
+ const components=entry.taskTemplate?.components;
+ if(!Array.isArray(components)||!components.length)return null;
+ if(components.some(part=>part.kind!=='fixed'||part.selector?.type!=='essay'||!Array.isArray(part.selector.sourceNumbers)))return null;
+ const numbers=components.flatMap(part=>part.selector.sourceNumbers.map(Number));
+ if(!numbers.length||numbers.some(n=>!Number.isInteger(n)||n<1)||new Set(numbers).size!==numbers.length)return null;
+ return numbers.slice().sort((a,b)=>a-b);
+}
+function pinnedEssay(entry,index,numbers){
+ const label=numbers.length===7&&numbers.every((n,i)=>n===i+1)
+  ?'TL 01–07'
+  :'TL '+numbers.map(n=>String(n).padStart(2,'0')).join('+');
+ const fullLabel='TL '+numbers.map(n=>String(n).padStart(2,'0')).join('/');
+ return {key:'tl:exact:'+keyOfNumbers(numbers),label,fullLabel,pinned:true,
+  event:false,members:[entry],weight:positive(entry.weight),first:index};
+}
 const idOf=(category,index)=>'view:'+category+':'+index;
 function compact(g,index,total){
  const label=g.suffix?g.label+' '+String.fromCharCode(64+Math.min(26,Number(g.suffix))):g.label;
  return {id:idOf(g.key,index),kind:'task-group',label,compactLabel:label,
-  fullLabel:label,weight:g.weight,colorIndex:index%6,count:g.members.length,
+  fullLabel:g.fullLabel||label,exactNumbers:!!g.pinned,weight:g.weight,colorIndex:index%6,count:g.members.length,
   memberIds:g.members.map(e=>e.id),groupKey:g.key,groupsTotal:total};
 }
 /** Returns one wheel of readable group sectors plus the precise winner mapping. */
@@ -59,8 +87,25 @@ export function projectTaskWheel(entries,winningId=null,{threshold=42,targetShar
    originalCount:entries.length,groupCount:entries.length};
  const total=entries.reduce((sum,e)=>sum+positive(e.weight),0);
  if(total<=0)return {grouped:false,entries:originals,winningId,winningIndex:winner,originalCount:entries.length,groupCount:entries.length};
+ // Exact named combinations are separate, true one-template sectors. Reserve
+ // enough sectors for the rest of the bank and for optional game cards.
+ const preferred=new Map();
+ TL_MILESTONES.forEach((numbers,priority)=>preferred.set(keyOfNumbers(numbers),priority));
+ const candidates=new Map();
+ entries.forEach((entry,index)=>{
+  const numbers=exactEssayNumbers(entry);
+  if(!numbers)return;
+  const signature=keyOfNumbers(numbers);
+  if(preferred.has(signature)&&!candidates.has(signature))
+   candidates.set(signature,{entry,index,numbers,priority:preferred.get(signature)});
+ });
+ const pinLimit=Math.max(0,Math.min(TL_MILESTONES.length,maxGroups-6));
+ const pins=[...candidates.values()].sort((a,b)=>a.priority-b.priority).slice(0,pinLimit)
+   .map(({entry,index,numbers})=>pinnedEssay(entry,index,numbers));
+ const pinnedIds=new Set(pins.flatMap(group=>group.members.map(entry=>entry.id)));
  const categorized=new Map();
  entries.forEach((e,index)=>{
+  if(pinnedIds.has(e.id))return;
   const c=category(e);
   if(!categorized.has(c.key))categorized.set(c.key,{...c,members:[],weight:0,first:index});
   const g=categorized.get(c.key);g.members.push(e);g.weight+=positive(e.weight);
@@ -95,7 +140,7 @@ export function projectTaskWheel(entries,winningId=null,{threshold=42,targetShar
  }
  // Safety limit for unusually large user-supplied catalogs: merge the last
  // groups by adjacency without ever losing a member or modifying weight.
- while(groups.length>maxGroups){
+ while(groups.length+pins.length>maxGroups && groups.length>1){
   let smallest=0,best=Infinity;
   for(let i=0;i<groups.length-1;i++){
    const sum=groups[i].weight+groups[i+1].weight;
@@ -105,6 +150,9 @@ export function projectTaskWheel(entries,winningId=null,{threshold=42,targetShar
   groups.splice(smallest,2,{key:'mixed:'+smallest,label:'GÓI TỔ HỢP',
     members:[...left.members,...right.members],weight:left.weight+right.weight,first:left.first,event:left.event&&right.event});
  }
+ // The reserved TL sectors are appended after grouped categories; never merge
+ // an exact label with a different question combination.
+ groups.push(...pins);
  const visual=groups.map((g,i)=>compact(g,i,groups.length));
  const groupWinner=visual.findIndex(g=>g.memberIds.includes(winningId));
  // If a future rules revision changes winner IDs, keep the canonical wheel.
