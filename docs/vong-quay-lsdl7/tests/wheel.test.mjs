@@ -306,3 +306,17 @@ test('dense full-name sectors never fall back to an ID or tiny 8px text', () => 
   assert.ok(Number(canvas.dataset.minLabelPx)>=14);
   assert.ok(Number(canvas.dataset.labelOverflow)>0, 'focus/readout is signalled instead of inventing aliases');
 });
+
+test('thin TL milestones still paint exact numbered source codes on the real weighted wheel', () => {
+ const entries=[
+  {id:'tl-06-07',kind:'task-group',label:'TL 06+07',fullLabel:'TL 06/07',exactNumbers:true,weight:.46},
+  {id:'tl-all7',kind:'task-group',label:'TL 01–07',fullLabel:'TL 01/02/03/04/05/06/07',exactNumbers:true,weight:.46},
+  ...Array.from({length:24},(_,i)=>({id:'large-'+i,kind:'task-group',label:'GÓI '+i,weight:3}))
+ ];
+ const canvas=fakeCanvas(574),geometry=drawWheel(canvas,entries);
+ assert.equal(geometry.segments.length,26);
+ assert.ok(canvas.calls.text.includes('TL 06+07'));
+ assert.ok(canvas.calls.text.includes('TL 01–07'));
+ assert.equal(canvas.dataset.exactEssayCodes,'2');
+ assert.ok(geometry.segments.find(e=>e.entry.id==='tl-06-07').sweep>0);
+});
