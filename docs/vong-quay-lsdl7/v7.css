@@ -122,3 +122,44 @@
  .v7-control .v7-status small{display:none}
  .v71-suggestions{max-height:100px}
 }
+
+/* V7.3 — compact roster management, without taking space from the wheel. */
+.v7-counts{gap:4px}
+.v7-counts .v73-roster-chip{flex:1 1 auto;min-width:0;min-height:29px;padding:4px 6px;font-size:clamp(10px,.9vw,13px);white-space:nowrap;border-radius:8px}
+.v7-counts .v73-roster-chip b{margin-left:2px}
+.v73-quick-actions{display:flex;gap:4px}
+.v73-quick-actions .v7-btn{flex:1 1 0;min-width:0}
+.v73-roster-dialog{width:min(560px,100%);max-height:min(90dvh,680px);border-radius:15px}
+.v73-roster-dialog header,.v73-roster-dialog footer{padding:8px 12px}
+.v73-roster-dialog header h2{font-size:24px}
+.v73-roster-dialog header .v7-btn{min-height:30px;padding:4px 9px}
+.v73-roster-dialog .v7-dialog-body{display:flex;flex-direction:column;gap:8px;overflow:hidden;padding:10px 12px}
+.v73-roster-tabs{display:grid;grid-template-columns:1fr 1fr;gap:5px;flex:none}
+.v73-roster-tabs .v7-btn{min-height:35px;padding:6px 8px;font-size:13px;background:#211a33;border-color:#836e97}
+.v73-roster-tabs .v7-btn.active{border-color:#f2d18d;color:#ffedc3;background:#4b365c}
+.v73-roster-tabs b{margin-left:4px}
+.v73-roster-search{display:flex;align-items:center;gap:7px;flex:none}
+.v73-roster-search input{flex:1}
+.v73-roster-search span{color:#cfbddc;font-size:12px;white-space:nowrap}
+.v73-roster-list{flex:1 1 auto;min-height:100px;max-height:min(48dvh,400px);overflow:auto;overscroll-behavior:contain;scrollbar-gutter:stable;scrollbar-width:thin;border:1px solid #826b9655;border-radius:9px;padding:2px 6px}
+.v73-roster-row{display:flex;align-items:center;gap:7px;padding:6px 0;border-bottom:1px solid #826b963f;min-height:46px}
+.v73-roster-row:last-child{border-bottom:0}
+.v73-roster-index{width:21px;flex:none;font-size:11px;color:#b9a7cc;text-align:center}
+.v73-roster-name{flex:1;min-width:0}
+.v73-roster-name strong{display:block;font-size:13px;line-height:1.25;overflow-wrap:anywhere}
+.v73-roster-name small{display:block;font-size:10px;color:#cdbbdc;margin-top:3px}
+.v73-roster-actions{display:flex;gap:4px;flex:none}
+.v73-roster-actions .v7-btn{min-height:30px;padding:5px 8px;font-size:11px;white-space:nowrap;border-radius:7px}
+.v73-roster-bottom{display:flex;align-items:center;justify-content:space-between;gap:8px;flex:none}
+.v73-roster-bottom small{font-size:11px;color:#cbbbd6;line-height:1.35}
+.v73-roster-bottom .v7-btn,.v73-roster-dialog footer .v7-btn{min-height:32px;padding:6px 9px;font-size:12px}
+.v73-empty{margin:20px 8px;text-align:center;color:#d9c8e6;font-size:13px}
+@media(max-width:460px){
+ .v73-roster-dialog .v7-dialog-body{padding:8px;gap:5px}
+ .v73-roster-index{display:none}
+ .v73-roster-row{gap:4px}
+ .v73-roster-actions{gap:3px}
+ .v73-roster-actions .v7-btn{padding:5px;font-size:10px}
+ .v73-roster-name strong{font-size:12px}
+ .v73-roster-bottom{flex-wrap:wrap}
+}
