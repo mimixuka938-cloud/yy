@@ -156,7 +156,7 @@ function visibleStudents(g){
  return classFilter?R.searchStudents(g,classFilter):g.students;
 }
 function classDialogContent(g){
- if(selectionClass!==g.id){selectionClass=g.id;studentSelection.clear();classFilter='';}
+ if(selectionClass!==g.id){selectionClass=g.id;studentSelection.clear();classFilter='';addDraft='';}
  for(const id of [...classSelection])if(!state.classes.some(x=>x.id===id))classSelection.delete(id);
  for(const id of [...studentSelection])if(!g.students.some(x=>x.id===id))studentSelection.delete(id);
  const tabs='<div class="v74-tabs" role="group" aria-label="Quản lý lớp">'+[['list','Danh sách lớp'],['students','Học sinh'],['create','+ Tạo lớp']].map(([t,label])=>btn('class-tab',label,classTab===t?'active':'',attr('tab',t)+'aria-pressed="'+(classTab===t)+'"')).join('')+'</div>';
@@ -190,7 +190,7 @@ function dialogContent(){
     btn('roster-move','Thoát vòng','v7-good',data+attr('move','exit')+(R.canMoveRoster(g,p.id,'exit')?'':'disabled'))+btn('roster-move','Tạm ẩn','',data+attr('move','hide')+(R.canMoveRoster(g,p.id,'hide')?'':'disabled'));
    return '<div class="v73-roster-row"><span class="v73-roster-index">'+ordinal+'</span><div class="v73-roster-name"><strong>'+E(p.name)+'</strong><small>'+(rosterTab==='out'?(p.safe?'Đã thoát':'Tạm ẩn')+' · thêm lại 1 vé':p.weight+' vé')+'</small></div><div class="v73-roster-actions">'+actions+'</div></div>';
   }).join('');
-  return {title:'Quản lý vòng quay',body:tabs+'<div class="v73-roster-search"><input id="v73-roster-search" type="search" aria-label="Tìm học sinh" placeholder="Tìm tên học sinh…" value="'+E(dialogFilter)+'"><span>'+shown.length+'/'+rows.length+'</span></div><div id="v73-roster-list" class="v73-roster-list">'+(list||'<p class="v73-empty">'+(dialogFilter?'Không tìm thấy học sinh.':rosterTab==='out'?'Chưa có học sinh ngoài vòng.':'Không còn học sinh trong vòng.')+'</p>')+'</div><div class="v73-roster-bottom"><small>'+groups.absent.length+' vắng · '+(g.phase==='names'?'Thao tác có hiệu lực ngay.':'Đang có lượt chơi; giữ nguyên người đang trả bài.')+'</small>'+(rosterTab==='out'?btn('roster-restore-all','+ Thêm tất cả','',allRestore.length&&g.phase==='names'?'':'disabled'):'')+'</div>'};
+  return {title:'Quản lý vòng quay',body:tabs+'<div class="v73-roster-search"><input id="v73-roster-search" type="search" aria-label="Tìm học sinh" placeholder="Tìm tên học sinh…" value="'+E(dialogFilter)+'"><span>'+shown.length+'/'+rows.length+'</span></div><div id="v73-roster-list" class="v73-roster-list">'+(list||'<p class="v73-empty">'+(dialogFilter?'Không tìm thấy học sinh.':rosterTab==='out'?'Chưa có học sinh ngoài vòng.':'Không còn học sinh trong vòng.')+'</p>')+'</div><div class="v73-roster-bottom"><small>'+groups.absent.length+' vắng · '+(g.phase==='names'?'Thao tác có hiệu lực ngay.':'Đang có lượt chơi; giữ nguyên người đang trả bài.')+'</small><div class="v74-roster-extra">'+btn('roster-edit','Sửa / xóa tên','',idle()?'':'disabled')+(rosterTab==='out'?btn('roster-restore-all','+ Thêm tất cả','',allRestore.length&&g.phase==='names'?'':'disabled'):'')+'</div></div>'};
  }
  if(panel==='tasks')return {title:'Theo dõi ôn lại & viết bảng',body:'<p class="v7-muted">Chỉ ghi nhận khi thầy xác nhận. Ưu tiên ôn tập, bảo đảm thời gian nghỉ và không tự động xử lý.</p><div class="v7-list">'+(g.tasks.map(t=>'<div class="v7-row v7-task-row"><div><strong>'+E(name(t.studentId))+'</strong><small>'+E(t.kind==='write'?'Viết 30 lần trên bảng (có thể điều chỉnh)':'Ra chơi ôn bài')+' · '+E(t.note||'Thầy chỉ định nội dung')+'</small></div>'+btn('task-done',t.done?'Đã xong ✓':'Xác nhận xong',t.done?'v7-good':'',attr('id',t.id))+btn('task-remove','Hủy','',attr('id',t.id))+'</div>').join('')||'<p>Chưa có nhiệm vụ cần theo dõi.</p>')+'</div>'};
  if(panel==='teacher'){
@@ -222,6 +222,7 @@ document.addEventListener('click',async e=>{
   if(a==='raw-backup'){download(localStorage.getItem(KEY)||'','v7-recovery.json');return;}
   if(spinning||blocked)return;
   if(a==='close'||a==='backdrop'){close();return;}
+  if(a==='roster-edit'){open('classes');classTab='students';renderDialog();return;}
   if(a==='roster-tab'){if(!['in','out'].includes(el.dataset.tab))return;rosterTab=el.dataset.tab;dialogFilter='';renderDialog();const list=$('#v73-roster-list');if(list)list.scrollTop=0;return;}
   if(a==='roster-move'){const move=el.dataset.move;mutate(g=>R.moveRoster(g,[id],move));toast((move==='restore'?'Đã thêm vòng: ':move==='exit'?'Đã thoát vòng: ':'Đã tạm ẩn: ')+name(id));return;}
   if(a==='roster-restore-all'){if(!idle())return;const ids=R.rosterGroups(c()).out.filter(p=>R.canMoveRoster(c(),p.id,'restore')).map(p=>p.id);if(!ids.length||!confirm('Thêm lại '+ids.length+' học sinh ngoài vòng, mỗi bạn 1 vé?'))return;mutate(g=>R.moveRoster(g,ids,'restore'));toast('Đã thêm lại '+ids.length+' học sinh.');return;}
