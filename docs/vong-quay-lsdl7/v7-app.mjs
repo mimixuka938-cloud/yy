@@ -77,7 +77,7 @@ function quickDetail(){
   const chance=eligible&&total?100*p.weight/total:0;
   const data=attr('id',p.id);
   return '<div class="v71-quick-selected"><div><strong>'+E(p.name)+'</strong><small>'+quickStatus(p)+' · '+p.weight+' vé · '+fmt(chance)+'%</small></div>'+btn('quick-clear','×','v71-clear','aria-label="Bỏ chọn học sinh"')+'</div>'+
-   '<div class="v71-multipliers">'+[2,3,4,8].map(n=>btn('quick-multiply','×'+n,n===8?'v71-x8':'',data+attr('value',n)+(eligible&&p.weight<8&&idle()?'':'disabled'))).join('')+'</div>'+
+   (eligible?'<div class="v71-multipliers">'+[2,3,4,8].map(n=>btn('quick-multiply','×'+n,n===8?'v71-x8':'',data+attr('value',n)+(p.weight<8&&idle()?'':'disabled'))).join('')+'</div>':'')+
    '<div class="v71-quick-actions v73-quick-actions">'+
    (p.absent?btn('attendance','Có mặt','v7-good',data+(idle()?'':'disabled')):p.safe||p.hidden?btn('roster-move','+ Thêm vòng','v7-good',data+attr('move','restore')+(R.canMoveRoster(c(),p.id,'restore')?'':'disabled')):btn('reset-weight','1 vé','',data+(idle()?'':'disabled'))+btn('roster-move','Thoát vòng','v7-good',data+attr('move','exit')+(idle()?'':'disabled'))+btn('roster-move','Tạm ẩn','',data+attr('move','hide')+(idle()?'':'disabled')))+
    '</div>';
