@@ -174,3 +174,32 @@ export function projectTaskWheel(entries,winningId=null,{threshold=24,targetShar
  return {grouped:true,entries:visual,winningId:groupWinner<0?null:visual[groupWinner].id,
    winningIndex:groupWinner,originalCount:entries.length,groupCount:visual.length};
 }
+
+/** V6.9: TV presentation with equal angles, without changing the lottery.
+ * Only the displayed wheel receives weight 1. Actual group weight is retained
+ * separately for the probability legend. Exact mode uses projectTaskWheel
+ * directly and still renders the true weighted geometry.
+ */
+export function equalTaskWheel(entries,winningId=null,options={}){
+ const projection=projectTaskWheel(entries,winningId,options);
+ const taken=new Set(projection.entries.map(e=>e.label));
+ const used=new Set();
+ const counters=new Map();
+ const duplicateCounts=new Map();
+ for(const e of projection.entries)duplicateCounts.set(e.label,(duplicateCounts.get(e.label)||0)+1);
+ const visual=projection.entries.map(e=>{
+  const probabilityWeight=e.weight;
+  const next={...e,probabilityWeight,weight:positive(probabilityWeight)>0?1:0};
+  if(e.kind==='task-group'&&!e.exactNumbers&&(duplicateCounts.get(e.label)||0)>1){
+   let i=counters.get(e.label)||0,name;
+   do{
+    i++;
+    name=e.label+' '+(i<=26?String.fromCharCode(64+i):String(i));
+   }while(taken.has(name)||used.has(name));
+   counters.set(e.label,i);used.add(name);
+   next.label=name;next.compactLabel=name;next.fullLabel=name;
+  }
+  return next;
+ });
+ return {...projection,entries:visual,equalSectors:true};
+}
