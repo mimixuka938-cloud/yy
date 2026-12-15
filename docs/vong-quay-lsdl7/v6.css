@@ -107,3 +107,68 @@ body[data-motion="reduced"] .v6-safe-result::before {animation:none}
  .v61-group-note {padding:7px 10px;font-size:14px;}
  .v6-max-scene[data-kind="tasks"] .v5-max-reading>p {font-size:13px;}
 }
+
+/* V6.2 — lucky turn after three completed answer rounds + manual ×3 talking tickets */
+.v62-lucky-ribbon {
+ display:grid;gap:2px;max-width:100%;padding:8px 12px;
+ border:1px solid #9b86bd80;border-radius:13px;
+ background:linear-gradient(110deg,#312444e7,#21192fcc);
+ box-shadow:inset 0 1px 0 #ffffff16;
+ color:#e7d8f1;font:600 clamp(13px,1.04vw,18px)/1.27 var(--font-body,system-ui,sans-serif);
+}
+.v62-lucky-ribbon strong {color:#ffe2a1;font-weight:850;letter-spacing:.01em;}
+.v62-lucky-ribbon span {overflow-wrap:anywhere;}
+.v62-lucky-ribbon.is-special {
+ color:#fff4db;border-color:#ffd678;
+ background:linear-gradient(115deg,#673a7d,#754d3f,#2b2241);
+ box-shadow:0 0 0 1px #ffe69c22,0 0 26px #f6c35a55,inset 0 1px 0 #fff3b83d;
+ animation:v62-luck-shine 1.6s ease-in-out infinite alternate;
+}
+@keyframes v62-luck-shine {
+ from{box-shadow:0 0 10px #f4c05538,inset 0 1px 0 #fff3b83d}
+ to{box-shadow:0 0 34px #f4c05580,inset 0 1px 0 #fff3b85c}
+}
+.v6-max-scene[data-twins="true"]>.v62-lucky-ribbon {
+ position:absolute;z-index:8;left:50%;transform:translateX(-50%);
+ top:8px;width:min(420px,38%);text-align:center;
+}
+.v6-max-scene[data-twins="true"]>.v62-lucky-ribbon span{font-size:12px}
+.v6-max-scene[data-kind="tasks"] .v62-lucky-ribbon.is-special {
+ border-color:#fbe7a6;background:linear-gradient(110deg,#5b326c,#654a29);
+}
+.v62-chat-panel {
+ background:linear-gradient(140deg,#3d2a50,#29213e);
+ border:1px solid #d9ad648a;border-radius:16px;
+ margin:10px 0 14px;padding:15px 16px;display:grid;gap:8px;
+}
+.v62-chat-panel strong {font-size:clamp(19px,1.7vw,25px);color:#ffe09e;line-height:1.3;}
+.v62-chat-panel label{font-size:16px;color:#fff0d0;font-weight:700;}
+.v62-chat-panel .input{width:100%;font-size:20px;min-height:56px;}
+.v62-chat-panel small{font-size:14px;color:#dacfea;line-height:1.4;}
+.v6-roster-row[hidden]{display:none!important;}
+.v62-triple-button {
+ border:1px solid #ffcf73;border-radius:12px;
+ min-height:44px;padding:9px 14px;
+ color:#261638!important;background:linear-gradient(135deg,#fff19f,#ffc45a);
+ font-weight:900;font-size:16px;
+ box-shadow:0 3px 0 #be7b2f,0 0 13px #f9c45a20;
+ cursor:pointer;white-space:nowrap;
+}
+.v62-triple-button:hover:not(:disabled){filter:brightness(1.06);transform:translateY(-1px);}
+.v62-triple-button:active:not(:disabled){transform:translateY(2px);box-shadow:0 1px 0 #be7b2f;}
+.v62-triple-button:disabled{opacity:.48;cursor:not-allowed;}
+@media (max-height:760px) and (min-width:851px){
+ .v62-lucky-ribbon{padding:5px 9px;font-size:12px;}
+ .v62-lucky-ribbon span{font-size:12px;line-height:1.3;}
+ .v6-max-scene[data-twins="true"]>.v62-lucky-ribbon{top:3px;width:min(370px,42%);}
+}
+@media (max-width:750px) {
+ .v62-chat-panel{padding:12px;}
+ .v62-chat-panel .input{min-height:48px;font-size:16px;}
+ .v62-triple-button{font-size:14px;padding:8px 11px;}
+}
+@media (prefers-reduced-motion:reduce) {
+ .v62-lucky-ribbon.is-special{animation:none;}
+ .v62-triple-button{transition:none!important;}
+}
+body[data-motion="reduced"] .v62-lucky-ribbon.is-special{animation:none}
