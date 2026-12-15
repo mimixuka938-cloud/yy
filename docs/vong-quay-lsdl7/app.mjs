@@ -7,7 +7,7 @@ import {icon,esc,fold,initials,TYPE_LABELS,SUBJECT_LABELS,qlabel,questionNumber,
 import {drawWheel,animateWheel,random,skipWheel,setSoundEnabled,stopAudio,loadWheelFonts,playCue} from './wheel.mjs?v=6.6.1';
 import {clipboardTableText,matchRoster} from './roster-ui.mjs?v=5.1.1';
 import {createV3App,createV3Session} from './v3-app.mjs?v=6.6.1';
-import {teacherAdjustPlayer,teacherAddPlayer,teacherRestoreSafePlayers} from './v3-rules.mjs?v=6.3.0';
+import {teacherAdjustPlayer,teacherAddPlayer,teacherRestoreSafePlayers,teacherOralScore,undoTeacherOralScore} from './v3-rules.mjs?v=6.7.0';
 import {previewReferenceMerge,mergeReferenceContent} from './bank-v3.mjs?v=5.1.1';
 import {parseWheelSlots,defaultWheelSlots,formatSlotLabel,inspectWheelSlots} from './wheel-slots.mjs?v=5.1.1';
 import {prepareV4Deck,applyV4Defaults,syncIdleV4Settings,questionsForFilters,deckInventory,filterDescription,inventoryHtml,mergeSlotDraft,editorScopeQuestions,slotEditorBody,REFERENCE_DECK_ID} from './admin-v4.mjs?v=5.1.1';
@@ -19,7 +19,7 @@ import {applyClassChange,canEditClassRoster,selectClassSafely} from './class-sta
 const QA_MODE=new URLSearchParams(location.search).get('qa')==='1';
 const TV_PRESET=new URLSearchParams(location.search).get('tv')==='1';
 const KEY=QA_MODE?'vong-quay-lop-hoc.v2.qa':'vong-quay-lop-hoc.v1';
-const APP_VERSION='V6.6.1';
+const APP_VERSION='V6.7.0';
 const $=function(s){return document.querySelector(s);};
 const copy=function(v){return structuredClone(v);};
 let state,modal=null,spinning=false,entries=[],angle=0,toastTimer,storageFailed=false,gradeAt=0,wheelObserver=null,revealDuration=360;
@@ -691,15 +691,26 @@ function settingsModal(){
 
 function teacherRosterModal(){
  const game=session(),isIdle=!spinning&&game.rulesVersion===3&&game.phase==='idle'&&!game.turn&&!game.pendingDraw;
+ const canOral=!spinning&&game.rulesVersion===3&&!game.pendingDraw&&game.phase!=='nameReveal';
+ const lastOral=game.log?.at(-1);
  const active=game.players.filter(p=>!p.archived&&!p.absent&&!p.safe&&!p.teacherHidden).length;
  const safe=game.players.filter(p=>!p.archived&&!p.absent&&p.safe).length;
  const hidden=game.players.filter(p=>!p.archived&&!p.absent&&p.teacherHidden&&!p.safe).length;
  const note=isIdle?'<p class="help">Ẩn tên không xóa điểm hoặc lịch sử. Cho quay lại đặt một vé. Bấm Hoàn tác nếu thao tác nhầm.</p>':
- '<div class="notice amber">Đang có lượt hoặc vòng quay chưa kết thúc. Bạn có thể xem danh sách, nhưng chỉ can thiệp sau khi hoàn thành lượt.</div>';
+ '<div class="notice amber">Đang có lượt chưa kết thúc: không thay đổi tên hoặc số vé. Có thể cộng/trừ điểm vấn đáp khi vòng đã dừng.</div>';
  const rows=game.players.filter(p=>!p.archived).map(p=>{
   const pending=(game.tasks||[]).some(t=>t.playerId===p.id&&t.status==='pending');
   const status=p.absent?'Vắng':p.safe?'Đã an toàn':p.teacherHidden?'Tạm ẩn':pending?'Đang sửa lỗi':'Đang quay';
   const blocked=!isIdle||p.absent||pending,attr=blocked?'disabled':'';
+  const canScore=canOral&&!p.absent&&p.present!==false;
+  const scoreAttr=(canScore?'':'disabled')+' data-id="'+esc(p.id)+'"';
+  const oralButtons='<div class="v67-oral-controls" role="group" aria-label="Điểm vấn đáp của '+esc(p.name)+'">'+
+   '<span class="v67-oral-label">Vấn đáp</span>'+
+   button('teacher-oral-plus1','+1 điểm','v67-score-plus',scoreAttr)+
+   button('teacher-oral-plus2','+2 đúng','v67-score-plus',scoreAttr)+
+   button('teacher-oral-minus2','−2 sai','v67-score-minus',scoreAttr)+
+   ((canScore&&lastOral?.type==='teacher-oral-score'&&lastOral.playerId===p.id&&p.score===lastOral.after)?
+     button('teacher-oral-undo','↶ Hoàn tác điểm','v67-score-undo','data-id="'+esc(p.id)+'"'):'')+'</div>';
   const action=p.safe||p.teacherHidden?'teacher-return':'teacher-hide';
   const verb=p.safe||p.teacherHidden?'Cho quay lại':'Ẩn tên';
   const safeButton=!p.safe&&!pending?button('teacher-safe','Đánh dấu an toàn','text-button',attr+' data-id="'+esc(p.id)+'"'):'';
@@ -711,15 +722,16 @@ function teacherRosterModal(){
   const triple=!blocked&&!p.safe&&!p.teacherHidden&&p.weight<8?
    button('teacher-triple','×3 Nói chuyện','v62-triple-button',attr+' data-id="'+esc(p.id)+'"'):'';
   return '<article class="v6-roster-row" data-search="'+esc(search)+'"><div class="v6-roster-info"><strong>'+esc(p.name)+'</strong><small>HS '+nameIndex+' · '+status+' · '+p.weight+' vé · '+p.score+' điểm game'+(p.safe?' · Không nằm trong vòng':'')+'</small></div>'+
-   '<div class="v6-roster-actions">'+weights+triple+button(action,verb,'outline-button',attr+' data-id="'+esc(p.id)+'"')+safeButton+'</div></article>';
+   '<div class="v6-roster-actions">'+weights+triple+button(action,verb,'outline-button',attr+' data-id="'+esc(p.id)+'"')+safeButton+'</div>'+oralButtons+'</article>';
  }).join('');
  const chatBox='<div class="v62-chat-panel"><strong>🗣️ Bạn nào nói chuyện? Bấm ×3 tên</strong><label for="v62-chat-search">Nhập họ tên để tìm học sinh</label><input class="input" type="search" id="v62-chat-search" autocomplete="off" placeholder="Ví dụ: Nguyễn Hoàng Bảo Nhi" /><small id="v62-chat-count">Chọn đúng người trong danh sách bên dưới. ×3 tăng vé tên, không trừ KTTX.</small></div>';
- const body='<div class="v6-roster-totals"><span>'+active+' đang quay</span><span>'+safe+' an toàn</span><span>'+hidden+' tạm ẩn</span></div>'+note+chatBox+
+ const oralNote='<div class="v67-oral-note"><strong>🎤 Điểm vấn đáp do giáo viên điều khiển:</strong> Trả lời đúng cộng +1 hoặc +2; trả lời sai trừ đúng 2 điểm (tối thiểu 0). Đây là <strong>điểm trò chơi</strong>, không sửa sổ KTTX hay tự chấm lại câu trong gói. Không trừ cùng một câu hai lần. Có nút hoàn tác điểm vừa bấm.</div>';
+ const body='<div class="v6-roster-totals"><span>'+active+' đang quay</span><span>'+safe+' an toàn</span><span>'+hidden+' tạm ẩn</span></div>'+note+oralNote+chatBox+
  '<div class="v6-roster-list">'+rows+'</div><div class="v6-teacher-add"><label class="field-label" for="v6-student-name">Thêm học sinh mới vào lớp và vòng quay</label>'+
  '<div class="row"><input class="input" id="v6-student-name" maxlength="200" placeholder="Họ và tên đầy đủ" '+(isIdle?'':'disabled')+'>'+
  button('teacher-add','+ Thêm học sinh','primary-button',isIdle?'':'disabled')+'</div></div>'+
  '<p class="help">Thẻ hồi sinh trong game vẫn dùng quy tắc riêng; thao tác “Cho quay lại” là quyền giáo viên và có nhật ký.</p>';
- return modalShell('Giáo viên can thiệp vòng tên','Chỉnh danh sách trực tiếp · giữ nguyên điểm và tiến độ.',body,
+ return modalShell('Giáo viên · Vấn đáp & can thiệp','Cộng/trừ điểm trò chơi · quản lý học sinh · không ảnh hưởng KTTX.',body,
  button('close','Đóng')+button('history','Xem lịch sử','outline-button'),'wide');
 }
 
@@ -862,6 +874,30 @@ document.addEventListener('click',async function(event){
  }
 
  if(action==='teacher-roster'){if(spinning){toast('Đang quay; đợi vòng dừng rồi mở can thiệp.');return;}openModal({name:'teacher-roster'});return;}
+ if(['teacher-oral-plus1','teacher-oral-plus2','teacher-oral-minus2','teacher-oral-undo'].includes(action)){
+  if(modal?.name!=='teacher-roster')return;
+  const game=session(),c=getClass(),playerId=el.dataset.id;
+  if(spinning||game.rulesVersion!==3||game.pendingDraw||game.phase==='nameReveal'){
+   toast('Hãy đợi vòng quay dừng và kết quả được công bố trước khi điều chỉnh điểm.');return;
+  }
+  const student=game.players.find(p=>p.id===playerId);
+  if(!student||student.archived||student.absent||student.present===false){
+   toast('Học sinh không thuộc danh sách đang tham gia lớp.');return;
+  }
+  if(action==='teacher-oral-minus2'&&!confirm('Xác nhận '+student.name+' trả lời SAI khi vấn đáp và trừ 2 điểm trò chơi?'))return;
+  const next=action==='teacher-oral-undo'
+   ?undoTeacherOralScore(game,{playerId})
+   :teacherOralScore(game,{playerId,correct:action!=='teacher-oral-minus2',points:action==='teacher-oral-plus1'?1:2});
+  state.sessions[c.id]=next;
+  if(!save()){state.sessions[c.id]=game;renderModal();toast('Chưa lưu được. Điểm cũ vẫn được giữ nguyên.');return;}
+  const newScore=next.players.find(p=>p.id===playerId).score;
+  const changed=action==='teacher-oral-undo'? 'Đã hoàn tác điểm vấn đáp của '
+   :action==='teacher-oral-minus2'? 'Đã trừ điểm vấn đáp sai của ':'Đã cộng điểm vấn đáp đúng cho ';
+  render();renderModal();toast(changed+student.name+' · '+student.score+' → '+newScore+' điểm game. KTTX không đổi.');
+  return;
+ }
+
+ 
  if(['teacher-hide','teacher-return','teacher-safe','teacher-add','teacher-triple'].includes(action)){
   if(modal?.name!=='teacher-roster')return;
   const game=session(),c=getClass();
