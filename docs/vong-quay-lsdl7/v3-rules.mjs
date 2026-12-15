@@ -820,6 +820,10 @@ export function teacherAdjustPlayer(session,{playerId,action,weight}={}){
     invariant(!p.safe&&!p.teacherHidden&&!p.onBoard&&!taskPending(s,p.id),
       'Chỉ nhân tên học sinh đang đủ điều kiện quay; dùng Cho quay lại nếu đã an toàn.');
     invariant(p.weight<8,'Tên đã có tối đa 8 vé.');
+    const eligibleCount=eligiblePlayersV3(s).length;
+    const target=Math.min(8,p.weight*3);
+    const permitted=target===8&&(eligibleCount<10||s.octUsed)?6:target;
+    invariant(permitted>p.weight,'Tên đã ở mức tối đa cho điều kiện hiện tại; dùng chỉnh vé nếu cần.');
   }
   checkpoint(s);
   const previous={safe:p.safe,teacherHidden:!!p.teacherHidden,weight:p.weight,remaining:p.remaining};
