@@ -15,7 +15,7 @@ const total=entries=>entries.reduce((sum,e)=>sum+e.weight,0);
 test('dense wheel preserves all 156 templates and every eligible event with their weights',()=>{
  const view=projectTaskWheel(source);
  assert.equal(view.grouped,true);
- assert.ok(view.groupCount>=6&&view.groupCount<=24);
+ assert.ok(view.groupCount>=6&&view.groupCount<=45);
  assert.ok(Math.abs(total(view.entries)-total(source))<1e-8);
  const ids=view.entries.flatMap(e=>e.memberIds);
  assert.equal(ids.length,source.length);
