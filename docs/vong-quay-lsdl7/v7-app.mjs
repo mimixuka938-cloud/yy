@@ -1,11 +1,11 @@
-import * as R from './v7-rules.mjs?v=7.0.0';
+import * as R from './v7-rules.mjs?v=7.1.0';
 import {drawWheel,animateWheel,skipWheel,setSoundEnabled,stopAudio,random} from './wheel.mjs?v=6.6.1';
 import {parseRoster} from './core.mjs?v=5.1.1';
 import {esc} from './ui.mjs?v=5.1.1';
 
 const KEY='vong-quay-lop-hoc.v7.manual',LEGACY='vong-quay-lop-hoc.v1';
 const $=s=>document.querySelector(s),E=s=>esc(String(s??''));
-let state,lastRaw=null,spinning=false,angle=0,panel='',notice='',timer,blocked=false,selectedTeacher='',dialogFilter='';
+let state,lastRaw=null,spinning=false,angle=0,panel='',notice='',timer,blocked=false,selectedTeacher='',dialogFilter='',quickId='',quickQuery='',quickClass='';
 const c=()=>state.classes.find(x=>x.id===state.selectedClassId)||state.classes[0];
 const pupil=id=>c().students.find(p=>p.id===id);
 const name=id=>pupil(id)?.name||'Học sinh';
@@ -42,26 +42,60 @@ function init(){
   blocked=true;$('#app').innerHTML='<main class="v7-recovery"><h1>Không mở được dữ liệu V7</h1><p>'+E(err.message)+'</p><p>Dữ liệu cũ không bị xóa.</p>'+btn('raw-backup','Tải dữ liệu V7 để khôi phục')+' <a href="./">Mở bản V6</a></main>';
  }
 }
-function pool(){return c().phase==='names'?R.namePool(c()):R.taskPool(c());}
+function pool(){return c().phase==='names'?R.nameTicketPool(c()):R.taskPool(c());}
 function selectedText(){return c().selected.map(name).join(' · ');}
 function phaseLabel(){return c().phase==='names'?'Chọn học sinh':c().phase==='tasks'?'Chọn nhiệm vụ':'Xác nhận trả bài';}
 function bonusText(){return c().bonusDue?'LƯỢT MAY MẮN':c().normalCompleted+'/3 lượt trả bài';}
 function currentTaskStudent(){return c().assignments.find(a=>!a.slot)?.studentId;}
 function render(){
+ if(quickClass!==c().id){quickClass=c().id;quickId='';quickQuery='';}
+ if(quickId&&!pupil(quickId)){quickId='';quickQuery='';}
  const g=c(),list=pool(),n=R.activeStudents(g).length,safe=g.students.filter(p=>p.safe&&!p.absent).length,pending=g.tasks.filter(t=>!t.done).length;
  const canSpin=g.phase==='names'?n>=(g.mode==='twins'?2:1):g.phase==='tasks'&&list.length>0;
- const view=g.phase==='review'?reviewHTML():wheelHTML(list);
+ const view=g.phase==='review'?reviewHTML():wheelHTML(list,canSpin);
  $('#app').innerHTML='<header class="v7-top"><div class="v7-brand"><img src="assets/wheel.svg" alt=""><div><strong>Vòng quay tử thần</strong><small>'+R.VERSION+' · THẦY PHÚ · QUAY CHỌN</small></div></div><select id="v7-class" aria-label="Chọn lớp" '+disabled()+'>'+state.classes.map(x=>'<option value="'+E(x.id)+'" '+(x.id===g.id?'selected':'')+'>'+E(x.name)+'</option>').join('')+'</select><div class="v7-top-tools">'+btn('classes','Lớp')+btn('slots','Các ô quay')+btn('teacher','Giáo viên')+btn('sound',state.sound?'🔊':'🔇','', ' aria-label="Âm thanh" ')+btn('fullscreen','⛶','', ' aria-label="Toàn màn hình" ')+btn('menu','☰','', ' aria-label="Menu" ')+'</div></header>'+
  '<main class="v7-main"><section class="v7-stage"><div class="v7-steps"><span class="'+(g.phase==='names'?'current':'')+'">① Chọn bạn</span><span class="'+(g.phase==='tasks'?'current':'')+'">② Nhận câu</span><span class="'+(g.phase==='review'?'current':'')+'">③ Trả bài</span><strong>LƯỢT '+g.round+'</strong></div><div class="v7-body">'+view+'<aside class="v7-control"><div class="v7-kicker">'+E(g.name)+' · '+(g.bonusDue?'✨ MAY MẮN':'LỊCH SỬ & ĐỊA LÍ')+'</div><h1>'+phaseLabel()+'</h1><div class="v7-counts">'+btn('safe-list','Đã thoát <b>'+safe+'</b>','v7-safe')+btn('tasks','Cần ôn / viết bảng <b>'+pending+'</b>','v7-amber')+'</div><div class="v7-status '+(g.bonusDue?'v7-bonus':'')+'">'+bonusText()+'<small>'+(g.bonusDue?'Quay thẻ tích cực · thầy quyết định quyền lợi':'Sau 3 lượt hoàn thành có 1 lượt may mắn')+'</small></div>'+
- (g.phase==='names'?'<div class="v7-mode">'+btn('mode','Cá nhân',g.mode==='single'?'active':'',attr('mode','single')+disabled())+btn('mode','Sinh đôi',g.mode==='twins'?'active':'',attr('mode','twins')+disabled())+'</div><p class="v7-muted">'+n+' học sinh · '+R.namePool(g).reduce((sum,x)=>sum+x.weight,0)+' vé</p>':'<p class="v7-names">'+E(g.phase==='tasks'?name(currentTaskStudent()):selectedText())+'</p>')+
- (g.phase!=='review'?'<div class="v7-read" id="v7-read">Sẵn sàng quay<small>'+(g.phase==='names'?'Chọn học sinh theo số vé':'Mỗi ô có xác suất bằng nhau')+'</small></div>'+btn('spin','QUAY','v7-primary',canSpin&&!spinning&&!blocked?'':'disabled')+btn('legend','Xem ô & xác suất','',disabled())+'<small class="v7-muted">Nhấn Space hoặc nút tâm vòng.</small>':'<p class="v7-muted">Thầy tự kiểm tra bài. Không tự sinh câu, tự chấm hoặc tự phạt.</p>'+btn('finish','XONG · LƯỢT MỚI','v7-primary',g.assignments.every(a=>a.outcome)&&!blocked?'':'disabled'))+
+ (g.phase==='names'?'<div class="v7-mode">'+btn('mode','Cá nhân',g.mode==='single'?'active':'',attr('mode','single')+disabled())+btn('mode','Sinh đôi',g.mode==='twins'?'active':'',attr('mode','twins')+disabled())+'</div><p class="v7-muted">'+n+' học sinh · '+list.length+' ô vé bằng nhau</p>':'<p class="v7-names">'+E(g.phase==='tasks'?name(currentTaskStudent()):selectedText())+'</p>')+
+ (g.phase==='names'?quickHTML():'')+
+ (g.phase!=='review'?'<div class="v7-read" id="v7-read">Sẵn sàng quay<small>'+(g.phase==='names'?'Mỗi vé là một ô bằng nhau':'Mỗi ô có xác suất bằng nhau')+'</small></div>'+btn('spin','QUAY','v7-primary',canSpin&&!spinning&&!blocked?'':'disabled')+btn('legend','Xem ô & xác suất','',disabled())+'<small class="v7-muted">Nhấn Space hoặc nút tâm vòng.</small>':'<p class="v7-muted">Thầy tự kiểm tra bài. Không tự sinh câu, tự chấm hoặc tự phạt.</p>'+btn('finish','XONG · LƯỢT MỚI','v7-primary',g.assignments.every(a=>a.outcome)&&!blocked?'':'disabled'))+
  (!n&&g.phase==='names'?'<p class="v7-note">Không còn học sinh đủ điều kiện. Mở “Đã thoát” hoặc thêm danh sách.</p>':'')+
  '</aside></div><footer class="v7-footer"><span>'+R.VERSION+' · Mọi quyết định do thầy xác nhận</span><div>'+btn('undo','↶ Hoàn tác','',g.history.length?disabled():'disabled')+btn('history','Lịch sử','',disabled())+'</div></footer></section>'+(notice?'<p class="v7-notice">'+E(notice)+' '+btn('dismiss','Đóng')+'</p>':'')+'</main>';
  if(g.phase!=='review'&&!spinning)requestAnimationFrame(()=>drawWheel($('#v7-canvas'),list,angle));
 }
-function wheelHTML(list){
+function quickStatus(p){
+ return p.absent?'Vắng':p.safe?'Đã thoát':p.hidden?'Tạm ẩn':'Trong vòng';
+}
+function quickMatches(){
+ return R.searchStudents(c(),quickQuery);
+}
+function quickDetail(){
+ const p=pupil(quickId);
+ if(p){
+  const eligible=R.activeStudents(c()).some(x=>x.id===p.id),total=R.nameTicketPool(c()).length;
+  const chance=eligible&&total?100*p.weight/total:0;
+  const data=attr('id',p.id);
+  return '<div class="v71-quick-selected"><div><strong>'+E(p.name)+'</strong><small>'+quickStatus(p)+' · '+p.weight+' vé · '+fmt(chance)+'%</small></div>'+btn('quick-clear','×','v71-clear','aria-label="Bỏ chọn học sinh"')+'</div>'+
+   '<div class="v71-multipliers">'+[2,3,4,8].map(n=>btn('quick-multiply','×'+n,n===8?'v71-x8':'',data+attr('value',n)+(eligible&&p.weight<8&&idle()?'':'disabled'))).join('')+'</div>'+
+   '<div class="v71-quick-actions">'+btn('reset-weight','1 vé','',data+(idle()?'':'disabled'))+
+   (p.absent?btn('attendance','Có mặt','v7-good',data+(idle()?'':'disabled')):p.safe?btn('restore','Thêm lại','v7-good',data+(idle()?'':'disabled')):p.hidden?btn('quick-restore','Thêm lại','v7-good',data+(idle()?'':'disabled')):btn('hide','Bỏ tên','v7-amber',data+(idle()?'':'disabled')))+
+   (!p.safe&&!p.hidden&&!p.absent?btn('safe','Cho thoát','v7-good',data+(idle()?'':'disabled')):'')+'</div>';
+ }
+ const query=R.normalize(quickQuery);if(!query)return '';
+ const matches=quickMatches();
+ return '<div class="v71-suggestions" role="group" aria-label="Học sinh tìm được">'+
+ (matches.length?matches.slice(0,8).map(p=>btn('quick-select','<span>'+E(p.name)+'</span><small>HS '+(c().students.findIndex(x=>x.id===p.id)+1)+' · '+p.weight+' vé · '+quickStatus(p)+'</small>','v71-suggestion',attr('id',p.id))).join('')+
+ (matches.length>8?'<small class="v7-muted">Nhập thêm họ hoặc tên để thu hẹp kết quả.</small>':''):
+ '<small>Chưa có học sinh khớp tên.</small>'+btn('quick-add','+ Thêm '+E(query.slice(0,70)),'v7-good',query.length>=2&&query.length<=200&&idle()?'':'disabled'))+'</div>';
+}
+function quickHTML(){
+ return '<section class="v71-quick"><div class="v71-quick-title"><strong>Can thiệp nhanh</strong>'+btn('teacher','Danh sách','v71-link')+'</div><input id="v71-quick-search" type="search" autocomplete="off" maxlength="200" placeholder="Nhập tên học sinh…" aria-label="Tìm hoặc thêm học sinh" value="'+E(quickQuery)+'" '+disabled()+'><div id="v71-quick-detail">'+quickDetail()+'</div><small class="v71-quick-note">Tăng vé, bỏ tên hoặc thêm lại. Tối đa 8 vé.</small></section>';
+}
+function refreshQuick(){
+ const detail=$('#v71-quick-detail');if(detail)detail.innerHTML=quickDetail();
+}
+function wheelHTML(list,canSpin){
  const g=c();
- return '<div class="v7-wheel-zone"><div class="v7-wheel" id="v7-wheel"><canvas id="v7-canvas" role="img" aria-label="'+E(g.phase==='names'?'Vòng quay chọn học sinh':'Vòng quay chọn nhiệm vụ, các lát bằng nhau')+'"></canvas><div class="v7-pointer" aria-hidden="true"></div>'+btn('spin','<span>✦</span>QUAY','v7-hub',list.length&&!blocked?'':'disabled')+'</div></div>';
+ return '<div class="v7-wheel-zone"><div class="v7-wheel" id="v7-wheel"><canvas id="v7-canvas" role="img" aria-label="'+E(g.phase==='names'?'Vòng quay chọn học sinh':'Vòng quay chọn nhiệm vụ, các lát bằng nhau')+'"></canvas><div class="v7-pointer" aria-hidden="true"></div>'+btn('spin','<span>✦</span>QUAY','v7-hub',canSpin&&!blocked?'':'disabled')+'</div></div>';
 }
 const EVENT_HELP={
  teacher:'Thầy Phú trực tiếp chỉ định câu hỏi.',choose:'Học sinh tự chọn câu.',lucky:'Thầy quyết định quyền lợi.',revive:'Chọn một học sinh đã thoát để thêm lại vòng.',substitute:'Chọn bạn khác đồng ý thay thế; thầy xác nhận.',twins:'Thầy chọn thêm một bạn cùng trả bài.',hint:'Thầy gợi ý một từ khóa.',retry:'Cho trả lời lại một lần.',time:'Cho thêm thời gian suy nghĩ.',shield:'Thầy có thể cấp một thẻ bảo vệ.',swap:'Thầy chọn câu thay thế.',escape:'Thầy có thể xác nhận cho thoát vòng.',x2:'Thầy có thể nhân số vé ×2.',x3:'Thầy có thể nhân số vé ×3.',x4:'Thầy có thể nhân số vé ×4.',x8:'Thầy có thể nhân số vé ×8 (tối đa 8 vé).',review:'Nếu cần, ôn phần chưa thuộc vào một phần giờ ra chơi; vẫn bảo đảm thời gian nghỉ.',write:'Nếu cần, thầy chọn nội dung viết lại trên bảng; điều chỉnh số lần phù hợp.',challenge:'Thầy quyết định nhiệm vụ.'
@@ -80,7 +114,7 @@ async function spin(){
  const draws=g.phase==='names'?R.drawName(g,random):R.drawTask(g,random);
  // Persist the actual result BEFORE motion: reload cannot draw another winner.
  persist(next);spinning=true;
- document.querySelectorAll('#app button,#app select').forEach(x=>x.disabled=true);
+ document.querySelectorAll('#app button,#app select,#app input').forEach(x=>x.disabled=true);
  const canvas=$('#v7-canvas'),control=$('.v7-control');
  if(control)control.insertAdjacentHTML('beforeend',btn('skip','Bỏ qua hiệu ứng','v7-skip'));
  try{
@@ -108,15 +142,15 @@ function dialogContent(){
  if(panel==='safe-list')return {title:'Học sinh đã thoát vòng',body:'<p class="v7-muted">Thầy có thể thêm lại mỗi bạn với 1 vé tên.</p><div class="v7-list">'+(g.students.filter(p=>p.safe&&!p.absent).map(p=>'<div class="v7-row"><strong>'+E(p.name)+'</strong>'+btn('restore','+ Thêm lại','v7-good',attr('id',p.id)+(canRestore(p.id)?'':'disabled'))+'</div>').join('')||'<p>Chưa có học sinh đã thoát.</p>')+'</div>'+btn('restore-all','Thêm lại tất cả','',idle()&&g.students.some(p=>p.safe&&!p.absent)?'':'disabled')};
  if(panel==='tasks')return {title:'Theo dõi ôn lại & viết bảng',body:'<p class="v7-muted">Chỉ ghi nhận khi thầy xác nhận. Ưu tiên ôn tập, bảo đảm thời gian nghỉ và không tự động xử lý.</p><div class="v7-list">'+(g.tasks.map(t=>'<div class="v7-row v7-task-row"><div><strong>'+E(name(t.studentId))+'</strong><small>'+E(t.kind==='write'?'Viết 30 lần trên bảng (có thể điều chỉnh)':'Ra chơi ôn bài')+' · '+E(t.note||'Thầy chỉ định nội dung')+'</small></div>'+btn('task-done',t.done?'Đã xong ✓':'Xác nhận xong',t.done?'v7-good':'',attr('id',t.id))+btn('task-remove','Hủy','',attr('id',t.id))+'</div>').join('')||'<p>Chưa có nhiệm vụ cần theo dõi.</p>')+'</div>'};
  if(panel==='teacher'){
-  const students=g.students.filter(p=>!filter||p.name.toLowerCase().includes(filter));
+  const students=filter?R.searchStudents(g,dialogFilter):g.students;
   return {title:'Thầy Phú · Giáo viên can thiệp',body:'<p class="v7-muted">Chọn đúng học sinh. Tên tối đa 8 vé, các thao tác do thầy quyết định. Trạng thái/điểm V7 riêng với KTTX cũ.</p><label>Tìm học sinh<input id="v7-student-search" type="search" placeholder="Nhập họ tên" value="'+E(dialogFilter)+'"></label><div class="v7-list">'+students.map(p=>'<article class="v7-person '+(selectedTeacher===p.id?'selected':'')+'"><strong>'+E(p.name)+'</strong><small>'+p.weight+' vé · '+(p.safe?'Đã thoát':p.absent?'Vắng':p.hidden?'Tạm ẩn':'Trong vòng')+' · '+fmt(p.score)+' điểm · '+p.shield+' bảo vệ</small><div class="v7-result-tools">'+[2,3,4,8].map(n=>btn('multiply','×'+n,'',attr('id',p.id)+attr('value',n))).join('')+btn('reset-weight','1 vé','',attr('id',p.id))+btn(p.safe?'restore':'safe',p.safe?'Thêm lại':'Thoát vòng','v7-good',attr('id',p.id)+((p.safe?canRestore(p.id):idle())?'':'disabled'))+btn('attendance',p.absent?'Có mặt':'Vắng','',attr('id',p.id)+(idle()?'':'disabled'))+btn('hide',p.hidden?'Hiện lại':'Tạm ẩn','',attr('id',p.id)+(idle()?'':'disabled'))+btn('add-review','Ôn bài','',attr('id',p.id))+btn('add-write','Viết bảng','',attr('id',p.id))+btn('shield','+ Bảo vệ','',attr('id',p.id))+[1,2,-2].map(n=>btn('score',(n>0?'+':'')+n+'đ','',attr('id',p.id)+attr('value',n))).join('')+'</div></article>').join('')+'</div>'};
  }
  if(panel==='legend'){
-  const entries=pool(),total=entries.reduce((n,e)=>n+e.weight,0);
-  return {title:'Các ô và xác suất thực',body:'<p class="v7-muted">'+entries.length+' ô · '+(c().phase==='names'?'Xác suất theo số vé của từng học sinh.':'Tất cả ô nhiệm vụ cùng 1 vé, lát bằng nhau.')+'</p><div class="v7-list">'+entries.map(e=>'<div class="v7-row"><span class="v7-dot" style="background:'+E(e.color)+'"></span><strong>'+E(e.label)+'</strong><span>'+fmt(100*e.weight/total)+'%</span></div>').join('')+'</div>'};
+  const names=c().phase==='names',entries=names?R.namePool(g):R.taskPool(g),total=entries.reduce((n,e)=>n+e.weight,0);
+  return {title:'Các ô và xác suất thực',body:'<p class="v7-muted">'+total+' ô bằng nhau · '+(names?entries.length+' học sinh. Xác suất = số vé của học sinh / tổng vé.':'Tất cả ô nhiệm vụ cùng 1 vé.')+'</p><div class="v7-list">'+entries.map(e=>'<div class="v7-row"><span class="v7-dot" style="background:'+E(e.color)+'"></span><strong>'+E(e.label)+(names?' <small>· HS '+(g.students.findIndex(p=>p.id===e.playerId)+1)+'</small>':'')+'</strong>'+(names?'<span>'+e.weight+' ô</span>':'')+'<span>'+fmt(total?100*e.weight/total:0)+'%</span></div>').join('')+'</div>'};
  }
  if(panel==='history')return {title:'Lịch sử lượt quay',body:'<div class="v7-list">'+(g.log.slice().reverse().map(x=>'<div class="v7-row"><small>Lượt '+E(x.round)+'</small><strong>'+E(x.message)+'</strong></div>').join('')||'<p>Chưa có lịch sử.</p>')+'</div>'};
- return {title:'Cài đặt & dữ liệu',body:'<p>V7.0 là chế độ chọn nhiệm vụ thủ công. Dữ liệu V6 vẫn giữ nguyên trên trình duyệt này.</p><div class="v7-menu-grid">'+btn('backup','Tải bản sao V7')+btn('restore-backup','Nhập bản sao V7')+btn('motion',state.motion==='reduced'?'Hiệu ứng: giảm':'Hiệu ứng: đầy đủ')+btn('fullscreen','Toàn màn hình')+btn('reset-round','Bắt đầu ván mới','',idle()?'':'disabled')+'</div><input type="file" accept=".json,application/json" id="v7-file" hidden><p><a href="./?legacy=1">Mở bản V6 · đề cương & KTTX</a></p><p class="v7-muted">Nên tải bản sao V7 và bản sao V6 riêng trước khi đổi máy.</p>'};
+ return {title:'Cài đặt & dữ liệu',body:'<p>V7.1 là chế độ chọn nhiệm vụ thủ công, mỗi vé tên là một lát riêng. Dữ liệu V6 vẫn giữ nguyên trên trình duyệt này.</p><div class="v7-menu-grid">'+btn('backup','Tải bản sao V7')+btn('restore-backup','Nhập bản sao V7')+btn('motion',state.motion==='reduced'?'Hiệu ứng: giảm':'Hiệu ứng: đầy đủ')+btn('fullscreen','Toàn màn hình')+btn('reset-round','Bắt đầu ván mới','',idle()?'':'disabled')+'</div><input type="file" accept=".json,application/json" id="v7-file" hidden><p><a href="./?legacy=1">Mở bản V6 · đề cương & KTTX</a></p><p class="v7-muted">Nên tải bản sao V7 và bản sao V6 riêng trước khi đổi máy.</p>'};
 }
 function confirmTask(id,kind){
  const assignment=c().assignments.find(a=>a.studentId===id);
@@ -136,6 +170,11 @@ document.addEventListener('click',async e=>{
   if(a==='raw-backup'){download(localStorage.getItem(KEY)||'','v7-recovery.json');return;}
   if(spinning||blocked)return;
   if(a==='close'||a==='backdrop'){close();return;}
+  if(a==='quick-select'){if(!idle()||!pupil(id))return;quickId=id;quickQuery=pupil(id).name;const input=$('#v71-quick-search');if(input)input.value=quickQuery;refreshQuick();return;}
+  if(a==='quick-clear'){quickId='';quickQuery='';const input=$('#v71-quick-search');if(input){input.value='';input.focus();}refreshQuick();return;}
+  if(a==='quick-add'){if(!idle()||quickMatches().length)throw Error('Chọn học sinh đã có hoặc nhập tên mới.');const value=R.normalize(quickQuery);if(!confirm('Thêm '+value+' vào lớp '+c().name+'?'))return;const newId=R.newId();quickId=newId;quickQuery=value;try{mutate(g=>R.addStudent(g,value,newId));}catch(err){quickId='';throw err;}toast('Đã thêm học sinh với 1 vé.');return;}
+  if(a==='quick-multiply'){if(!idle()||quickId!==id||!R.activeStudents(c()).some(p=>p.id===id))throw Error('Chọn học sinh đang trong vòng.');mutate(g=>R.adjust(g,id,'multiply',Number(el.dataset.value)));toast('Đã cập nhật '+name(id)+': '+pupil(id).weight+' vé.');return;}
+  if(a==='quick-restore'){if(!idle()||quickId!==id||!pupil(id)?.hidden||pupil(id)?.absent)throw Error('Chỉ thêm lại học sinh đang tạm ẩn.');mutate(g=>R.adjust(g,id,'restore'));return;}
   if(['classes','slots','safe-list','tasks','teacher','legend','history','menu','participant'].includes(a)){open(a,id||'');return;}
   if(a==='confirm-participant'){if(!confirm('Xác nhận học sinh đồng ý tham gia?'))return;const original=selectedTeacher,event=el.dataset.event;mutate(g=>R.changeParticipant(g,original,id,event));close();return;}
   if(a==='spin'){await spin();return;}
@@ -200,8 +239,9 @@ document.addEventListener('change',async e=>{
   }
  }catch(err){toast(err.message);renderDialog();}
 });
-document.addEventListener('input',e=>{if(e.target.id==='v7-student-search'){dialogFilter=e.target.value;const pos=e.target.selectionStart;renderDialog();const next=$('#v7-student-search');next?.focus();try{next?.setSelectionRange(pos,pos);}catch{}}});
+document.addEventListener('input',e=>{if(e.target.id==='v71-quick-search'){quickQuery=e.target.value;quickId='';refreshQuick();return;}if(e.target.id==='v7-student-search'){dialogFilter=e.target.value;const pos=e.target.selectionStart;renderDialog();const next=$('#v7-student-search');next?.focus();try{next?.setSelectionRange(pos,pos);}catch{}}});
 document.addEventListener('keydown',e=>{
+ if(e.key==='Enter'&&e.target.id==='v71-quick-search'){e.preventDefault();const matches=quickMatches();if(matches.length===1&&!spinning&&!blocked){quickId=matches[0].id;quickQuery=matches[0].name;e.target.value=quickQuery;refreshQuick();}return;}
  if(e.key==='Escape'&&panel){close();return;}
  if(e.code==='Space'&&!e.repeat&&!panel&&!/^(INPUT|TEXTAREA|SELECT|BUTTON)$/.test(e.target.tagName)){e.preventDefault();spin().catch(err=>toast(err.message));}
 });
