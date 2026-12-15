@@ -14,7 +14,7 @@ import {prepareV4Deck,applyV4Defaults,syncIdleV4Settings,questionsForFilters,dec
 import {prepareV5Deck,installV51Templates,installV51State,appendExpandedTemplates,applyV5Defaults,syncIdleV5Settings,queueFilters,applyPendingV5,mergeWorksheet,templateInventory,inventoryHtmlV5,templateEditorBody,ALL_FILTERS,WORKSHEET_SET_ID,assessmentLedgerBody,assessmentReviewBody,assessmentNumber} from './admin-v5.mjs?v=5.1.1';
 import {expandedTaskTemplates} from './task-templates.mjs?v=5.1.1';
 import {ensureAssessmentBook,createAssessment,setActiveAssessment,configureAssessment,syncAssessmentSession,assessmentSummary,reviewAssessmentEntry,assessmentRows,exportAssessmentCSV,assessmentActive,removeAssessmentClass} from './assessment.mjs?v=6.5.0';
-import {applyClassChange,canEditClassRoster} from './class-state.mjs?v=6.5.0';
+import {applyClassChange,canEditClassRoster,selectClassSafely} from './class-state.mjs?v=6.5.2';
 
 const QA_MODE=new URLSearchParams(location.search).get('qa')==='1';
 const TV_PRESET=new URLSearchParams(location.search).get('tv')==='1';
@@ -909,7 +909,7 @@ document.addEventListener('click',async function(event){
   if(!requireIdle())return;
   const target=state.classes.find(c=>c.id===el.dataset.id);
   if(!target){toast('Không tìm thấy lớp này trong danh sách.');return;}
-  if(!applyClassChange(state,()=>{state.selectedClassId=target.id;},save))return;
+  if(!selectClassSafely(state,target.id,save))return;
   closeModal();render();toast('Đã chuyển sang '+target.name+' · dữ liệu các lớp khác giữ nguyên.');return;
  }
  if(action==='save-class'){saveClass();return;}
