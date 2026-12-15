@@ -25,6 +25,26 @@ export function ensureAssessmentBook(value) {
   if(!Number.isInteger(book.nextId) || book.nextId<1)book.nextId=1;
   return book;
 }
+/** Delete only records owned by one classroom; keep other classes and audit intact. */
+export function removeAssessmentClass(value, classId) {
+  const book = ensureAssessmentBook(value);
+  const assessmentIds = new Set(book.assessments.filter(a=>a.classId===classId).map(a=>a.id));
+  const bindingIds = new Set(book.bindings.filter(b=>b.classId===classId || assessmentIds.has(b.assessmentId)).map(b=>b.id));
+  const entries = book.entries.filter(e=>e.classId===classId || assessmentIds.has(e.assessmentId) || bindingIds.has(e.bindingId));
+  const entryIds = new Set(entries.map(e=>e.id));
+  const opportunityIds = new Set(book.opportunities.filter(o=>o.classId===classId || assessmentIds.has(o.assessmentId) || bindingIds.has(o.bindingId)).map(o=>o.id));
+  const belongsToClass = item=>item.classId===classId || assessmentIds.has(item.assessmentId)
+    || bindingIds.has(item.bindingId) || entryIds.has(item.entryId) || opportunityIds.has(item.opportunityId)
+    || (Array.isArray(item.entryIds)&&item.entryIds.some(id=>entryIds.has(id)))
+    || (Array.isArray(item.bindingIds)&&item.bindingIds.some(id=>bindingIds.has(id)));
+  book.assessments=book.assessments.filter(a=>!assessmentIds.has(a.id));
+  book.entries=book.entries.filter(e=>!entryIds.has(e.id));
+  book.bindings=book.bindings.filter(b=>!bindingIds.has(b.id));
+  book.opportunities=book.opportunities.filter(o=>!opportunityIds.has(o.id));
+  book.audit=book.audit.filter(a=>!belongsToClass(a));
+  delete book.activeByClass[classId];
+  return book;
+}
 export function assessmentActive(book,classId) {
   return book?.assessments?.find(a=>a.id===book.activeByClass?.[classId] && a.classId===classId) || null;
 }
