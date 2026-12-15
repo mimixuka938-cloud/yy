@@ -1,5 +1,5 @@
 import * as rules from './v3-rules.mjs?v=6.3.0';
-import {projectTaskWheel} from './task-wheel-view.mjs?v=6.2.0';
+import {projectTaskWheel} from './task-wheel-view.mjs?v=6.6.0';
 import {slotQuestionExposure} from './wheel-slots.mjs?v=5.1.1';
 import {drawWheel,animateWheel,skipWheel,random} from './wheel.mjs?v=6.5.3';
 import {configureAudio,unlockAudio,setAudioScene,playAudioCue,previewAudio,stopAllAudio} from './audio.mjs?v=5.1.1';
@@ -49,7 +49,9 @@ export function wheelReadout(entry,{settled=false}={}){
  if(!entry)return {label:'',meta:''};
  if(entry.kind==='name'||entry.kind==='player')return {label:entry.fullName||entry.label||entry.fullLabel,meta:'HS '+entry.code+(entry.weight>1?' · '+entry.weight+' vé':'')};
  if(entry.kind==='event')return {label:entry.fullLabel||entry.label,meta:eventInfo(entry).description};
- if(entry.kind==='task-group')return {label:entry.label,meta:entry.count+' ô nhiệm vụ thuộc nhóm này · số câu chính xác sẽ công bố sau khi dừng.'};
+ if(entry.kind==='task-group')return entry.exactNumbers
+  ?{label:entry.fullLabel||entry.label,meta:'Tổ hợp tự luận cố định · quay trúng sẽ nhận đúng các câu số này.'}
+  :{label:entry.label,meta:entry.count+' ô nhiệm vụ thuộc nhóm này · số câu chính xác sẽ công bố sau khi dừng.'};
  const label=String(entry.label||entry.fullLabel||'Gói câu hỏi').replace(/\s*\+\s*/gu,' + ');
  if(entry.slotKind==='template'){
   const count=entry.taskCount||entry.questionIds?.length||entry.questions?.length||1;
@@ -199,7 +201,10 @@ export function createV3App(ctx){
   const modeControls=names?'<div class="v3-mode-switch" role="group" aria-label="Số học sinh trong lượt">'+IDLE_MODES.map(([value,label])=>B('v3-mode',icon(value==='twins'?'users':'wheel')+label,'mode-button','data-mode="'+value+'" aria-pressed="'+(s().settings.nameMode===value)+'" '+(ctx.spinning()?'disabled':''))).join('')+'</div>':'';
   const tasks=pool.filter(e=>e.kind==='question').length,events=pool.filter(e=>e.kind==='event').length;
   const taskView=!names?projectTaskWheel(pool):null;
-  const groupNotice=taskView?.grouped?'<p class="v61-group-note"><strong>'+tasks+' mẫu gói</strong> được chia thành <strong>'+taskView.groupCount+' nhóm có chữ</strong>. Mọi mẫu vẫn giữ xác suất gốc.</p>':'';
+  const tlPins=taskView?.entries.filter(e=>e.exactNumbers)||[];
+  const pinCodes=['TL 01+02','TL 06+07','TL 01–07']
+    .filter(code=>tlPins.some(item=>item.label===code)).join(' · ');
+  const groupNotice=taskView?.grouped?'<p class="v61-group-note"><strong>'+tasks+' mẫu gói</strong> · <strong>'+tlPins.length+' mốc TL đánh số</strong>'+(pinCodes?' như '+esc(pinCodes):'')+'. Các tổ hợp còn lại được nhóm; xác suất không đổi.</p>':'';
   const toolbar='<div class="v5-corner v5-corner-left">'+B('v5-max-menu',icon('list')+'<span>Menu</span>','outline-button','aria-expanded="'+!!ui().maxMenu+'" '+(ctx.spinning()?'disabled':''))+B('teacher-roster',icon('shield')+'<span>Giáo viên</span>','outline-button v6-teacher-corner',ctx.spinning()?'disabled':'')+'</div><div class="v5-corner v5-corner-right">'+B('sound',icon(settings().sound?'volume':'mute'),'icon-button','aria-label="'+(settings().sound?'Tắt âm thanh':'Bật âm thanh')+'"')+B('fullscreen',icon('fullscreen'),'icon-button','aria-label="Toàn màn hình"')+B('v5-tv-layout',icon('minimize'),'icon-button','aria-label="Hiện bố cục điều khiển đầy đủ" '+(ctx.spinning()?'disabled':''))+'</div>';
   const menu=ui().maxMenu?'<div class="v5-menu-shade" data-action="v5-max-menu"></div><aside class="v5-max-menu" role="dialog" aria-label="Menu lớp học"><div class="v5-menu-title"><strong>'+esc(ctx.getClass().name)+' · Lượt '+String(s().round).padStart(2,'0')+'</strong>'+B('v5-max-menu',icon('close'),'text-button','aria-label="Đóng menu"')+'</div><p>'+esc(ctx.deck()?.title||'Bộ câu hỏi')+'</p>'+modeControls+(twins?focusControls():'')+'<div class="v5-menu-grid">'+[['teacher-roster','shield','Giáo viên can thiệp'],['safe-roster','shield','Đã thoát vòng · Thêm lại'],['classes','users','Danh sách lớp'],['bank','book','Đề cương & phiếu'],['filters','filter','Phạm vi câu'],['v5-template-settings','wheel','Gói nhiệm vụ'],['kttx','trophy','Sổ KTTX'],['settings','settings','Âm thanh & TV'],['tasks','edit','Sửa lỗi'],['history','history','Lịch sử'],['rules','help','Luật chơi']].map(([action,ico,label])=>B(action,icon(ico)+label,'outline-button')).join('')+'</div><div class="row wrap">'+B('undo',icon('undo')+' Hoàn tác lượt','outline-button',!s().history.length?'disabled':'')+B('v5-tv-layout',icon('minimize')+' Bố cục điều khiển','outline-button')+'</div></aside>':'';
   const context='<aside class="v5-max-context"><div class="eyebrow">'+esc(ctx.getClass().name)+' · LƯỢT '+String(s().round).padStart(2,'0')+'</div><h2>'+(names?'Ai lên bảng<br>hôm nay?':s().turn?.bonusRound&&!s().turn?.eventUsed?'Vòng thẻ<br>may mắn':'Gói thử thách<br>nào đang chờ?')+'</h2>'+(names?modeControls:'<strong class="v5-current-student">'+esc(activePlayer()?.name)+'</strong>') +'<div class="v5-scope-pills">'+(names?'<span>'+eligible+' bạn trong vòng</span>':'<span>'+ctx.questions().length+' câu nguồn</span><span>'+(s().turn?.bonusRound&&!s().turn?.eventUsed?'✨ '+events+' thẻ may mắn':tasks+' mẫu · '+events+' thẻ')+'</span>')+'</div>'+luckyRibbon(names)+(names?safeQuickButton():'')+groupNotice+'<p class="v5-press-hint">Bấm tâm vòng để quay<br><kbd>Space</kbd> cũng được</p></aside>';
@@ -365,7 +370,16 @@ export function createV3App(ctx){
  }
  function wheelMapBody(){
   const names=s().pendingDraw?s().pendingDraw.kind==='names':s().phase==='idle',list=s().pendingDraw?.entries?.map(presentEntry)||(names?nameLeaves():questionLeaves()),total=list.reduce((sum,e)=>sum+e.weight,0),format=value=>Number(value).toLocaleString('vi-VN',{maximumFractionDigits:2});
-  let html='<div class="notice">'+list.length+' ô riêng. Diện tích mỗi ô biểu diễn đúng xác suất bên dưới. '+(names?'Sinh đôi chọn hai học sinh khác nhau, theo số vé.':templateMode()?'6 TN là sáu câu ngẫu nhiên; TN 06 là câu số 6. TL 01–07 luôn giao đủ bảy câu. Gói thiếu câu bị khóa trước khi quay.':'Ô ghi số nào thì giao đúng những câu đó.')+'</div><div class="v3-probability-list">'+list.map((entry,index)=>'<div><strong>'+(names?'':'Ô '+(index+1)+' · ')+esc(entry.fullLabel||entry.label)+'</strong><span>'+(names?format(entry.weight)+' vé':entry.kind==='event'?'Thẻ':(entry.taskCount||entry.questionIds?.length||1)+' câu')+'</span><b>'+format(total?entry.weight/total*100:0)+'%</b></div>').join('')+'</div>';
+  const projection=names?null:projectTaskWheel(individualWheelEntries(list));
+  const visible=projection?.grouped?projection.entries:list;
+  const byId=new Map(list.map(entry=>[entry.id,entry]));
+  let html='<div class="notice">'+visible.length+' ô trên vòng'+(projection?.grouped?' (gộp từ '+list.length+' mẫu gói và thẻ), mỗi ô vẫn đúng tổng xác suất của các mẫu bên trong':'')+'. '+(names?'Sinh đôi chọn hai học sinh khác nhau, theo số vé.':'Mốc TL 01+02, TL 06+07 và TL 01–07 là câu cố định nếu đang có trong bộ đề. Các nhóm TL còn lại có thể chứa nhiều tổ hợp; bấm mở để xem đầy đủ.')+'</div><div class="v3-probability-list">'+visible.map((entry,index)=>{
+   const members=entry.kind==='task-group'?(entry.memberIds||[]).map(id=>byId.get(id)).filter(Boolean):[entry];
+   const group=entry.kind==='task-group';
+   const details=group&&!entry.exactNumbers&&members.length>1
+    ?'<details class="v66-legend-details"><summary>Đối chiếu '+members.length+' tổ hợp</summary><p>'+members.map(item=>esc(item.fullLabel||item.label)).join(' · ')+'</p></details>':'';
+   return '<div class="'+(entry.exactNumbers?'v66-exact-essay':'')+'"><strong>'+(names?'':'Ô '+(index+1)+' · ')+esc(entry.fullLabel||entry.label)+'</strong><span>'+(group?(entry.exactNumbers?'TL cố định':members.length+' mẫu'):names?format(entry.weight)+' vé':entry.kind==='event'?'Thẻ':(entry.taskCount||entry.questionIds?.length||1)+' câu')+'</span><b>'+format(total?entry.weight/total*100:0)+'%</b>'+details+'</div>';
+  }).join('')+'</div>';
   if(!names){
    const status=rules.questionPoolStatus(s(),ctx.questions(),deckOptions()),exposure=templateMode()?status.questionExposure||[]:slotMode()?slotQuestionExposure(list):[];
    if(exposure.length)html+='<h3 style="margin-top:20px">Khả năng gặp từng câu nguồn</h3><p class="help">Xác suất của lần quay hiện tại. Chọn gói từ thẻ May mắn làm kết quả cuối lượt phụ thuộc lựa chọn. Khi ghi “Theo điều kiện sinh đôi”, nguồn còn phải chừa một gói hợp lệ cho bạn kia.</p><div class="v3-probability-list">'+exposure.map(q=>'<div><strong>'+esc(q.label)+'</strong><span>'+q.slotCount+' mẫu</span><b>'+(q.conditional?'Theo điều kiện sinh đôi':format(q.probability*100)+'%')+'</b></div>').join('')+'</div>';
