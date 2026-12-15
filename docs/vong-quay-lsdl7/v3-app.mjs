@@ -401,6 +401,8 @@ export function createV3App(ctx){
    else if(entry.type==='event')text='Biến cố: '+eventInfo({id:entry.eventId}).label;
    else if(entry.type==='event-applied')text='Đã xử lý '+eventInfo({id:entry.eventId}).label+(entry.targetId?' · '+(person(s(),entry.targetId)?.name||''):'');
    else if(entry.type==='settlement'){const r=entry.result;text=r.correct+'/'+r.total+' nhiệm vụ đúng · '+(r.delta>=0?'+':'')+r.delta+' điểm · '+(r.safe?'An toàn':r.passed?'Đạt lượt — chờ sửa':'Cần ôn tiếp');}
+   else if(entry.type==='teacher-oral-score')text=entry.reason+' · '+(entry.delta>=0?'+':'')+entry.delta+' điểm game ('+entry.before+' → '+entry.after+') · Không đổi KTTX.';
+   else if(entry.type==='teacher-oral-undo')text='Giáo viên đã hoàn tác điểm vấn đáp ('+entry.before+' → '+entry.after+').';
    else if(entry.type==='correction-complete')text='Đã kiểm tra nhớ lại. Không cộng điểm mới.';
    else if(entry.type==='swap')text='Đã đổi một câu trước khi chấm.';
    else if(entry.type==='question-cycle')text=entry.notice||'Bắt đầu vòng ôn mới.';
