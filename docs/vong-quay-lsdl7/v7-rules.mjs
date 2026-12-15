@@ -1,5 +1,5 @@
 /* V7.0 — manual classroom picker. No DOM, storage, or automatic grading. */
-export const VERSION='V7.2.0';
+export const VERSION='V7.3.0';
 export const COLORS=['#643ab1','#e6b447','#176b61','#96345b','#315ba2','#e99a49','#247d53','#f5d679'];
 export const WEIGHTS=[1,2,3,4,8];
 const EVENTS=[
@@ -173,6 +173,29 @@ export function adjust(c,id,action,value){
  if(action==='shield')p.shield=Math.max(0,Math.min(99,p.shield+Number(value||0)));
  if(action==='score')p.score=Math.max(0,p.score+Number(value||0));
  audit(c,'teacher',p.name+' · '+({weight:'Đặt vé '+p.weight,multiply:'Số vé → '+p.weight,safe:'Cho thoát vòng',restore:'Thêm lại vòng',attendance:p.absent?'Vắng':'Có mặt',hide:p.hidden?'Tạm ẩn':'Hiện lại',shield:'Thẻ bảo vệ '+p.shield,score:'Điểm trò chơi '+p.score}[action]));
+}
+/** Compact roster manager: move whole pupils, never individual name tickets.
+ * Absence, temporary hiding and successful completion stay distinct. */
+export function rosterGroups(c){
+ return {in:activeStudents(c),out:c.students.filter(p=>!p.absent&&(p.safe||p.hidden)),absent:c.students.filter(p=>p.absent)};
+}
+export function canMoveRoster(c,id,action){
+ const p=c.students.find(x=>x.id===id);
+ if(!p||p.absent||!['exit','hide','restore'].includes(action))return false;
+ if(action==='restore')return (p.safe||p.hidden)&&(c.phase==='names'||c.phase==='review'&&!c.selected.includes(id));
+ return c.phase==='names'&&!p.safe&&!p.hidden;
+}
+export function moveRoster(c,ids,action){
+ if(!Array.isArray(ids)||!ids.length||new Set(ids).size!==ids.length||ids.some(id=>!canMoveRoster(c,id,action)))throw Error('Chỉ chuyển học sinh hợp lệ; không thay đổi lượt đang trả bài.');
+ checkpoint(c);
+ for(const id of ids){
+  const p=c.students.find(x=>x.id===id);
+  if(action==='exit'){p.safe=true;p.hidden=false;p.weight=1;}
+  if(action==='hide'){p.hidden=true;}
+  if(action==='restore'){p.safe=false;p.hidden=false;p.weight=1;}
+ }
+ const label=action==='exit'?'Thoát vòng':action==='hide'?'Tạm ẩn':'Thêm lại vòng (1 vé)';
+ audit(c,'teacher',label+': '+(ids.length===1?c.students.find(p=>p.id===ids[0]).name:ids.length+' học sinh'));
 }
 export function addTask(c,id,kind,note=''){
  const p=c.students.find(p=>p.id===id);if(!p)throw Error('Không tìm thấy học sinh.');
