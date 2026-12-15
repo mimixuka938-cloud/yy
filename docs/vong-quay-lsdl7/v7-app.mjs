@@ -1,4 +1,4 @@
-import * as R from './v7-rules.mjs?v=7.3.0';
+import * as R from './v7-rules.mjs?v=7.4.0';
 import {drawWheel,animateWheel,skipWheel,setSoundEnabled,stopAudio,random} from './wheel.mjs?v=6.6.1';
 import {parseRoster} from './core.mjs?v=5.1.1';
 import {esc} from './ui.mjs?v=5.1.1';
@@ -6,6 +6,7 @@ import {esc} from './ui.mjs?v=5.1.1';
 const KEY='vong-quay-lop-hoc.v7.manual',LEGACY='vong-quay-lop-hoc.v1';
 const $=s=>document.querySelector(s),E=s=>esc(String(s??''));
 let state,lastRaw=null,spinning=false,angle=0,panel='',notice='',timer,blocked=false,selectedTeacher='',dialogFilter='',quickId='',quickQuery='',quickClass='',rosterTab='out';
+let classTab='list',classDraft='',namesDraft='',addDraft='',classFilter='',classError='',classSelection=new Set(),studentSelection=new Set(),selectionClass='';
 const c=()=>state.classes.find(x=>x.id===state.selectedClassId)||state.classes[0];
 const pupil=id=>c().students.find(p=>p.id===id);
 const name=id=>pupil(id)?.name||'Học sinh';
@@ -18,7 +19,9 @@ const fmt=x=>new Intl.NumberFormat('vi-VN',{maximumFractionDigits:2}).format(x);
 function toast(msg){const el=$('#v7-toast');if(!el)return;el.textContent=msg;el.hidden=false;clearTimeout(timer);timer=setTimeout(()=>{el.hidden=true;},4400);}
 function persist(next){
  if(blocked||localStorage.getItem(KEY)!==lastRaw){blocked=true;throw Error('Dữ liệu V7 đã đổi ở tab khác. Hãy tải lại trang để tránh ghi đè.');}
- const raw=JSON.stringify(next);localStorage.setItem(KEY,raw);lastRaw=raw;state=next;
+ const raw=JSON.stringify(next);
+ try{localStorage.setItem(KEY,raw);}catch(err){throw Error(err?.name==='QuotaExceededError'?'Bộ nhớ trình duyệt đã đầy. Hãy tải bản sao rồi xóa dữ liệu/lớp không dùng; thay đổi này chưa lưu.':'Không lưu được dữ liệu. Hãy kiểm tra quyền lưu trữ của trình duyệt; dữ liệu cũ vẫn giữ nguyên.');}
+ lastRaw=raw;state=next;
 }
 function mutate(fn,{paint=true}={}){
  if(spinning||blocked)throw Error('Hãy đợi vòng dừng hoặc tải lại trang.');
@@ -128,19 +131,51 @@ async function spin(){
   }
  }finally{spinning=false;angle=0;render();if(c().phase==='tasks'&&draws[0]?.pool[0]?.kind==='name')toast('Đã gọi: '+selectedText());}
 }
-function open(which,id=''){rosterTab=which==='manage-roster'?'in':'out';panel=which==='manage-roster'?'safe-list':which;selectedTeacher=id;dialogFilter='';renderDialog();if(panel==='safe-list')$('#v73-roster-search')?.focus();}
+function open(which,id=''){rosterTab=which==='manage-roster'?'in':'out';panel=which==='manage-roster'?'safe-list':which;selectedTeacher=id;dialogFilter='';if(which==='classes'){classTab='list';classError='';classSelection.clear();studentSelection.clear();classFilter='';selectionClass=c().id;}renderDialog();if(panel==='safe-list')$('#v73-roster-search')?.focus();}
 function close(){panel='';$('#v7-dialog-root').innerHTML='';}
 function renderDialog(){
  const root=$('#v7-dialog-root');if(!root)return;
  if(!panel){root.innerHTML='';return;}
- const g=c(),content=dialogContent(),scroll=panel==='safe-list'?$('#v73-roster-list')?.scrollTop||0:0;
- root.innerHTML='<div class="v7-shade" data-v7="backdrop"><section class="v7-dialog '+(panel==='safe-list'?'v73-roster-dialog':'')+'" role="dialog" aria-modal="true" aria-label="'+E(content.title)+'"><header><h2>'+E(content.title)+'</h2>'+btn('close','✕','', ' aria-label="Đóng" ')+'</header><div class="v7-dialog-body">'+content.body+'</div><footer>'+(panel==='safe-list'?btn('undo','↶ Hoàn tác','',g.history.length?disabled():'disabled'):'')+btn('close','Đóng','v7-primary')+'</footer></section></div>';
- if(panel==='safe-list'){const list=$('#v73-roster-list');if(list)list.scrollTop=scroll;}
+ const g=c(),content=dialogContent(),scroll=panel==='safe-list'?$('#v73-roster-list')?.scrollTop||0:panel==='classes'?$('#v74-class-list')?.scrollTop||0:0;
+ root.innerHTML='<div class="v7-shade" data-v7="backdrop"><section class="v7-dialog '+(panel==='safe-list'?'v73-roster-dialog':panel==='classes'?'v74-class-dialog':'')+'" role="dialog" aria-modal="true" aria-label="'+E(content.title)+'"><header><h2>'+E(content.title)+'</h2>'+btn('close','✕','', ' aria-label="Đóng" ')+'</header><div class="v7-dialog-body">'+content.body+'</div><footer>'+((panel==='safe-list'||panel==='classes'&&classTab==='students')?btn('undo','↶ Hoàn tác','',g.history.length?disabled():'disabled'):'')+btn('close','Đóng','v7-primary')+'</footer></section></div>';
+ if(panel==='safe-list'||panel==='classes'){const list=$(panel==='safe-list'?'#v73-roster-list':'#v74-class-list');if(list)list.scrollTop=scroll;}
+}
+function readNames(raw,allowEmpty=false){
+ if(!String(raw).trim()){if(allowEmpty)return [];throw Error('Dán ít nhất một họ tên.');}
+ const parsed=parseRoster(raw);
+ if(parsed.hasBlockingIssues)throw Error(parsed.warnings.join(' ')||'Danh sách còn hàng thiếu họ tên.');
+ const names=parsed.names.map(R.normalize).filter(Boolean);
+ if(!names.length||names.length>100||names.some(n=>n.length>200))throw Error('Danh sách phải có từ 1 đến 100 họ tên hợp lệ.');
+ return names;
+}
+function previewNames(raw){
+ if(!String(raw).trim())return 'Chưa nhập tên · có thể tạo lớp trống.';
+ try{const parsed=parseRoster(raw);return parsed.names.length+' học sinh nhận diện'+(parsed.warnings.length?' · '+parsed.warnings.join(' '):'');}catch(err){return err.message;}
+}
+function visibleStudents(g){
+ return classFilter?R.searchStudents(g,classFilter):g.students;
+}
+function classDialogContent(g){
+ if(selectionClass!==g.id){selectionClass=g.id;studentSelection.clear();classFilter='';}
+ for(const id of [...classSelection])if(!state.classes.some(x=>x.id===id))classSelection.delete(id);
+ for(const id of [...studentSelection])if(!g.students.some(x=>x.id===id))studentSelection.delete(id);
+ const tabs='<div class="v74-tabs" role="group" aria-label="Quản lý lớp">'+[['list','Danh sách lớp'],['students','Học sinh'],['create','+ Tạo lớp']].map(([t,label])=>btn('class-tab',label,classTab===t?'active':'',attr('tab',t)+'aria-pressed="'+(classTab===t)+'"')).join('')+'</div>';
+ const error=classError?'<p class="v74-error" role="alert">'+E(classError)+'</p>':'';
+ if(classTab==='create')return {title:'Tạo và lưu lớp mới',body:tabs+error+'<label>Tên lớp mới<input id="v7-new-class" maxlength="80" placeholder="Ví dụ: 7C" value="'+E(classDraft)+'"></label><label>Danh sách học sinh (không bắt buộc)<textarea id="v7-class-names" rows="6" placeholder="Dán từ Word/Excel hoặc mỗi dòng một họ tên">'+E(namesDraft)+'</textarea></label><p id="v74-preview" class="v7-muted">'+E(previewNames(namesDraft))+'</p><div class="v74-save">'+btn('create-class','Tạo & lưu lớp','v7-primary',disabled())+btn('class-tab','Quay lại','',attr('tab','list'))+'</div><p class="v7-muted">Có thể chỉ nhập tên lớp và lưu. Lớp mới được chọn ngay, dữ liệu tự lưu trên trình duyệt này.</p>'};
+ if(classTab==='students'){
+  const shown=visibleStudents(g);
+  const ready=idle();
+  const rows=shown.map(p=>'<div class="v74-edit-row"><input type="checkbox" data-change="student-select" data-id="'+E(p.id)+'" aria-label="Chọn '+E(p.name)+'" '+(studentSelection.has(p.id)?'checked ':'')+(ready?'':'disabled')+'><span class="v74-index">'+(g.students.findIndex(x=>x.id===p.id)+1)+'</span><div class="v74-edit-name"><strong>'+E(p.name)+'</strong><small>'+quickStatus(p)+' · '+p.weight+' vé</small></div>'+btn('delete-student','Xóa','v74-danger',attr('id',p.id)+(ready?'':'disabled'))+'</div>').join('');
+  return {title:'Học sinh · '+g.name,body:tabs+error+'<div class="v74-summary"><strong>'+g.students.length+' học sinh</strong><span>Đã chọn '+studentSelection.size+'</span></div><input id="v74-class-search" type="search" placeholder="Tìm tên học sinh…" aria-label="Tìm học sinh trong lớp" value="'+E(classFilter)+'"><div class="v74-bulk">'+btn('student-select-all',classFilter?'Chọn tất cả kết quả':'Chọn tất cả','',shown.length&&ready?'':'disabled')+btn('student-select-none','Bỏ chọn','',studentSelection.size?'':'disabled')+btn('delete-selected-students','Xóa đã chọn ('+studentSelection.size+')','v74-danger',ready&&studentSelection.size?'':'disabled')+'</div><div id="v74-class-list" class="v74-list">'+(rows||'<p class="v73-empty">'+(classFilter?'Không tìm thấy tên.':'Lớp chưa có học sinh.')+'</p>')+'</div><details class="v74-add-box" '+(addDraft?'open':'')+'><summary>+ Nhập thêm học sinh</summary><textarea id="v74-add-names" rows="4" placeholder="Dán danh sách từ Word hoặc Excel">'+E(addDraft)+'</textarea><p id="v74-add-preview" class="v7-muted">'+E(previewNames(addDraft))+'</p>'+btn('add-students','Lưu học sinh','v7-primary',ready?'':'disabled')+'</details><p class="v7-muted">'+(ready?'Xóa học sinh sẽ bỏ mọi vé và nhiệm vụ ôn của bạn đó. Có thể hoàn tác ngay.':'Hoàn thành lượt đang chơi trước khi thêm/xóa học sinh.')+'</p>'};
+ }
+ const removable=state.classes.filter(x=>x.phase==='names');
+ const rows=state.classes.map(x=>'<div class="v74-edit-row"><input type="checkbox" data-change="class-select" data-id="'+E(x.id)+'" aria-label="Chọn lớp '+E(x.name)+'" '+(classSelection.has(x.id)?'checked ':'')+(x.phase==='names'?'':'disabled')+'><div class="v74-edit-name"><strong>'+E(x.name)+(x.id===g.id?' <small class="v74-active">Đang dùng</small>':'')+'</strong><small>'+x.students.length+' học sinh'+(x.phase==='names'?'':' · Đang có lượt chơi')+'</small></div>'+btn('class-edit-students','Mở','',attr('id',x.id))+btn('delete-class','Xóa','v74-danger',attr('id',x.id)+(x.phase==='names'?'':'disabled'))+'</div>').join('');
+ return {title:'Quản lý lớp',body:tabs+error+'<div class="v74-summary"><strong>'+state.classes.length+' lớp</strong><span>Đã chọn '+classSelection.size+'</span></div><div class="v74-bulk">'+btn('class-select-all','Chọn tất cả','',removable.length?'':'disabled')+btn('class-select-none','Bỏ chọn','',classSelection.size?'':'disabled')+btn('delete-selected-classes','Xóa đã chọn ('+classSelection.size+')','v74-danger',classSelection.size?'':'disabled')+'</div><div id="v74-class-list" class="v74-list">'+rows+'</div><div class="v74-save">'+btn('class-tab','+ Tạo lớp mới','v7-primary',attr('tab','create'))+btn('backup','Tải bản sao')+'</div><details class="v74-add-box"><summary>Nhập dữ liệu cũ</summary><p class="v7-muted">Dữ liệu V6 không bị xóa bởi thao tác V7.</p>'+btn('import-legacy','Nhập thêm lớp từ V6')+'</details><p class="v7-muted">Xóa lớp sẽ xóa dữ liệu V7 của lớp đó; nên tải bản sao trước. Nếu xóa hết lớp, web tạo một lớp trống.</p>'};
 }
 function dialogContent(){
  const g=c(),filter=dialogFilter.toLowerCase();
  if(panel==='participant'){const a=g.assignments.find(x=>x.studentId===selectedTeacher),event=a?.slot?.event;return {title:event==='twins'?'Chọn bạn cùng trả bài':'Chọn người thay thế',body:'<p>Chỉ thực hiện khi học sinh đồng ý và thầy xác nhận.</p><div class="v7-list">'+R.activeStudents(g).filter(p=>!g.selected.includes(p.id)).map(p=>'<div class="v7-row"><strong>'+E(p.name)+'</strong>'+btn('confirm-participant','Chọn','v7-primary',attr('id',p.id)+attr('event',event))+'</div>').join('')+'</div>'};}
- if(panel==='classes')return {title:'Quản lý lớp',body:'<p class="v7-muted">Danh sách V7 được lưu riêng. Muốn sửa đề cương hoặc sổ điểm KTTX cũ, mở bản V6.</p><div class="v7-list">'+state.classes.map(x=>'<div class="v7-row"><strong>'+E(x.name)+'</strong><span>'+x.students.length+' học sinh</span>'+btn('choose-class','Chọn','',attr('id',x.id))+'</div>').join('')+'</div><label>Tên lớp mới<input id="v7-new-class" placeholder="7A"></label><label>Dán danh sách học sinh (mỗi dòng một tên)<textarea id="v7-class-names" rows="5" placeholder="Nguyễn Văn An&#10;Trần Thị Bình"></textarea></label>'+btn('create-class','+ Tạo lớp','v7-primary')+btn('add-students','+ Thêm tên vào lớp hiện tại','',idle()?'':'disabled')+'<p>'+btn('import-legacy','Nhập thêm lớp từ dữ liệu V6')+'</p>'};
+ if(panel==='classes')return classDialogContent(g);
  if(panel==='slots')return {title:'Danh sách ô quay · mỗi ô 1 vé',body:'<p class="v7-muted">Không có nhóm ẩn. Tự luận ghi 1/2/3, không ghi 1–3. Các dạng câu khác do thầy chọn. Có '+g.slots.filter(s=>s.enabled).length+'/'+g.slots.length+' ô bật. Chỉ sửa giữa các lượt.</p><div class="v7-list">'+g.slots.map((s,i)=>'<div class="v7-row v7-slot-row"><input type="checkbox" aria-label="Bật ô '+E(s.label)+'" data-change="slot-enabled" data-id="'+E(s.id)+'" '+(s.enabled?'checked':'')+(idle()?'':' disabled')+'><input aria-label="Nội dung ô" data-change="slot-label" data-id="'+E(s.id)+'" value="'+E(s.label)+'" maxlength="80" '+(idle()?'':'disabled')+'><input type="color" aria-label="Màu ô" data-change="slot-color" data-id="'+E(s.id)+'" value="'+(s.color||R.COLORS[i%R.COLORS.length])+'" '+(idle()?'':'disabled')+'><span>1 vé</span>'+btn('delete-slot','Xóa','',attr('id',s.id)+(idle()?'':'disabled'))+'</div>').join('')+'</div><label>Thêm nhiều ô (mỗi dòng một ô)<textarea id="v7-slot-input" rows="4" placeholder="1/3/5&#10;2/6/7"></textarea></label>'+btn('add-slots','+ Thêm ô','v7-primary',idle()?'':'disabled')+btn('reset-slots','Khôi phục bộ ô mẫu','',idle()?'':'disabled')};
  if(panel==='safe-list'){
   const groups=R.rosterGroups(g),rows=groups[rosterTab]||groups.out;
@@ -167,7 +202,7 @@ function dialogContent(){
   return {title:'Các ô và xác suất thực',body:'<p class="v7-muted">'+total+' ô bằng nhau · '+(names?entries.length+' học sinh. Xác suất = số vé của học sinh / tổng vé.':'Tất cả ô nhiệm vụ cùng 1 vé.')+'</p><div class="v7-list">'+entries.map(e=>'<div class="v7-row"><span class="v7-dot" style="background:'+E(e.color)+'"></span><strong>'+E(e.label)+(names?' <small>· HS '+(g.students.findIndex(p=>p.id===e.playerId)+1)+'</small>':'')+'</strong>'+(names?'<span>'+e.weight+' ô</span>':'')+'<span>'+fmt(total?100*e.weight/total:0)+'%</span></div>').join('')+'</div>'};
  }
  if(panel==='history')return {title:'Lịch sử lượt quay',body:'<div class="v7-list">'+(g.log.slice().reverse().map(x=>'<div class="v7-row"><small>Lượt '+E(x.round)+'</small><strong>'+E(x.message)+'</strong></div>').join('')||'<p>Chưa có lịch sử.</p>')+'</div>'};
- return {title:'Cài đặt & dữ liệu',body:'<p>V7.3 quản lý trong/ngoài vòng gọn hơn, mỗi vé tên là một lát riêng. Dữ liệu V6 vẫn giữ nguyên trên trình duyệt này.</p><div class="v7-menu-grid">'+btn('backup','Tải bản sao V7')+btn('restore-backup','Nhập bản sao V7')+btn('motion',state.motion==='reduced'?'Hiệu ứng: giảm':'Hiệu ứng: đầy đủ')+btn('fullscreen','Toàn màn hình')+btn('reset-round','Bắt đầu ván mới','',idle()?'':'disabled')+'</div><input type="file" accept=".json,application/json" id="v7-file" hidden><p><a href="./?legacy=1">Mở bản V6 · đề cương & KTTX</a></p><p class="v7-muted">Nên tải bản sao V7 và bản sao V6 riêng trước khi đổi máy.</p>'};
+ return {title:'Cài đặt & dữ liệu',body:'<p>V7.4 hỗ trợ tạo lớp trống, lưu danh sách và xóa hàng loạt. Mỗi vé tên là một lát riêng. Dữ liệu V6 vẫn giữ nguyên trên trình duyệt này.</p><div class="v7-menu-grid">'+btn('backup','Tải bản sao V7')+btn('restore-backup','Nhập bản sao V7')+btn('motion',state.motion==='reduced'?'Hiệu ứng: giảm':'Hiệu ứng: đầy đủ')+btn('fullscreen','Toàn màn hình')+btn('reset-round','Bắt đầu ván mới','',idle()?'':'disabled')+'</div><input type="file" accept=".json,application/json" id="v7-file" hidden><p><a href="./?legacy=1">Mở bản V6 · đề cương & KTTX</a></p><p class="v7-muted">Nên tải bản sao V7 và bản sao V6 riêng trước khi đổi máy.</p>'};
 }
 function confirmTask(id,kind){
  const assignment=c().assignments.find(a=>a.studentId===id);
@@ -217,16 +252,49 @@ document.addEventListener('click',async e=>{
   if(a==='restore-all'){if(!idle()||!confirm('Thêm lại tất cả học sinh đã thoát với 1 vé?'))return;mutate(g=>{R.checkpoint(g);for(const p of g.students)if(p.safe&&!p.absent){p.safe=false;p.hidden=false;p.weight=1;}});return;}
   if(a==='add-review'||a==='add-write'){confirmTask(id,a==='add-write'?'write':'review');return;}
   if(a==='task-done'||a==='task-remove'){if(a==='task-remove'&&!confirm('Hủy nhiệm vụ này?'))return;mutate(g=>R.markTask(g,id,a==='task-remove'));return;}
-  if(a==='choose-class'){mutate((g,s)=>{if(!s.classes.some(x=>x.id===id))throw Error('Lớp không tồn tại.');s.selectedClassId=id;});close();return;}
+  if(a==='choose-class'||a==='class-edit-students'){classError='';if(a==='class-edit-students'){classTab='students';classFilter='';studentSelection.clear();}mutate((g,s)=>{if(!s.classes.some(x=>x.id===id))throw Error('Lớp không tồn tại.');s.selectedClassId=id;});if(a==='choose-class')close();return;}
+  if(a==='class-tab'){
+   if(!['list','students','create'].includes(el.dataset.tab))return;
+   classTab=el.dataset.tab;classError='';renderDialog();return;
+  }
+  if(a==='student-select-all'||a==='student-select-none'){
+   if(a==='student-select-all'){if(!idle())return;for(const p of visibleStudents(c()))studentSelection.add(p.id);}else studentSelection.clear();
+   renderDialog();return;
+  }
+  if(a==='class-select-all'||a==='class-select-none'){
+   if(a==='class-select-all'){for(const x of state.classes)if(x.phase==='names')classSelection.add(x.id);}else classSelection.clear();
+   renderDialog();return;
+  }
+  if(a==='delete-student'||a==='delete-selected-students'){
+   const ids=a==='delete-student'?[id]:[...studentSelection];
+   if(!idle()||!ids.length)throw Error('Chỉ xóa học sinh giữa các lượt.');
+   const label=ids.length===1?name(ids[0]):ids.length+' học sinh';
+   if(!confirm('Xóa '+label+' khỏi lớp '+c().name+' và toàn bộ vé tên tương ứng? Có thể hoàn tác ngay.'))return;
+   mutate(g=>R.deleteStudents(g,ids));for(const x of ids)studentSelection.delete(x);
+   renderDialog();toast('Đã xóa '+ids.length+' học sinh.');return;
+  }
+  if(a==='delete-class'||a==='delete-selected-classes'){
+   const ids=a==='delete-class'?[id]:[...classSelection];
+   if(!ids.length)return;
+   const label=ids.length===1?(state.classes.find(x=>x.id===ids[0])?.name||'lớp'):(ids.length+' lớp');
+   if(!confirm('Xóa '+label+' và dữ liệu V7 của lớp? Thao tác này chỉ khôi phục được bằng bản sao đã tải.'+(ids.length===state.classes.length?' Web sẽ tạo lớp trống mới.':'')))return;
+   mutate((g,s)=>R.deleteClasses(s,ids));classSelection.clear();studentSelection.clear();classError='';renderDialog();toast('Đã xóa '+ids.length+' lớp.');return;
+  }
   if(a==='create-class'||a==='add-students'){
-   const names=parseRoster($('#v7-class-names')?.value||'').names.map(R.normalize).filter(Boolean);
-   if(!names.length||names.length>100||names.some(n=>n.length>200))throw Error('Dán từ 1 đến 100 họ tên hợp lệ.');
-   const students=names.map(n=>R.makeStudent(R.newId(),n));
+   classError='';
    if(a==='create-class'){
-    const label=R.normalize($('#v7-new-class')?.value);if(!label)throw Error('Nhập tên lớp.');
-    mutate((g,s)=>{if(s.classes.length>=50)throw Error('Tối đa 50 lớp.');const x=R.makeClass(R.newId(),label,students);s.classes.push(x);s.selectedClassId=x.id;});
-   }else{if(!idle())return;mutate(g=>{if(g.students.length+students.length>100)throw Error('Tối đa 100 học sinh/lớp.');R.checkpoint(g);g.students.push(...students);});}
-   toast('Đã lưu danh sách.');return;
+    classDraft=$('#v7-new-class')?.value??classDraft;namesDraft=$('#v7-class-names')?.value??namesDraft;
+    const names=readNames(namesDraft,true),label=R.normalize(classDraft);
+    if(!label)throw Error('Nhập tên lớp trước khi lưu.');
+    mutate((g,s)=>R.createClass(s,label,names),{paint:false});
+    classDraft='';namesDraft='';addDraft='';classFilter='';classTab='students';studentSelection.clear();render();renderDialog();
+    toast('Đã tạo và lưu lớp '+c().name+' · '+c().students.length+' học sinh.');
+   }else{
+    addDraft=$('#v74-add-names')?.value??addDraft;const names=readNames(addDraft);
+    if(!idle())throw Error('Hoàn thành lượt hiện tại trước khi thêm học sinh.');
+    mutate(g=>R.addStudents(g,names),{paint:false});addDraft='';render();renderDialog();toast('Đã lưu thêm '+names.length+' học sinh.');
+   }
+   return;
   }
   if(a==='import-legacy'){
    const old=readLegacy();if(!old)throw Error('Chưa có dữ liệu V6 trên trình duyệt này.');
@@ -241,12 +309,13 @@ document.addEventListener('click',async e=>{
   if(a==='backup'){download(JSON.stringify({format:'vong-quay-v7',data:state},null,2),'vong-quay-v7-backup.json');return;}
   if(a==='restore-backup'){$('#v7-file').click();return;}
   if(a==='reset-round'){if(!idle()||!confirm('Bắt đầu ván V7 mới? Danh sách lớp, ô quay và ghi chú vẫn được giữ.'))return;mutate(g=>{R.checkpoint(g);g.students.forEach(p=>{p.safe=false;p.weight=1;p.hidden=false;});g.normalCompleted=0;g.bonusDue=false;g.round=1;g.log=[];});return;}
- }catch(err){toast(err.message||'Chưa thực hiện được.');}
+ }catch(err){if(panel==='classes'){classError=err.message||'Chưa thực hiện được.';renderDialog();}toast(err.message||'Chưa thực hiện được.');}
 });
 document.addEventListener('change',async e=>{
  const el=e.target;if(!state||spinning||blocked)return;
  try{
   if(el.id==='v7-class'){mutate((g,s)=>{s.selectedClassId=el.value;});return;}
+  if(el.dataset.change==='class-select'||el.dataset.change==='student-select'){const set=el.dataset.change==='class-select'?classSelection:studentSelection;if(el.checked)set.add(el.dataset.id);else set.delete(el.dataset.id);renderDialog();return;}
   if(el.id==='v7-file'){
    const file=el.files?.[0];if(!file)return;if(file.size>8*1024*1024)throw Error('Bản sao quá lớn.');
    const raw=JSON.parse(await file.text());if(raw.format!=='vong-quay-v7')throw Error('Chọn bản sao V7.');
@@ -259,7 +328,7 @@ document.addEventListener('change',async e=>{
   }
  }catch(err){toast(err.message);renderDialog();}
 });
-document.addEventListener('input',e=>{if(e.target.id==='v71-quick-search'){quickQuery=e.target.value;quickId='';refreshQuick();return;}if(e.target.id==='v73-roster-search'){dialogFilter=e.target.value;const pos=e.target.selectionStart;renderDialog();const next=$('#v73-roster-search');next?.focus();try{next?.setSelectionRange(pos,pos);}catch{}return;}if(e.target.id==='v7-student-search'){dialogFilter=e.target.value;const pos=e.target.selectionStart;renderDialog();const next=$('#v7-student-search');next?.focus();try{next?.setSelectionRange(pos,pos);}catch{}}});
+document.addEventListener('input',e=>{const el=e.target;if(el.id==='v7-new-class'){classDraft=el.value;return;}if(el.id==='v7-class-names'){namesDraft=el.value;const p=$('#v74-preview');if(p)p.textContent=previewNames(namesDraft);return;}if(el.id==='v74-add-names'){addDraft=el.value;const p=$('#v74-add-preview');if(p)p.textContent=previewNames(addDraft);return;}if(el.id==='v74-class-search'){classFilter=el.value;const pos=el.selectionStart;renderDialog();const n=$('#v74-class-search');n?.focus();try{n?.setSelectionRange(pos,pos);}catch{}return;}if(e.target.id==='v71-quick-search'){quickQuery=e.target.value;quickId='';refreshQuick();return;}if(e.target.id==='v73-roster-search'){dialogFilter=e.target.value;const pos=e.target.selectionStart;renderDialog();const next=$('#v73-roster-search');next?.focus();try{next?.setSelectionRange(pos,pos);}catch{}return;}if(e.target.id==='v7-student-search'){dialogFilter=e.target.value;const pos=e.target.selectionStart;renderDialog();const next=$('#v7-student-search');next?.focus();try{next?.setSelectionRange(pos,pos);}catch{}}});
 document.addEventListener('keydown',e=>{
  if(e.key==='Enter'&&e.target.id==='v71-quick-search'){e.preventDefault();const matches=quickMatches();if(matches.length===1&&!spinning&&!blocked){quickId=matches[0].id;quickQuery=matches[0].name;e.target.value=quickQuery;refreshQuick();}return;}
  if(e.key==='Escape'&&panel){close();return;}
